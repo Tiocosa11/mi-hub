@@ -4,6 +4,7 @@ import { Pendientes } from './pages/pendientes/pendientes';
 import { Proximamente } from './shared/proximamente/proximamente';
 import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
 import { PendienteDetalle } from './pages/pendientes/pendiente-detalle/pendiente-detalle';
+import { Gastos } from './pages/gastos/gastos';
 
 export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
@@ -15,14 +16,9 @@ export const routes: Routes = [
   },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
   { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente * Mi Hub' },
+  { path: 'gastos', component: Gastos, title: 'Gastos · Mi Hub' },
 
   // Secciones que todavía no construimos: todas usan el mismo componente
-  {
-    path: 'gastos',
-    component: Proximamente,
-    title: 'Gastos · Mi Hub',
-    data: { nombre: 'Gastos', descripcion: 'Registra y analiza en qué se va tu dinero.' },
-  },
   {
     path: 'dashboard',
     component: Proximamente,

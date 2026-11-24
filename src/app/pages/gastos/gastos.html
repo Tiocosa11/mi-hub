@@ -1,0 +1,65 @@
+<section class="gastos">
+    <header class="encabezado">
+      <h2>Gastos</h2>
+      <p class="resumen">Este mes llevas {{ store.totalDelMes() | currency: 'MXN' }}</p>
+    </header>
+  
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+      <label class="campo">
+        <span>Concepto</span>
+        <input type="text" formControlName="concepto" placeholder="Por ejemplo: tacos" />
+        @if (mostrarError('concepto')) {
+          @if (form.controls.concepto.hasError('required')) {
+            <small class="error">Escribe en qué gastaste.</small>
+          } @else if (form.controls.concepto.hasError('maxlength')) {
+            <small class="error">Máximo 60 caracteres.</small>
+          }
+        }
+      </label>
+  
+      <label class="campo">
+        <span>Monto</span>
+        <input type="number" formControlName="monto" step="0.01" placeholder="0.00" />
+        @if (mostrarError('monto')) {
+          @if (form.controls.monto.hasError('required')) {
+            <small class="error">Escribe cuánto gastaste.</small>
+          } @else if (form.controls.monto.hasError('min')) {
+            <small class="error">Tiene que ser mayor que 0.</small>
+          }
+        }
+      </label>
+  
+      <label class="campo">
+        <span>Categoría</span>
+        <select formControlName="categoria">
+          @for (c of categorias; track c.id) {
+            <option [value]="c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+  
+      <label class="campo">
+        <span>Fecha</span>
+        <input type="date" formControlName="fecha" />
+        @if (mostrarError('fecha')) {
+          <small class="error">Elige una fecha.</small>
+        }
+      </label>
+  
+      <button type="submit">Guardar gasto</button>
+    </form>
+  
+    <ul class="lista">
+      @for (g of store.gastos(); track g.id) {
+        <li class="gasto">
+          <span class="fecha">{{ g.fecha }}</span>
+          <span class="concepto">{{ g.concepto }}</span>
+          <span class="categoria">{{ nombreCategoria(g.categoria) }}</span>
+          <span class="monto">{{ g.monto | currency: 'MXN' }}</span>
+          <button class="borrar" (click)="store.eliminar(g.id)" aria-label="Eliminar gasto">x</button>
+        </li>
+      } @empty {
+        <li class="vacio">Todavía no registras gastos.</li>
+      }
+    </ul>
+  </section>
