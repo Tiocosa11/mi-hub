@@ -5,38 +5,22 @@
         <h4 class="seccion">Secciones: {{secciones.length}}</h4>
 
         <nav>
-            @for (seccion of secciones; track seccion.id) {
-                <button
+            @for (seccion of secciones; track seccion.ruta) {
+                <a
                 class="nav-item"
-                [class.activo]="seccion.id === seccionActual()"
-                (click)="cambiarSeccion(seccion.id)">
-                {{ colapsado() ? seccion.nombre[0]: seccion.nombre }}
-                @if (seccion.id === 'pendientes' && pendientes.faltan() > 0) {
+                [routerLink]="seccion.ruta"
+                routerLinkActive="activo"
+                [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
+                {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
+                @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
                     <span class="badge">{{ pendientes.faltan() }}</span>
                 }
-            </button>
+            </a>
             }
         </nav>
     </aside>
 
     <main class="contenido">
-        @switch (seccionActual()){
-            @case ('inicio'){
-                <app-bienvenida />
-            }
-            @case ('habitos'){
-                <app-habitos />
-            }
-            @case ('pendientes') {
-                <app-pendientes />
-            }
-            @default {
-                <section class="proximamente">
-                    <h2>{{ seccionSeleccionada().nombre }}</h2>
-                    <p>{{ seccionSeleccionada().descripcion }}</p>
-                    <p class="nota">Esta seccion la construimos mas adelante en el curso.</p>
-                </section>
-            }
-        }
+        <router-outlet />
     </main>
 </div>

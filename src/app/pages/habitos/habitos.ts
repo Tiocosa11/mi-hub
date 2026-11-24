@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Filtro, Habito, HabitoVista } from './habito';
 import { claveFecha, mejorRacha, rachaActual, ultimosDias } from './fechas';
 import { HabitosStore } from './habitos-store';
@@ -68,14 +68,6 @@ export class Habitos {
     if (!h) return null;
     return { ...h, racha: rachaActual(h.completados), mejor: mejorRacha(h.completados) };
   });
-
-  // ======= CONSTRUCTOR =======
-  constructor() {
-    // Ya no guardamos aquí: eso lo hace HabitosStore
-    effect(() => {
-      document.title = `(${this.completadosHoy()}/${this.habitos().length}) Mi Hub`;
-    });
-  }
 
   // ======= MÉTODOS: solo le pasan el trabajo al servicio =======
   protected agregar(input: HTMLInputElement): void {
