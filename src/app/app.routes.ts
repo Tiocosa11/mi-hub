@@ -1,13 +1,20 @@
 import { Routes } from '@angular/router';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
-import { Habitos } from './pages/habitos/habitos';
 import { Pendientes } from './pages/pendientes/pendientes';
 import { Proximamente } from './shared/proximamente/proximamente';
+import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
+import { PendienteDetalle } from './pages/pendientes/pendiente-detalle/pendiente-detalle';
 
 export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
-  { path: 'habitos', component: Habitos, title: 'Hábitos · Mi Hub' },
+  {
+    path: 'habitos',
+    // Se descarga solo la primera vez que entras a /habitos
+    loadComponent: () => import('./pages/habitos/habitos').then(m => m.Habitos),
+    title: 'Hábitos · Mi Hub',
+  },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
+  { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente * Mi Hub' },
 
   // Secciones que todavía no construimos: todas usan el mismo componente
   {
@@ -35,6 +42,6 @@ export const routes: Routes = [
     data: { nombre: 'Ajustes', descripcion: 'Próximamente.' },
   },
 
-  // Cualquier otra dirección: regresa a Inicio
-  { path: '**', redirectTo: '' },
+  // Cualquier otra dirección: página 404
+  { path: '**', component: NoEncontrado, title: 'No encontrado * Mi Hub'},
 ];

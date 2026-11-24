@@ -21,7 +21,7 @@
                 [checked]="p.hecho"
                 (change)="store.alternar(p.id)"
                 [attr.aria-label]="'Marcar ' + p.texto" />
-                <span class="texto">{{ p.texto }}</span>
+                <a class="texto" [routerLink]="['/pendientes', p.id]">{{ p.texto }}</a>
                 <button class="borrar" (click)="store.eliminar(p.id)" aria-label="Eliminar pendiente">x</button>
             </li>
         } @empty {

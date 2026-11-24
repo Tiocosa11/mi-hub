@@ -1,5 +1,6 @@
 import { Component, computed, signal, effect, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { claveFecha } from '../habitos/fechas';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 import {Tarjeta } from '../../shared/tarjeta/tarjeta';
@@ -9,7 +10,7 @@ import { HabitosStore } from '../habitos/habitos-store';
 
 @Component({
   selector: 'app-bienvenida',
-  imports: [DatePipe, BarraProgreso, Tarjeta],
+  imports: [DatePipe, BarraProgreso, Tarjeta, RouterLink],
   templateUrl: './bienvenida.html',
   styleUrl: './bienvenida.css',
 })

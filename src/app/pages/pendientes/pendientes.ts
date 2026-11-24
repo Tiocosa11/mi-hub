@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PendientesStore } from './pendientes-store';
 
 @Component({
   selector: 'app-pendientes',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './pendientes.html',
   styleUrl: './pendientes.css',
 })

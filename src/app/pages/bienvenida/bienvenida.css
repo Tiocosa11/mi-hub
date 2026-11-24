@@ -34,3 +34,8 @@ h2 {
     flex-direction: column;
     gap: 6px;
 }
+.ver-mas {
+    color: #3442d1;
+    font-weight: 600;
+    text-decoration: none;
+}
