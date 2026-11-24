@@ -1,0 +1,37 @@
+<section class="pendientes">
+    <header class="encabezado">
+        <h2>Pendientes</h2>
+        <p class="resumen">Por hacer: {{ store.faltan() }} * Hechos: {{ store.hechos() }}</p>
+    </header>
+
+    <div class="agregar">
+        <input 
+        #nuevo
+        type="text"
+        placeholder="Nuevo pendiente, por ejemplo: pagar la luz"
+        (keydown.enter)="agregar(nuevo)" />
+        <button (click)="agregar(nuevo)">Agregar</button>
+    </div>
+
+    <ul class="lista">
+        @for (p of store.lista(); track p.id) {
+            <li class="pendiente" [class.hecho]="p.hecho">
+                <input
+                type="checkbox"
+                [checked]="p.hecho"
+                (change)="store.alternar(p.id)"
+                [attr.aria-label]="'Marcar ' + p.texto" />
+                <span class="texto">{{ p.texto }}</span>
+                <button class="borrar" (click)="store.eliminar(p.id)" aria-label="Eliminar pendiente">x</button>
+            </li>
+        } @empty {
+            <li class="vacio">No tienes pendientes. ¡Bien!</li>
+        }
+    </ul>
+
+    @if (store.hechos() > 0) {
+        <button class="limpiar" (click)="store.limpiarHechos()">Borrar {{ store.hechos() }} {{ store.hechos() === 1 ? 'hecho' : 'hechos' }}
+            
+        </button>
+    }
+</section>

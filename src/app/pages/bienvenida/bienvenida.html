@@ -12,4 +12,11 @@
             <p class="logro"> ¡Meta Cumplida!</p>
         }
     </app-tarjeta>
+    <app-tarjeta titulo="Pendientes">
+        @if (pendientes.faltan() === 0) {
+            <p>No tienes pendientes. ¡Bien!</p>
+        } @else {
+            <p>Te faltan <strong>{{ pendientes.faltan() }} </strong>de {{ pendientes.lista().length }}.</p>
+        }
+    </app-tarjeta>
 </section>

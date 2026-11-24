@@ -1,8 +1,9 @@
-import { Component, computed, signal, effect } from '@angular/core';
+import { Component, computed, signal, effect, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { claveFecha } from '../habitos/fechas';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 import {Tarjeta } from '../../shared/tarjeta/tarjeta';
+import { PendientesStore } from '../pendientes/pendientes-store';
 
 @Component({
   selector: 'app-bienvenida',
@@ -12,6 +13,7 @@ import {Tarjeta } from '../../shared/tarjeta/tarjeta';
 })
 export class Bienvenida {
   protected readonly nombre = 'Federico';
+  protected readonly pendientes = inject(PendientesStore);
   protected readonly hoy = new Date();
   private readonly claveVasos = `mi-hub:vasos:${claveFecha(this.hoy)}`;
   protected readonly vasos = signal(Number(localStorage.getItem(this.claveVasos) ?? 0));
