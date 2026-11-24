@@ -1,0 +1,15 @@
+<section class="bienvenida">
+    <p class="fecha">{{ hoy | date: 'fullDate' }}</p>
+    <h2>{{ saludo }}, {{ nombre }}</h2>
+    <p> Este es tu Hub. Poco a poco vamos a llenar cada seccion.</p>
+
+        <app-tarjeta titulo="Agua">
+            <p>Vasos de agua hoy: <strong>{{ vasos() }}</strong> de {{ meta }}</p>
+            <app-barra-progreso [porcentaje]="porcentajeVasos()" color="#3442d1" />
+            <button (click)="tomarAgua()">+1 vaso</button>
+
+        @if (metaCumplida()){
+            <p class="logro"> ¡Meta Cumplida!</p>
+        }
+    </app-tarjeta>
+</section>

@@ -1,0 +1,45 @@
+<section class ="habitos">
+    <header class="encabezado">
+        <h2>Habitos</h2>
+        <p class="resumen">
+            {{ completadosHoy() }} de {{ habitos().length }} completados hoy * {{ porcentajeHoy() }}%
+        </p>
+        <!-- Hijo 1: la barra recibe el porcentaje (input)-->
+         <app-barra-progreso [porcentaje]="porcentajeHoy()" />
+    </header>
+    <div class="agregar">
+        <input 
+            #nuevo
+            type="text"
+            placeholder="Nuevo habito, por ejemplo: leer 20 minutos"
+            (keydown.enter)="agregar(nuevo)" />
+            <button (click)="agregar(nuevo)">Agregar</button>
+    </div>
+
+    <!-- Hijo 2: el filtro lee y cambia el signal filtro (model)-->
+     <app-filtro-habitos [(valor)]="filtro" />
+
+     <div class="cuerpo">
+        <div class="lista">
+            @for (h of visibles(); track h.id){
+                <!-- HIJO 3: una fila por habito-->
+                 <app-habito-item
+                 [habito]="h"
+                 [semana]="semana"
+                 (alternarHoy)="alternar($event, hoy)"
+                 (seleccionar)="seleccionadoId.set($event)"
+                 (eliminar)="eliminar($event)" 
+                 (renombrar)="renombrar($event.id, $event.nombre)" />
+            } @empty { <p class ="vacio">No hay habitos que mostrar.</p>
+        }
+        </div>
+        @if (detalle(); as d){
+            <!--Hijo 4: el panel de detalle-->
+            <app-habito-detalle
+            [habito]="d"
+            [dias]="mes"
+            [hoy]="hoy"
+            (alternarDia)="alternar(d.id, $event)" />
+        }
+     </div>
+</section>

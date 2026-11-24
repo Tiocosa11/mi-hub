@@ -1,0 +1,21 @@
+<app-tarjeta [titulo]="habito().nombre">
+    <div class="stats">
+        <div><span class="valor">{{ habito().racha }} </span><span class="etiqueta">racha actual</span></div>
+        <div><span class="valor">{{ habito().mejor }}</span><span class="etiqueta">mejor racha</span></div>
+        <div><span class="valor">{{ habito().completados.length }}</span> <span class="etiqueta">dias en total</span></div>
+    </div>
+
+    <div class="calendario">
+        @for (dia of dias(); track dia){
+            <button
+            class="celda"
+            [class.hecho]= "habito().completados.includes(dia)"
+            [class.hoy]="dia === hoy()"
+            [title]="dia"
+            (click)="alternarDia.emit(dia)">
+            {{ dia.slice(8) }}
+        </button>
+        }
+    </div>
+    <p class="ayuda">Ultimos 28 dias. Da clic en un dia para marcarlo o desmarcarlo.</p>
+</app-tarjeta>

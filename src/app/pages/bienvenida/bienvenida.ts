@@ -1,0 +1,47 @@
+import { Component, computed, signal, effect } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { claveFecha } from '../habitos/fechas';
+import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
+import {Tarjeta } from '../../shared/tarjeta/tarjeta';
+
+@Component({
+  selector: 'app-bienvenida',
+  imports: [DatePipe, BarraProgreso, Tarjeta],
+  templateUrl: './bienvenida.html',
+  styleUrl: './bienvenida.css',
+})
+export class Bienvenida {
+  protected readonly nombre = 'Federico';
+  protected readonly hoy = new Date();
+  private readonly claveVasos = `mi-hub:vasos:${claveFecha(this.hoy)}`;
+  protected readonly vasos = signal(Number(localStorage.getItem(this.claveVasos) ?? 0));
+
+  constructor(){
+    effect(() => localStorage.setItem(this.claveVasos, String(this.vasos())));
+  }
+
+  protected readonly saludo = this.obtenerSaludo();
+
+  // Mini habito: preview de lo que construimos en el modulo 2
+  //protected readonly vasos = signal(0);
+  protected readonly meta = 8;
+  protected readonly metaCumplida = computed(() => this.vasos() >= this.meta);
+  protected readonly porcentajeVasos= computed(() =>
+    Math.min(100, Math.round((this.vasos()/this.meta) * 100))
+);
+
+  protected tomarAgua(): void {
+    this.vasos.update(n => n +1);
+  }
+
+  protected reiniciar(): void {
+    this.vasos.set(0);
+  }
+
+  protected obtenerSaludo(): string {
+    const hora = this.hoy.getHours();
+    if (hora < 12) return 'Buenos dias';
+    if (hora < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+}

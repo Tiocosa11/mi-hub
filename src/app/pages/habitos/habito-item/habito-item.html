@@ -1,0 +1,37 @@
+<div class="habito" [class.seleccionado]="seleccionado()">
+    <input
+    type="checkbox"
+    [checked]="habito().hechoHoy"
+    (change)="alternarHoy.emit(habito().id)"
+    [attr.aria-label]="'Marcar ' + habito().nombre + ' como hecho hoy'" />
+
+@if (editando()) {
+    <input
+      #campo
+      class="nombre"
+      [value]="habito().nombre"
+      (keydown.enter)="guardarNombre(campo)"
+      (keydown.escape)="editando.set(false)"
+      (blur)="guardarNombre(campo)" />
+  } @else {
+    <button
+      class="nombre"
+      (click)="seleccionar.emit(habito().id)"
+      (dblclick)="editando.set(true)">
+      {{ habito().nombre }}
+    </button>
+  }
+
+    <div class="semana">
+        @for (dia of semana(); track dia){
+            <span class="dia" [class.hecho]="habito().completados.includes(dia)" [title]="dia"></span>
+
+        }
+    </div>
+
+    @if (enRacha()){
+        <span class="fuego">En racha!!!</span>
+    }
+    <span class="racha" [class.enRacha]="enRacha()">{{ habito().racha }} {{habito().racha === 1 ? 'dia' : 'dias' }}</span>
+    <button class="borrar" (click)="eliminar.emit(habito().id)" aria-label="Eliminar habito">x</button>
+</div>

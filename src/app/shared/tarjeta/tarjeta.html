@@ -1,0 +1,7 @@
+<div class="tarjeta">
+@if (titulo()) {
+    <h3 class="titulo">{{ titulo() }}</h3>
+}
+<!-- Aqui se pone lo que el padre escriba entre <app-tarjeta> y </app-tarjeta> -->
+ <ng-content />
+</div>

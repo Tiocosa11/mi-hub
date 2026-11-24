@@ -1,0 +1,56 @@
+.hub {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+}
+.sidebar {
+    background: #1d1f2b;
+    color: #fff;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.logo {
+    margin: 0;
+    font-size: 1.3rem;
+}
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.nav-item {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+.nav-item:hover {
+    background:rgba(255, 255, 255, 0.08);
+    opacity: 1;
+}
+.nav-item.activo {
+    background: rgba(255, 255, 255, 0.16);
+    opacity: 1;
+    font-weight: 600;
+}
+.contenido {
+    padding: 40px;
+}
+
+.nota {
+    color: #777;
+    font-style: italic;
+}
+.hub.colapsado{
+    grid-template-columns: 72px 1fr;
+}
+.hub.colapsado .logo{
+    display: none;
+}

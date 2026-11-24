@@ -1,0 +1,10 @@
+.habito { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e3e3ea; border-radius: 10px;}
+.habito.seleccionado {border-color: #1d1f2b;}
+.nombre { flex: 1; text-align: left; background: none; border: none; padding: 0; font: inherit; cursor: pointer; }
+.semana {display: flex; gap: 4px;}
+.dia { width: 12px; height: 12px; border-radius: 3px; background: #e6e6ee;}
+.dia.hecho {background: #157a52; }
+.racha { min-width: 56px; text-align: right; color: #6b6b80; font-variant-numeric: tabular-nums; }
+.borrar { background: none; border: none; font-size: 1.2rem; color: #999; cursor: pointer; }
+.borrar:hover {color: #c0392b}
+.fuego { font-size: 0.75rem; font-weight: 600; color: #157a52; background :#dcf2e7; padding: 2px 8px; border-radius: 99px;}

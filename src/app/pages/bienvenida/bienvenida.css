@@ -1,0 +1,28 @@
+.bienvenida {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+}
+.fecha {
+    color: #6b6b80;
+    text-transform: capitalize;
+}
+h2 {
+    margin: 0;
+    font-size: 2rem;
+}
+.habito {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid#ddd;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+.logro {
+    color: #157a52;
+    font-weight: 600;
+}

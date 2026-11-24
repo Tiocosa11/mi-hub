@@ -1,0 +1,123 @@
+import { Component, computed, effect, linkedSignal, signal } from '@angular/core';
+import { Habito } from './habito';
+import { claveFecha, mejorRacha, rachaActual, ultimosDias } from  './fechas';
+
+const CLAVE_STORAGE = 'mi-hub:habitos';
+
+type Filtro = 'todos' | 'pendientes' | 'hechos';
+
+@Component({
+  selector: 'app-habitos',
+  templateUrl: './habitos.html',
+  styleUrl: './habitos.css',
+})
+export class Habitos {
+  // Fechas que usa el template
+  protected readonly hoy = claveFecha(new Date());
+  protected readonly semana = ultimosDias(7);
+  protected readonly mes = ultimosDias(28);
+
+  // ESTADO FUENTE: lo unico que guardamos
+
+protected readonly habitos = signal<Habito[]>(this.cargar());
+
+protected readonly filtro = signal<Filtro>('todos');
+
+// ESTADO DERIVADO
+protected readonly vista = computed(()=>
+this.habitos().map(h => ({ 
+  ...h,
+  hechoHoy: h.completados.includes(this.hoy),
+  racha: rachaActual(h.completados)
+  }))
+);
+
+protected readonly completadosHoy = computed(
+  () => this.vista().filter(h => h.hechoHoy).length
+)
+
+protected readonly porcentajeHoy= computed(() => {
+  const total = this.habitos().length;
+  return total === 0 ? 0 : Math.round((this.completadosHoy()/total) * 100);
+});
+
+  //SELECCION: se cambia con clic, pero se corrige sola si borras el habito
+  protected readonly seleccionadoId = linkedSignal<Habito[], string | null>({
+    source: this.habitos,
+    computation: (lista, anterior) => {
+      const idAnterior = anterior?.value;
+      if (idAnterior && lista.some(h => h.id === idAnterior)) return idAnterior;
+      return lista[0]?.id ?? null;
+    }
+  });
+
+  protected readonly detalle= computed(() => {
+    const h = this.habitos().find(x => x.id === this.seleccionadoId());
+    if (!h) return null;
+    return { ...h, racha: rachaActual(h.completados), mejor: mejorRacha(h.completados) };
+  });
+
+  constructor(){
+    //EFECTO: cada vez que cambian los habitos, se guardan en el navegador
+    effect(() => {
+      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(this.habitos()));
+    });
+    effect(() => {
+      document.title = `(${this.completadosHoy()}/${this.habitos().length}) Mi Hub`;
+    });
+  }
+  protected agregar(input: HTMLInputElement): void{
+    const nombre = input.value.trim();
+    if(!nombre) return;
+    const nuevo: Habito = {
+      id: crypto.randomUUID(),
+      nombre,
+      completados: [],
+      creado: this.hoy
+    };
+    this.habitos.update(lista=>[...lista, nuevo]);
+    input.value = '';
+  }
+
+  protected alternar(id: string, dia: string): void {
+    this.habitos.update(lista =>
+      lista.map(h=>{
+        if(h.id !== id) return h;
+        const yaEstaba = h.completados.includes(dia);
+        return {
+          ...h,
+          completados: yaEstaba
+            ? h.completados.filter(d => d !== dia)
+          : [...h.completados, dia]
+        };
+      })
+    );
+  }
+
+  protected eliminar(id: string): void {
+    this.habitos.update(lista => lista.filter(h => h.id !== id));
+  }
+  private cargar(): Habito[]{
+    try{
+      const guardado = localStorage.getItem(CLAVE_STORAGE);
+      return guardado ? JSON.parse(guardado) : [];
+    } catch{
+      return [];
+    }
+  }
+
+  protected readonly lider = computed(() => {
+    const lista = this.vista();
+    if (lista.length === 0) return null;
+    const mejor = lista.reduce((a, b) =>(b.racha > a.racha ? b : a));
+    return mejor.racha > 0 ? mejor : null;
+  });
+  protected readonly visibles = computed(() => {
+    const f = this.filtro();
+    return this.vista().filter(h =>
+      f === 'todos' ? true : f === 'hechos' ? h.hechoHoy : !h.hechoHoy
+  
+    );
+  });
+
+}

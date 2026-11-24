@@ -1,0 +1,7 @@
+<div class="filtros">
+    @for (op of opciones; track op.id) {
+        <button [class.activo]="valor() === op.id" (click)="valor.set(op.id)">
+            {{ op.texto }}
+        </button>
+    }
+</div>
