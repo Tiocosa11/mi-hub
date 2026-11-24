@@ -11,6 +11,9 @@
                 [class.activo]="seccion.id === seccionActual()"
                 (click)="cambiarSeccion(seccion.id)">
                 {{ colapsado() ? seccion.nombre[0]: seccion.nombre }}
+                @if (seccion.id === 'pendientes' && pendientes.faltan() > 0) {
+                    <span class="badge">{{ pendientes.faltan() }}</span>
+                }
             </button>
             }
         </nav>

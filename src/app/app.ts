@@ -1,8 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, inject } from '@angular/core';
 import {Bienvenida} from './pages/bienvenida/bienvenida';
 import {Habitos} from './pages/habitos/habitos';
 import {Pendientes} from './pages/pendientes/pendientes';
-
+import { PendientesStore } from './pages/pendientes/pendientes-store';
 type SeccionId = 'inicio' | 'gastos' | 'habitos' | 'pendientes' | 'dashboard' | 'inventario' | 'ajustes';
 
 interface Seccion{
@@ -18,6 +18,7 @@ interface Seccion{
   styleUrl: './app.css'
 })
 export class App {
+  protected readonly pendientes = inject(PendientesStore);
   protected readonly secciones: Seccion[]=[
   {id: 'inicio', nombre: 'Inicio', descripcion: 'Tu resumen del dia.'},
   {id: 'gastos', nombre: 'Gastos', descripcion: 'Registra y analiza en que se va tu dinero.'},

@@ -4,6 +4,8 @@ import { claveFecha } from '../habitos/fechas';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 import {Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { PendientesStore } from '../pendientes/pendientes-store';
+import { Almacenamiento } from '../../core/almacenamiento';
+import { HabitosStore } from '../habitos/habitos-store';
 
 @Component({
   selector: 'app-bienvenida',
@@ -14,12 +16,14 @@ import { PendientesStore } from '../pendientes/pendientes-store';
 export class Bienvenida {
   protected readonly nombre = 'Federico';
   protected readonly pendientes = inject(PendientesStore);
+  protected readonly habitos = inject(HabitosStore);
+  private readonly almacenamiento = inject(Almacenamiento);
   protected readonly hoy = new Date();
-  private readonly claveVasos = `mi-hub:vasos:${claveFecha(this.hoy)}`;
-  protected readonly vasos = signal(Number(localStorage.getItem(this.claveVasos) ?? 0));
+  private readonly claveVasos = `vasos:${claveFecha(this.hoy)}`;
+  protected readonly vasos =signal(this.almacenamiento.leer(this.claveVasos, 0));
 
   constructor(){
-    effect(() => localStorage.setItem(this.claveVasos, String(this.vasos())));
+    effect(() => this.almacenamiento.guardar(this.claveVasos, this.vasos()));
   }
 
   protected readonly saludo = this.obtenerSaludo();

@@ -21,6 +21,7 @@ private readonly _lista = signal<Pendiente[]>(
 readonly lista = this._lista.asReadonly();
 readonly faltan = computed(() => this._lista().filter( p => !p.hecho).length);
 readonly hechos = computed(() => this._lista().length - this.faltan());
+readonly proximos = computed(() => this._lista().filter(p => !p.hecho).slice(0, 3));
 
 // –––––––––– Constructor –––––––––
 constructor () {

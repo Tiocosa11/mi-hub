@@ -17,6 +17,19 @@
             <p>No tienes pendientes. ¡Bien!</p>
         } @else {
             <p>Te faltan <strong>{{ pendientes.faltan() }} </strong>de {{ pendientes.lista().length }}.</p>
+            <ul class="proximos">
+                @for (p of pendientes.proximos(); track p.id){
+                    <li>
+                        <label>
+                            <input type="checkbox" (change)="pendientes.alternar(p.id)" />
+                            {{ p.texto }}
+                        </label>
+                    </li>
+                }
+            </ul>
         }
+    </app-tarjeta>
+    <app-tarjeta titulo="Habitos">
+        <p>Hoy llevas <strong>{{ habitos.completadosHoy() }}</strong> de {{ habitos.habitos().length }}.</p>
     </app-tarjeta>
 </section>
