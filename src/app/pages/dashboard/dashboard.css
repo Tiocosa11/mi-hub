@@ -11,3 +11,4 @@ h2 { margin: 0; font-size: 2rem; }
 .error { color: #c0392b; }
 .tarjetas button { margin-top: 8px; padding: 8px 14px; border: none; border-radius: 8px; background: #1d1f2b; color: #fff; font: inherit; cursor: pointer; }
 .tarjetas button.secundario { background: none; border: 1px solid #ccc; color: #6b6b80; }
+.tarjetas select { padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font: inherit; margin-bottom: 8px; }

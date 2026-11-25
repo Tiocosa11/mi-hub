@@ -7,6 +7,12 @@ export interface Ciudad {
 
 export const HERMOSILLO: Ciudad = { nombre: 'Hermosillo', lat: 29.0729, lon: -110.9559 };
 
+export const CIUDADES :Ciudad[] = [
+  HERMOSILLO, 
+  { nombre: 'Ciudad de México', lat: 19.4326, lon: -99.1332 },
+  { nombre: 'Guadalajara', lat: 20.6597, lon: -103.3496},
+  { nombre: 'Monterrey', lat:25.6866, lon: -100.3161},
+];
 export function urlClima(c: Ciudad): string {
   return(
     'https://api.open-meteo.com/v1/forecast' +
@@ -47,10 +53,9 @@ export function descripcionClima(codigo: number): string {
 }
 
 // ============= Tipo de Cambio: Frankfurter (gratis, sin clave) ========
-export const URL_CAMBIO = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN';
-
+export const URL_CAMBIO = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN,EUR';
 export interface RespuestaCambio {
   base: string;
   date: string;
-  rates: { MXN: number };
+  rates: { MXN: number; EUR: number };
 }
