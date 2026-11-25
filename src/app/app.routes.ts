@@ -5,6 +5,7 @@ import { Proximamente } from './shared/proximamente/proximamente';
 import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
 import { PendienteDetalle } from './pages/pendientes/pendiente-detalle/pendiente-detalle';
 import { Gastos } from './pages/gastos/gastos';
+import { Dashboard } from './pages/dashboard/dashboard';
 
 export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
@@ -17,14 +18,9 @@ export const routes: Routes = [
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
   { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente * Mi Hub' },
   { path: 'gastos', component: Gastos, title: 'Gastos · Mi Hub' },
+  { path: 'dashboard', component: Dashboard, title: 'Dashboard · Mi Hub' },
 
   // Secciones que todavía no construimos: todas usan el mismo componente
-  {
-    path: 'dashboard',
-    component: Proximamente,
-    title: 'Dashboard · Mi Hub',
-    data: { nombre: 'Dashboard', descripcion: 'Clima, tipo de cambio y más, en vivo.' },
-  },
   {
     path: 'inventario',
     component: Proximamente,
