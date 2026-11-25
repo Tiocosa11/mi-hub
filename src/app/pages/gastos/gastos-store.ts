@@ -26,6 +26,14 @@ export class GastosStore {
     .reduce((suma, g) => suma + g.monto, 0);
   });
 
+  // Los Meses que tienen gastos (más el actual), del más nuevo al más viejo
+  // Por ejemplo: ['2026-11', '2026-10']
+  readonly meses = computed(() => {
+    const actual = claveFecha(new Date()).slice(0, 7);
+    const todos= new Set([actual, ...this._gastos().map(g => g.fecha.slice(0, 7))]);
+    return [...todos].sort().reverse();
+  });
+
   constructor() {
     effect(() => this.almacenamiento.guardar(CLAVE, this._gastos()));
   }

@@ -41,6 +41,7 @@
   
       <label class="campo">
         <span>Fecha</span>
+        <input type="date" formControlName="fecha" />
         @if (mostrarError('fecha')) {
           @if (form.controls.fecha.hasError('required')) {
             <small class="error">Elige una fecha.</small>
@@ -58,17 +59,48 @@
       </div>
     </form>
   
+    <app-tarjeta [titulo]="'Resumen de ' + (mesSeleccionado() | date: 'MMMM yyyy')">
+      @for (r of resumen(); track r.id) {
+        <div class="fila-resumen">
+          <span class="nombre">{{ r.nombre }}</span>
+          <app-barra-progreso [porcentaje]="r.porcentaje" />
+          <span class="cifra">{{ r.total | currency: 'MXN' }}</span>
+        </div>
+      } @empty {
+        <p class="vacio">No hay gastos en este mes.</p>
+      }
+    </app-tarjeta>
+    <div class="filtros">
+      <label class="campo">
+        <span>Mes</span>
+        <select #selectorMes (change)="mesSeleccionado.set(selectorMes.value)">
+          @for (m of store.meses(); track m) {
+            <option [value]="m" [selected]=" m === mesSeleccionado()">{{ m | date: 'MMMM yyyy' }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span>Categoría</span>
+        <select #selectorCategoria (change)="categoriaSeleccionada.set(selectorCategoria.value)">
+          <option value="todas" [selected]="categoriaSeleccionada() === 'todas'">Todas</option>
+          @for (c of categorias; track c.id) {
+            <option [value]="c.id" [selected]="c.id === categoriaSeleccionada()">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+      <p class="total-filtrado">{{ filtrados().length }} gastos * {{ totalFiltrado() | currency: 'MXN' }}</p>
+    </div>
     <ul class="lista">
-      @for (g of store.gastos(); track g.id) {
-        <li class="gasto" [class.editando]="g.id === editandoId()">
-          <span class="fecha">{{ g.fecha }}</span>
+      @for (g of filtrados(); track g.id) {
+        <li class="gasto" [class.editando]="g.id === editandoId()" [appMontoAlto]="g.monto">
+          <span class="fecha">{{ g.fecha | date: 'd MMM' }}</span>
           <button class="concepto" (click)="editar(g)" title="Editar">{{ g.concepto }}</button>
-          <span class="categoria">{{ nombreCategoria(g.categoria) }}</span>
+          <span class="categoria">{{ g.categoria | nombreCategoria }}</span>
           <span class="monto">{{ g.monto | currency: 'MXN' }}</span>
           <button class="borrar" (click)="store.eliminar(g.id)" aria-label="Eliminar gasto">x</button>
         </li>
       } @empty {
-        <li class="vacio">Todavía no registras gastos.</li>
+        <li class="vacio">No hay gastos con estos filtros.</li>
       }
     </ul>
   </section>

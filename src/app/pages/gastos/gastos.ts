@@ -1,14 +1,18 @@
-import { Component, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { claveFecha } from '../habitos/fechas';
 import { CATEGORIAS, Categoria, Gasto } from './gasto';
 import { GastosStore } from './gastos-store';
 import { noFutura } from './validadores';
+import { NombreCategoriaPipe } from './nombre-categoria-pipe';
+import { MontoAlto } from '../../shared/monto-alto';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
+import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 
 @Component({
   selector: 'app-gastos',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, NombreCategoriaPipe, MontoAlto, Tarjeta, BarraProgreso],
   templateUrl: './gastos.html',
   styleUrl: './gastos.css',
 })
@@ -33,6 +37,38 @@ export class Gastos {
   // ¿Ya intentó guardar? Para mostrar todos los errores aunque no haya tocado los campos
   protected readonly enviado = signal(false);
 
+  // ======= FILTROS (estado de pantalla) =======
+  protected readonly mesSeleccionado = signal(claveFecha(new Date()).slice(0, 7)); //'YYYY-MM'
+  protected readonly categoriaSeleccionada = signal('todas');
+
+  // Los gastos del mes elegido (todas las categorías)
+  protected readonly delMes = computed(() =>
+  this.store.gastos().filter(g => g.fecha.startsWith(this.mesSeleccionado()))
+);
+  
+// lo que se ve en la lista: el mes y, si eligió una, la categoria
+protected readonly filtrados = computed(() => {
+  const cat = this.categoriaSeleccionada();
+  return cat === 'todas' ? this.delMes() : this.delMes().filter(g => g.categoria === cat);
+});
+
+protected readonly totalFiltrado = computed(() =>
+this.filtrados().reduce((suma, g) => suma + g.monto, 0)
+);
+
+// ========== RESUMEN POR CATEGORÍA (del mes elegido) =======
+protected readonly resumen = computed (() => {
+  const gastos = this.delMes();
+  const total = gastos.reduce((suma, g) => suma + g.monto, 0);
+  return this.categorias
+    .map(c => {
+      const suma = gastos.filter(g => g.categoria === c.id).reduce((s, g) => s + g.monto, 0);
+      const porcentaje = total === 0 ? 0 : Math.round((suma / total) * 100);
+      return { id: c.id, nombre: c.nombre, total: suma, porcentaje };
+  })
+  .filter(r => r.total > 0)
+  .sort((a , b) => b.total - a.total);
+});
   // ¿Mostramos el error de este campo?
   protected mostrarError(campo: 'concepto' | 'monto' | 'categoria' | 'fecha'): boolean {
     const control = this.form.controls[campo];
@@ -66,9 +102,5 @@ export class Gastos {
     this.editandoId.set(null);
     this.form.reset();
     this.enviado.set(false);
-  }
-
-  protected nombreCategoria(id: Categoria): string {
-    return this.categorias.find(c => c.id === id)?.nombre ?? id;
   }
 }
