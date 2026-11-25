@@ -1,5 +1,5 @@
 import { Component, computed, signal, effect, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { claveFecha } from '../habitos/fechas';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
@@ -7,10 +7,11 @@ import {Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { PendientesStore } from '../pendientes/pendientes-store';
 import { Almacenamiento } from '../../core/almacenamiento';
 import { HabitosStore } from '../habitos/habitos-store';
+import { GastosStore } from '../gastos/gastos-store';
 
 @Component({
   selector: 'app-bienvenida',
-  imports: [DatePipe, BarraProgreso, Tarjeta, RouterLink],
+  imports: [DatePipe, BarraProgreso, Tarjeta, RouterLink, CurrencyPipe],
   templateUrl: './bienvenida.html',
   styleUrl: './bienvenida.css',
 })
@@ -18,6 +19,7 @@ export class Bienvenida {
   protected readonly nombre = 'Federico';
   protected readonly pendientes = inject(PendientesStore);
   protected readonly habitos = inject(HabitosStore);
+  protected readonly gastos = inject(GastosStore);
   private readonly almacenamiento = inject(Almacenamiento);
   protected readonly hoy = new Date();
   private readonly claveVasos = `vasos:${claveFecha(this.hoy)}`;

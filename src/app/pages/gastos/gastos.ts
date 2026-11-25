@@ -2,8 +2,9 @@ import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { claveFecha } from '../habitos/fechas';
-import { CATEGORIAS, Categoria } from './gasto';
+import { CATEGORIAS, Categoria, Gasto } from './gasto';
 import { GastosStore } from './gastos-store';
+import { noFutura } from './validadores';
 
 @Component({
   selector: 'app-gastos',
@@ -24,8 +25,10 @@ export class Gastos {
     concepto: ['', [Validators.required, Validators.maxLength(60)]],
       monto: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
       categoria: this.fb.control<Categoria>('comida', Validators.required),
-      fecha: [claveFecha(new Date()), Validators.required],
+      fecha: [claveFecha(new Date()), [Validators.required, noFutura]],
   });
+  // Si estamos editando, el id del gasto; si no, null
+  protected readonly editandoId = signal <string | null>(null);
 
   // ¿Ya intentó guardar? Para mostrar todos los errores aunque no haya tocado los campos
   protected readonly enviado = signal(false);
@@ -41,9 +44,26 @@ export class Gastos {
     if (this.form.invalid) return;
 
     const { concepto, monto, categoria, fecha } = this.form.getRawValue();
-    this.store.agregar({ concepto: concepto.trim(), monto: monto ?? 0, categoria, fecha });
+    const datos = { concepto: concepto.trim(), monto: monto ?? 0, categoria, fecha };
 
-    // deja el formulario listo para el siguiente, con la fecha de hoy
+    const id = this.editandoId();
+    if (id) {
+      this.store.actualizar(id, datos);
+    }else {
+      this.store.agregar(datos);
+    }
+    this.cancelar();
+  }
+
+  // Llena el formulario con un gasto existente
+  protected editar(g: Gasto): void{
+    this.editandoId.set(g.id);
+    this.form.setValue({ concepto: g.concepto, monto: g.monto, categoria: g.categoria, fecha: g.fecha });
+  }
+
+  // Deja el formulario limpio, con la fecha de hoy
+  protected cancelar(): void {
+    this.editandoId.set(null);
     this.form.reset();
     this.enviado.set(false);
   }

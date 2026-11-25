@@ -35,6 +35,10 @@ export class GastosStore {
     this._gastos.update(lista => [...lista, gasto]);
   }
 
+  actualizar(id: string, cambios: NuevoGasto): void{
+    this._gastos.update(lista => lista.map(g => (g.id === id ? { ...g, ...cambios } : g )));
+  }
+  
   eliminar(id: string): void {
     this._gastos.update(lista => lista.filter(g => g.id !== id));
   }

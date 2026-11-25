@@ -34,4 +34,8 @@
         <p>Hoy llevas <strong>{{ habitos.completadosHoy() }}</strong> de {{ habitos.habitos().length }}.</p>
         <a class="ver-mas" routerLink="/habitos">Ir a mis hábitos</a>
     </app-tarjeta>
+    <app-tarjeta titulo="Gastos">
+        <p>Este mes llevas <strong>{{ gastos.totalDelMes() | currency: 'MXN' }}</strong>.</p>
+        <a class="ver-mas" routerLink="/gastos">Registrar un gasto</a>
+    </app-tarjeta>
 </section>
