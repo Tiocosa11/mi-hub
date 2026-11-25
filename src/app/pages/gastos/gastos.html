@@ -65,6 +65,7 @@
           <span class="nombre">{{ r.nombre }}</span>
           <app-barra-progreso [porcentaje]="r.porcentaje" />
           <span class="cifra">{{ r.total | currency: 'MXN' }}</span>
+          <span class="pct">{{ r.porcentaje / 100 | percent }}</span>
         </div>
       } @empty {
         <p class="vacio">No hay gastos en este mes.</p>
@@ -73,7 +74,7 @@
     <div class="filtros">
       <label class="campo">
         <span>Mes</span>
-        <select #selectorMes (change)="mesSeleccionado.set(selectorMes.value)">
+        <select #selectorMes (change)="cambiarMes(selectorMes.value)">
           @for (m of store.meses(); track m) {
             <option [value]="m" [selected]=" m === mesSeleccionado()">{{ m | date: 'MMMM yyyy' }}</option>
           }
@@ -88,12 +89,15 @@
           }
         </select>
       </label>
+      @if (hayFiltros()){
+        <button type="button" class="quitar" (click)="quitarFiltros()">Quitar filtros</button>
+      }
       <p class="total-filtrado">{{ filtrados().length }} gastos * {{ totalFiltrado() | currency: 'MXN' }}</p>
     </div>
     <ul class="lista">
       @for (g of filtrados(); track g.id) {
         <li class="gasto" [class.editando]="g.id === editandoId()" [appMontoAlto]="g.monto">
-          <span class="fecha">{{ g.fecha | date: 'd MMM' }}</span>
+          <span class="fecha">{{ g.fecha | fechaRelativa }}</span>
           <button class="concepto" (click)="editar(g)" title="Editar">{{ g.concepto }}</button>
           <span class="categoria">{{ g.categoria | nombreCategoria }}</span>
           <span class="monto">{{ g.monto | currency: 'MXN' }}</span>

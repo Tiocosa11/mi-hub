@@ -1,18 +1,20 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { claveFecha } from '../habitos/fechas';
 import { CATEGORIAS, Categoria, Gasto } from './gasto';
 import { GastosStore } from './gastos-store';
 import { noFutura } from './validadores';
 import { NombreCategoriaPipe } from './nombre-categoria-pipe';
 import { MontoAlto } from '../../shared/monto-alto';
+import { FechaRelativaPipe } from '../../shared/fecha-relativa-pipe';
 import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 
 @Component({
   selector: 'app-gastos',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, NombreCategoriaPipe, MontoAlto, Tarjeta, BarraProgreso],
+  imports: [ReactiveFormsModule, CurrencyPipe, PercentPipe, DatePipe, NombreCategoriaPipe, MontoAlto, Tarjeta, BarraProgreso, FechaRelativaPipe],
   templateUrl: './gastos.html',
   styleUrl: './gastos.css',
 })
@@ -38,7 +40,17 @@ export class Gastos {
   protected readonly enviado = signal(false);
 
   // ======= FILTROS (estado de pantalla) =======
-  protected readonly mesSeleccionado = signal(claveFecha(new Date()).slice(0, 7)); //'YYYY-MM'
+  // Llega de la URL: /gastos?mes=2026-10 (gracias a withComponentInputBinding)
+  readonly mes = input<string>();
+  private readonly router = inject(Router);
+
+  // Si la URL trae mes, ese; si no, el actual. Se recalcula cada vez que cambia la URL.
+  protected readonly mesSeleccionado = linkedSignal(() => this.mes() ?? claveFecha(new Date()).slice(0, 7));
+
+  // Cambiar de mes = cambiar la URL (y así funciona el botón Atrás)
+  protected cambiarMes(nuevoMes: string): void {
+    this.router.navigate([], { queryParams: { mes: nuevoMes } });
+  }
   protected readonly categoriaSeleccionada = signal('todas');
 
   // Los gastos del mes elegido (todas las categorías)
@@ -52,6 +64,15 @@ protected readonly filtrados = computed(() => {
   return cat === 'todas' ? this.delMes() : this.delMes().filter(g => g.categoria === cat);
 });
 
+// ¿Hay algún filtro distinto al de inicio?
+protected readonly hayFiltros = computed(
+  () => this.mesSeleccionado() !== claveFecha(new Date()).slice(0 ,7) || this.categoriaSeleccionada() !== 'todas'
+);
+
+protected quitarFiltros(): void {
+  this.cambiarMes(claveFecha(new Date()).slice(0, 7));
+  this.categoriaSeleccionada.set('todas');
+}
 protected readonly totalFiltrado = computed(() =>
 this.filtrados().reduce((suma, g) => suma + g.monto, 0)
 );

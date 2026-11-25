@@ -31,9 +31,11 @@ button.concepto:hover { text-decoration: underline; }
 .gasto.editando { border-color: #4332d1; }
 
 /* Módulo 7: resumen, filtros y montos altos */
-.fila-resumen { display: grid; grid-template-columns: 110px 1fr 100px; gap:12 px; align-items: center; margin: 6px 0; }
+.fila-resumen { display: grid; grid-template-columns: 110px 1fr 100px 44px; gap: 12px; align-items: center; margin: 6px 0; }
 .fila-resumen .nombre { font-size: 0.9rem; }
 .fila-resumen .cifra { text-align: right; font-variant-numeric: tabular-nums; }
 .filtros { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .total-filtrado { margin: 0 0 8px auto; color: #6b6b80; }
 .gasto.monto-alto { border-left: 4px solid #c0392b; }
+.fila-resumen .pct { text-align: right; color: #6b6b80; font-size: 0.85rem; }
+.quitar { margin-bottom: 4px; background: none; border: 1px solid #ccc; border-radius: 8px; padding: 8px 12px; font: inherit; color: #b71313; cursor: pointer;}
