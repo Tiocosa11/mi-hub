@@ -14,18 +14,21 @@ export class Inventario {
   protected readonly categorias = CATEGORIAS_ARTICULO;
   protected readonly nombreCategoria = NOMBRE_CATEGORIA;
 
-  // ========== Filtros (estado de pantalla) ==========
+  // ======= FILTROS (estado de pantalla) =======
   protected readonly busqueda = signal('');
   protected readonly categoriaSeleccionada = signal('todas');
+  protected readonly soloPorAcabarse = signal(false); // E1
 
   // Lo que se ve en la lista
   protected readonly filtrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
     const cat = this.categoriaSeleccionada();
+    const solo = this.soloPorAcabarse(); // E1
     return this.store.articulos().filter(
       a =>
-      (cat === 'todas' || a.categoria === cat) &&
-      (a.nombre.toLowerCase().includes(texto) || a.ubicacion.toLowerCase().includes(texto))
+        (cat === 'todas' || a.categoria === cat) &&
+        (a.nombre.toLowerCase().includes(texto) || a.ubicacion.toLowerCase().includes(texto)) &&
+        (!solo || a.cantidad <= a.minimo) // E1: si está marcado, solo los que se acaban
     );
   });
 }

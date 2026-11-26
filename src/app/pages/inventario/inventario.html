@@ -1,45 +1,51 @@
 <section class="inventario">
     <header class="encabezado">
-        <h2>Inventario</h2>
-        <p class="resumen">
-            {{ store.articulos().length }} articulos * {{ store.porAcabarse().length }} por acabarse
-        </p>
-        <a class="boton" routerLink="/inventario/nuevo">+ Nuevo Artículo</a>
+      <h2>Inventario</h2>
+      <p class="resumen">
+        {{ store.articulos().length }} artículos · {{ store.porAcabarse().length }} por acabarse
+      </p>
+      <a class="boton" routerLink="/inventario/nuevo">+ Nuevo artículo</a>
     </header>
-
-    <div class="filtors">
-        <label class="campo">
-            <span>Buscar</span>
-            <input #caja type="search" placeholder="Nombre o ubicación" (input)="busqueda.set(caja.value)" />
-        </label>
-        <label class="campo">
-            <span>Categoría</span>
-            <select #selectorCat (change)="categoriaSeleccionada.set(selectorCat.value)">
-                <option value="todas">Todas</option>
-                @for (c of categorias; track c.id){
-                    <option [value]="c.id">{{ c.nombre }}</option>
-                }
-            </select>
-        </label>
+  
+    <div class="filtros">
+      <label class="campo">
+        <span>Buscar</span>
+        <input #caja type="search" placeholder="Nombre o ubicación" (input)="busqueda.set(caja.value)" />
+      </label>
+      <label class="campo">
+        <span>Categoría</span>
+        <select #selectorCat (change)="categoriaSeleccionada.set(selectorCat.value)">
+          <option value="todas">Todas</option>
+          @for (c of categorias; track c.id) {
+            <option [value]="c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+      <!-- E1: solo lo que se está acabando -->
+      <label class="check">
+        <input #soloCaja type="checkbox" [checked]="soloPorAcabarse()" (change)="soloPorAcabarse.set(soloCaja.checked)" />
+        Solo lo que se está acabando
+      </label>
     </div>
+  
     <ul class="lista">
-        @for (a of filtrados(); track a.id) {
-            <li class="articulo" [class.se-acaba]="a.cantidad <= a.minimo">
-                <a class="nombre" [routerLink]="['/inventario', a.id]">{{ a.nombre }}</a>
-                <span class="categoria">{{ nombreCategoria[a.categoria] }}</span>
-                <span class="ubicacion">{{ a.ubicacion }}</span>
-                <div class="cantidad">
-                    <button type="button" (click)="store.ajustar(a.id, -1)" [disabled]="a.cantidad === 0">-</button>
-                    <strong>{{ a.cantidad }}</strong>
-                    <button type="button" (click)="store.ajustar(a.id, 1)">+</button>
-                </div>
-            </li>
-        } @empty {
-            @if (store.articulos().length === 0) {
-                <li class="vacio">Todavía no tienes artículos. Empieza con "+ Nuevo artículo".</li>
-            } @else {
-                <li class="vacio">Nada coincide con tu búsqueda.</li>
-            }
+      @for (a of filtrados(); track a.id) {
+        <li class="articulo" [class.se-acaba]="a.cantidad <= a.minimo">
+          <a class="nombre" [routerLink]="['/inventario', a.id]">{{ a.nombre }}</a>
+          <span class="categoria">{{ nombreCategoria[a.categoria] }}</span>
+          <span class="ubicacion">{{ a.ubicacion }}</span>
+          <div class="cantidad">
+            <button type="button" (click)="store.ajustar(a.id, -1)" [disabled]="a.cantidad === 0">−</button>
+            <strong>{{ a.cantidad }}</strong>
+            <button type="button" (click)="store.ajustar(a.id, 1)">+</button>
+          </div>
+        </li>
+      } @empty {
+        @if (store.articulos().length === 0) {
+          <li class="vacio">Todavía no tienes artículos. Empieza con “+ Nuevo artículo”.</li>
+        } @else {
+          <li class="vacio">Nada coincide con tu búsqueda.</li>
         }
+      }
     </ul>
-</section>
+  </section>
