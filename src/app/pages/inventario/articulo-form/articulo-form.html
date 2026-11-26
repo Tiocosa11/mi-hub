@@ -1,0 +1,62 @@
+<section class="pagina-form">
+    <a class="volver" routerLink="/inventario">← Todo el inventario</a>
+  
+    @if (noExiste()) {
+      <h2>Ese artículo no existe</h2>
+      <p>Puede que lo hayas eliminado.</p>
+    } @else {
+      <h2>{{ esNuevo() ? 'Nuevo artículo' : 'Editar artículo' }}</h2>
+  
+      <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+        <label class="campo ancho">
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" placeholder="Por ejemplo: café" />
+          @if (mostrarError('nombre')) {
+            @if (form.controls.nombre.hasError('required')) {
+              <small class="error">Escribe el nombre.</small>
+            } @else if (form.controls.nombre.hasError('maxlength')) {
+              <small class="error">Máximo 40 caracteres.</small>
+            }
+          }
+        </label>
+  
+        <label class="campo">
+          <span>Categoría</span>
+          <select formControlName="categoria">
+            @for (c of categorias; track c.id) {
+              <option [value]="c.id">{{ c.nombre }}</option>
+            }
+          </select>
+        </label>
+  
+        <label class="campo">
+          <span>Dónde está</span>
+          <input type="text" formControlName="ubicacion" placeholder="Alacena, cochera…" />
+          @if (mostrarError('ubicacion')) {
+            <small class="error">Máximo 30 caracteres.</small>
+          }
+        </label>
+  
+        <label class="campo">
+          <span>Cantidad</span>
+          <input type="number" formControlName="cantidad" min="0" />
+          @if (mostrarError('cantidad')) {
+            <small class="error">Escribe una cantidad de 0 o más.</small>
+          }
+        </label>
+  
+        <label class="campo">
+          <span>Avísame cuando queden</span>
+          <input type="number" formControlName="minimo" min="0" />
+          @if (mostrarError('minimo')) {
+            <small class="error">Escribe un mínimo de 0 o más.</small>
+          }
+        </label>
+  
+        <div class="acciones">
+          <button type="submit">{{ esNuevo() ? 'Agregar al inventario' : 'Guardar cambios' }}</button>
+          <a class="secundario" [routerLink]="esNuevo() ? '/inventario' : ['/inventario', id()]">Cancelar</a>
+        </div>
+      </form>
+    }
+  </section>

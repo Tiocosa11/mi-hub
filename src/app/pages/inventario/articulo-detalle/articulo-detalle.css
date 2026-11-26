@@ -1,0 +1,12 @@
+.detalle { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; max-width: 560px; }
+h2 { margin: 0; font-size: 2rem; }
+.volver { color: #3442d1; text-decoration: none; font-weight: 600; }
+.alerta { margin: 0; padding: 10px 14px; border-radius: 8px; background: #fdecea; color: #c0392b; }
+.datos { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: 0; }
+.datos dt { color: #6b6b80; }
+.datos dd { margin: 0; font-weight: 600; }
+.acciones { display: flex; gap: 8px; align-items: center; }
+.boton, .acciones button { padding: 10px 16px; border: none; border-radius: 8px; background: #1d1f2b; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+.acciones .secundario { background: none; border: 1px solid #ccc; color: #6b6b80; }
+.acciones .peligro { background: #c0392b; }
+.pregunta { color: #c0392b; font-weight: 600; }

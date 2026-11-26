@@ -6,6 +6,9 @@ import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
 import { PendienteDetalle } from './pages/pendientes/pendiente-detalle/pendiente-detalle';
 import { Gastos } from './pages/gastos/gastos';
 import { Dashboard } from './pages/dashboard/dashboard';
+import { Inventario } from './pages/inventario/inventario';
+import { ArticuloDetalle } from './pages/inventario/articulo-detalle/articulo-detalle';
+import { ArticuloForm } from './pages/inventario/articulo-form/articulo-form';
 
 export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
@@ -16,17 +19,18 @@ export const routes: Routes = [
     title: 'Hábitos · Mi Hub',
   },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
-  { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente * Mi Hub' },
+  { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente · Mi Hub' },
   { path: 'gastos', component: Gastos, title: 'Gastos · Mi Hub' },
   { path: 'dashboard', component: Dashboard, title: 'Dashboard · Mi Hub' },
 
-  // Secciones que todavía no construimos: todas usan el mismo componente
-  {
-    path: 'inventario',
-    component: Proximamente,
-    title: 'Inventario · Mi Hub',
-    data: { nombre: 'Inventario', descripcion: 'Lleva el control de tus cosas.' },
-  },
+  // Inventario: lista, nuevo, detalle y editar
+  // 'nuevo' va ANTES que ':id', si no, Angular cree que "nuevo" es un id
+  { path: 'inventario', component: Inventario, title: 'Inventario · Mi Hub' },
+  { path: 'inventario/nuevo', component: ArticuloForm, title: 'Nuevo artículo · Mi Hub' },
+  { path: 'inventario/:id', component: ArticuloDetalle, title: 'Artículo · Mi Hub' },
+  { path: 'inventario/:id/editar', component: ArticuloForm, title: 'Editar artículo · Mi Hub' },
+
+  // Secciones que todavía no construimos
   {
     path: 'ajustes',
     component: Proximamente,
@@ -35,5 +39,5 @@ export const routes: Routes = [
   },
 
   // Cualquier otra dirección: página 404
-  { path: '**', component: NoEncontrado, title: 'No encontrado * Mi Hub'},
+  { path: '**', component: NoEncontrado, title: 'No encontrado · Mi Hub' },
 ];
