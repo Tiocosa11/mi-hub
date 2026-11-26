@@ -38,4 +38,18 @@
         <p>Este mes llevas <strong>{{ gastos.totalDelMes() | currency: 'MXN' }}</strong>.</p>
         <a class="ver-mas" routerLink="/gastos">Registrar un gasto</a>
     </app-tarjeta>
+    <!-- E2: lo que se está acabando en el inventario -->
+    <app-tarjeta titulo="Inventario">
+        @if (inventario.porAcabarse().length === 0) {
+            <p>Tienes de todo: nada se está acabando.</p>
+        } @else {
+            <p>Se están acabando <strong>{{ inventario.porAcabarse().length }}</strong>:</p>
+            <ul class="proximos">
+                @for (a of inventario.porAcabarse(); track a.id) {
+                    <li><a [routerLink]="['/inventario', a.id]">{{ a.nombre }}</a> (quedan {{ a.cantidad }})</li>
+                }
+            </ul>
+        }
+        <a class="ver-mas" routerLink="/inventario">Ir al inventario</a>
+    </app-tarjeta>
 </section>

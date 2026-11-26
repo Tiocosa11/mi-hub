@@ -1,33 +1,39 @@
 <section class="detalle">
     <a class="volver" routerLink="/inventario">← Todo el inventario</a>
+  
     @if (articulo(); as a) {
-        <h2>{{ a.nombre }}</h2>
-        @if (a.cantidad <= a.minimo) {
-            <p class="alerta">Se está acabando: quedan {{ a.cantidad }} y tu mínimo es {{ a.minimo }}.</p>
+      <h2>{{ a.nombre }}</h2>
+      @if (a.cantidad <= a.minimo) {
+        <p class="alerta">Se está acabando: quedan {{ a.cantidad }} y tu mínimo es {{ a.minimo }}.</p>
+      }
+  
+      <dl class="datos">
+        <dt>Cantidad</dt>
+        <dd>{{ a.cantidad }}</dd>
+        <dt>Mínimo</dt>
+        <dd>{{ a.minimo }}</dd>
+        <dt>Categoría</dt>
+        <dd>{{ nombreCategoria[a.categoria] }}</dd>
+        <dt>Dónde está</dt>
+        <dd>{{ a.ubicacion || 'Sin ubicación' }}</dd>
+        <dt>Última actualización</dt>
+        <dd>{{ a.actualizado | date: 'd MMM yyyy' }}</dd>
+      </dl>
+  
+      <div class="acciones">
+        <a class="boton" [routerLink]="['/inventario', a.id, 'editar']">Editar</a>
+        <!-- E3 -->
+        <button type="button" class="secundario" (click)="duplicar(a)">Duplicar</button>
+        @if (confirmando()) {
+          <span class="pregunta">¿Seguro?</span>
+          <button type="button" class="peligro" (click)="eliminar()">Sí, eliminar</button>
+          <button type="button" class="secundario" (click)="confirmando.set(false)">No</button>
+        } @else {
+          <button type="button" class="secundario" (click)="confirmando.set(true)">Eliminar</button>
         }
-        <dl class="datos">
-            <dt>Cantidad</dt>
-            <dd>{{ a.cantidad }}</dd>
-            <dt>Mínimo</dt>
-            <dd>{{ a.minimo }}</dd>
-            <dt>Categoría</dt>
-            <dd>{{ nombreCategoria[a.categoria] }}</dd>
-            <dt>Dónde está</dt>
-            <dd>{{ a.ubicacion || 'Sin ubicación'}}</dd>
-            <dt>Última actualización</dt>
-            <dd>{{ a.actualizado | date: 'd MMM yyyy' }}</dd>
-        </dl>
-
-        <div class="acciones">
-            <a class="boton" [routerLink]="['/inventario', a.id, 'editar']">Editar</a>
-            @if (confirmando()) {
-                <span class="pregunta">¿Seguro?</span>
-                <button type="button" class="peligro" (click)="eliminar()">Sí, eliminar</button>
-                <button type="button" class="secundario" (click)="confirmando.set(false)">No</button>
-            }
-        </div>
+      </div>
     } @else {
-        <h2>Ese artículo no existe.</h2>
-        <p>Puede que lo hayas eliminado.</p>
+      <h2>Ese artículo no existe</h2>
+      <p>Puede que lo hayas eliminado.</p>
     }
-</section>
+  </section>
