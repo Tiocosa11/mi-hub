@@ -5,7 +5,8 @@ h2 { margin: 0; font-size: 2rem; }
 .campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #6b6b80;}
 .campo.ancho { grid-column: 1 / -1; }
 .campo input, .campo select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; font-size: 1rem; color: #1d1f2b; }
+.campo input.ng-invalid.ng-touched { border-color: #c0392b; }
 .error { color: #c0392b; }
 .acciones { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
 .acciones button { padding: 10px 16px; border: none; border-radius: 8px; background: #1d1f2b; color: #fff; font: inherit; cursor: pointer; }
-.acciones .secundario { padding: 10px 16px; border: 1px, solid #ccc; border-radius: 8px; color: #6b6b80; text-decoration: none; }
+.acciones .secundario { padding: 10px 16px; border: 1px solid #ccc; border-radius: 8px; color: #6b6b80; text-decoration: none; }
