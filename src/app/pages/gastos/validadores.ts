@@ -1,5 +1,5 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
-import { claveFecha } from '..//habitos/fechas';
+import { claveFecha } from '../../core/fechas';
 
 // Un validador es una función: recibe el control y regresa
 // null si está bien, o un objeto con el nombre del error si está mal.

@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Filtro, Habito, HabitoVista } from './habito';
-import { claveFecha, mejorRacha, rachaActual, ultimosDias } from './fechas';
+import { claveFecha, mejorRacha, rachaActual, ultimosDias } from '../../core/fechas';
 import { HabitosStore } from './habitos-store';
 
 // Los componentes hijos

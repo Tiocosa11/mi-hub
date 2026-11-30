@@ -1,7 +1,7 @@
 import { Component, computed, signal, effect, inject } from '@angular/core';
 import { DatePipe, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { claveFecha } from '../habitos/fechas';
+import { claveFecha } from '../../core/fechas';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
 import {Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { PendientesStore } from '../pendientes/pendientes-store';

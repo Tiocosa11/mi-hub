@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Almacenamiento } from '../../core/almacenamiento';
-import { claveFecha } from '../habitos/fechas';
+import { claveFecha } from '../../core/fechas';
 import { Gasto, NuevoGasto } from './gasto';
 
 const CLAVE = 'gastos';

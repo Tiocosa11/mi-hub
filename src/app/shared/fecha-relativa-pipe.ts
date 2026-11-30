@@ -1,6 +1,6 @@
 import { LOCALE_ID, Pipe, PipeTransform, inject } from '@angular/core';
 import { formatDate } from '@angular/common';
-import { claveFecha, desdeClave, sumarDias } from '../pages/habitos/fechas';
+import { claveFecha, desdeClave, sumarDias } from '../core/fechas';
 
 @Pipe({
   name: 'fechaRelativa',

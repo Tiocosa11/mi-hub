@@ -2,7 +2,7 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { claveFecha } from '../habitos/fechas';
+import { claveFecha } from '../../core/fechas';
 import { CATEGORIAS, Categoria, Gasto } from './gasto';
 import { GastosStore } from './gastos-store';
 import { noFutura } from './validadores';
