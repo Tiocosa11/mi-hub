@@ -9,26 +9,37 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Inventario } from './pages/inventario/inventario';
 import { ArticuloDetalle } from './pages/inventario/articulo-detalle/articulo-detalle';
 import { ArticuloForm } from './pages/inventario/articulo-form/articulo-form';
+import { sinGuardarGuard } from './pages/inventario/sin-guardar-guard'; // E4
 
 export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
   {
     path: 'habitos',
     // Se descarga solo la primera vez que entras a /habitos
-    loadComponent: () => import('./pages/habitos/habitos').then(m => m.Habitos),
-    title: 'Hábitos · Mi Hub',
+    loadComponent: () =>import ('./pages/habitos/habitos').then(m => m.Habitos),
+    title: 'Habitos · Mi Hub',
   },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
   { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente · Mi Hub' },
   { path: 'gastos', component: Gastos, title: 'Gastos · Mi Hub' },
   { path: 'dashboard', component: Dashboard, title: 'Dashboard · Mi Hub' },
 
-  // Inventario: lista, nuevo, detalle y editar
-  // 'nuevo' va ANTES que ':id', si no, Angular cree que "nuevo" es un id
+  // Inventario: lista, nuevo, detalle, editar
+  // 'nuevo' va ANTES que ':id0, si no Angular cree que "nuevo" es un id
   { path: 'inventario', component: Inventario, title: 'Inventario · Mi Hub' },
-  { path: 'inventario/nuevo', component: ArticuloForm, title: 'Nuevo artículo · Mi Hub' },
+  {
+    path: 'inventario/nuevo',
+    component: ArticuloForm,
+    title: 'Nuevo artículo · Mi Hub',
+    canDeactivate: [sinGuardarGuard], // E4: pregunta antes de salir sin guardar
+  },
   { path: 'inventario/:id', component: ArticuloDetalle, title: 'Artículo · Mi Hub' },
-  { path: 'inventario/:id/editar', component: ArticuloForm, title: 'Editar artículo · Mi Hub' },
+  {
+    path: 'inventario/:id/editar',
+    component: ArticuloForm,
+    title: 'Editar artículo · Mi Hub',
+    canDeactivate: [sinGuardarGuard], // E4
+  },
 
   // Secciones que todavía no construimos
   {

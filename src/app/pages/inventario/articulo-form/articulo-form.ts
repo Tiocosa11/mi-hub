@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIAS_ARTICULO, CategoriaArticulo } from '../articulo';
 import { InventarioStore } from '../inventario-store';
+import { ConCambios } from '../sin-guardar-guard'; // E4
 
 @Component({
   selector: 'app-articulo-form',
@@ -10,7 +11,7 @@ import { InventarioStore } from '../inventario-store';
   templateUrl: './articulo-form.html',
   styleUrl: './articulo-form.css',
 })
-export class ArticuloForm implements OnInit {
+export class ArticuloForm implements OnInit, ConCambios { // E4: ConCambios
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly store = inject(InventarioStore);
   private readonly router = inject(Router);
@@ -31,6 +32,7 @@ export class ArticuloForm implements OnInit {
 
   protected readonly enviado = signal(false);
   protected readonly noExiste = signal(false);
+  private guardado = false; // E4: al guardar ya no hay que preguntar
 
   // Los inputs de la URL ya tienen valor aquí (en el constructor todavía no)
   ngOnInit(): void {
@@ -51,6 +53,11 @@ export class ArticuloForm implements OnInit {
     }
   }
 
+  // E4: lo llama el guard antes de salir. Es público (sin protected) porque lo usa alguien de afuera
+  hayCambios(): boolean {
+    return this.form.dirty && !this.guardado;
+  }
+
   protected mostrarError(campo: 'nombre' | 'cantidad' | 'minimo' | 'ubicacion'): boolean {
     const control = this.form.controls[campo];
     return control.invalid && (control.touched || this.enviado());
@@ -69,6 +76,7 @@ export class ArticuloForm implements OnInit {
       ubicacion: ubicacion.trim(),
     };
 
+    this.guardado = true; // E4
     const id = this.id();
     if (id) {
       this.store.actualizar(id, datos);
