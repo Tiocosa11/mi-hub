@@ -1,0 +1,62 @@
+# Publica Mi Hub en GitHub Pages cada vez que subes cambios a main
+name: Publicar Mi Hub
+
+on:
+  push:
+    branches: [main]
+  # También deja un botón "Run workflow" en la pestaña Actions, para correrlo a mano
+  workflow_dispatch:
+
+# Lo mínimo que necesita para leer tu código y publicar en Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una publicación a la vez; si subes dos veces seguidas, la segunda espera
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # 1) Construir: igual que harías tú en tu Mac
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v6
+
+      - name: Instalar Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Correr las pruebas (si alguna falla, no se publica nada)
+        run: npx ng test --watch=false
+
+      - name: Construir para producción
+        run: npx ng build --base-href /${{ github.event.repository.name }}/
+
+      - name: Copiar index.html como 404.html (para que funcione recargar en cualquier URL)
+        run: cp dist/mi-hub/browser/index.html dist/mi-hub/browser/404.html
+
+      - name: Empaquetar el sitio
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/mi-hub/browser
+
+  # 2) Publicar: toma el paquete de arriba y lo pone en internet
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
