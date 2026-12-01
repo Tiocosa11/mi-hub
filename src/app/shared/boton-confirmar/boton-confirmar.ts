@@ -10,7 +10,7 @@ import { Component, input, output, signal } from '@angular/core';
 export class BotonConfirmar {
   // Los textos se pueden cambiar desde el padre; si no, dicen esto
   readonly texto = input('Eliminar');
-  readonly textoConfirmar = input('Si, eliminar');
+  readonly textoConfirmar = input('Sí, eliminar');
 
   // Avisa al padre cuando el usuario ya confirmó
   readonly confirmado = output<void>();

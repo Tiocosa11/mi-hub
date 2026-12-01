@@ -38,10 +38,10 @@ describe('BotonConfirmar', () => {
     expect(veces).toBe(0);
   });
 
-  it('"Si, eliminar" avisa una vez', async () => {
+  it('"Sí, eliminar" avisa una vez', async () => {
     boton('Eliminar').click();
     await fixture.whenStable();
-    boton('Si, eliminar').click();
+    boton('Sí, eliminar').click();
 
     expect(veces).toBe(1);
   });
