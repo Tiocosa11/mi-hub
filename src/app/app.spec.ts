@@ -4,6 +4,7 @@ import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear(); // 13·E4: cada prueba arranca sin tema guardado
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter([])], // el menu usa routerLink: necesita el router
@@ -22,5 +23,22 @@ describe('App', () => {
 
     expect(pantalla.querySelector('h1')?.textContent).toContain('Mi Hub');
     expect(pantalla.querySelectorAll('nav a').length).toBe(7);
+  });
+
+  // 13·E4
+  it('el botón de tema cambia a oscuro y lo recuerda', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const html = document.documentElement;
+
+    expect(html.dataset['tema']).toBe('claro');
+
+    (pantalla.querySelector('button.tema') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(html.dataset['tema']).toBe('oscuro');
+    expect(localStorage.getItem('mi-hub:tema')).toBe('"oscuro"');
+    expect(pantalla.querySelector('button.tema')?.textContent).toContain('Modo claro');
   });
 });

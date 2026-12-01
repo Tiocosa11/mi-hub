@@ -1,43 +1,76 @@
-/* ======Modulo 13: los colores de todo el Hub viven aquí ====== */
-/* root: es la etiqueta <html>. Lo que declares aquí lo ven TODOS los componentes. */
+/* ===== Módulo 13: los colores de todo el Hub viven aquí ===== */
+/* :root es la etiqueta <html>. Lo que declares aquí lo ven TODOS los componentes. */
 :root {
-    /* Fondos*/
-    --color-fondo:#fff;
+    /* Fondos */
+    --color-fondo: #fff;
     --color-fondo-suave: #ebebf1;
-
+  
     /* Textos */
     --color-texto: #1d1f2b;
     --color-texto-suave: #6b6b80;
     --color-texto-tenue: #999;
-
+  
     /* Bordes */
     --color-borde: #e3e3ea;
     --color-borde-fuerte: #ccc;
-
+  
     /* Colores con significado */
     --color-primario: #3442d1;
     --color-exito: #157a52;
     --color-exito-suave: #dcf2e7;
     --color-peligro: #c0392b;
     --color-peligro-suave: #fdecea;
-
+  
     /* La barra lateral tiene sus propios colores */
     --sidebar-fondo: #1d1f2b;
     --sidebar-texto: #fff;
-
+  
     /* Le dice al navegador que pinte inputs y scrollbars en modo claro */
     color-scheme: light;
-}
-
-body {
+  }
+  
+  /* ===== 13·E4: tema oscuro ===== */
+  /* Cuando <html> tiene data-tema="oscuro", estas variables le ganan a las de :root */
+  [data-tema='oscuro'] {
+    --color-fondo: #14151c;
+    --color-fondo-suave: #262836;
+  
+    --color-texto: #e8e8f0;
+    --color-texto-suave: #a3a3b8;
+    --color-texto-tenue: #74748a;
+  
+    --color-borde: #2e3040;
+    --color-borde-fuerte: #4a4c5e;
+  
+    --color-primario: #8c96ff;
+    --color-exito: #3ccf8e;
+    --color-exito-suave: #173a2c;
+    --color-peligro: #ff7b6e;
+    --color-peligro-suave: #3d1d1a;
+  
+    --sidebar-fondo: #0d0e13;
+    --sidebar-texto: #e8e8f0;
+  
+    color-scheme: dark;
+  }
+  
+  body {
     margin: 0;
     font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
     color: var(--color-texto);
     background: var(--color-fondo);
-}
-
-/* Anillo visible cuando navegas con el teclado (Tab) */
-:focus-visible {
+  }
+  
+  /* 13·E4: cajas de texto y listas también siguen el tema */
+  input,
+  select,
+  textarea {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+  }
+  
+  /* Anillo visible cuando navegas con el teclado (Tab) */
+  :focus-visible {
     outline: 2px solid var(--color-primario);
     outline-offset: 2px;
-}
+  }
