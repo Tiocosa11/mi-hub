@@ -7,8 +7,28 @@ h2 { margin: 0; font-size: 2rem; }
 .tarjetas p { margin: 4px 0; }
 .grande { font-size: 2.4rem; font-weight: 700; }
 .detalle { color: var(--color-texto-suave); font-size: 0.9rem; }
-.cargando { color: var(--color-texto-suave); font-style: italic; }
 .error { color: var(--color-peligro); }
 .tarjetas button { margin-top: 8px; padding: 8px 14px; border: none; border-radius: 8px; background: var(--color-texto); color: var(--color-fondo); font: inherit; cursor: pointer; }
 .tarjetas button.secundario { background: none; border: 1px solid var(--color-borde-fuerte); color: var(--color-texto-suave); }
 .tarjetas select { padding: 6px 8px; border: 1px solid var(--color-borde-fuerte); border-radius: 8px; font: inherit; margin-bottom: 8px; }
+
+/* 13·E3: esqueleto de carga (rectángulos grises que brillan) */
+.esqueleto { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.hueso {
+  display: block;
+  height: 14px;
+  width: 80%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--color-fondo-suave) 25%, var(--color-borde) 50%, var(--color-fondo-suave) 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.2s ease-in-out infinite;
+}
+.hueso.grande { height: 38px; width: 45%; }
+.hueso.corto { width: 55%; }
+@keyframes brillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hueso { animation: none; }
+}
