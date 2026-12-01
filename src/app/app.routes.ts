@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
 import { Pendientes } from './pages/pendientes/pendientes';
-import { Proximamente } from './shared/proximamente/proximamente';
 import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
 import { PendienteDetalle } from './pages/pendientes/pendiente-detalle/pendiente-detalle';
 
@@ -34,12 +33,11 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/inventario/inventario.routes').then(m => m.INVENTARIO_ROUTES),
   },
 
-  // Secciones que todavía no construimos
+  // E4: Ajustes ya existe: respaldo y restauración de tus datos
   {
     path: 'ajustes',
-    component: Proximamente,
+    loadComponent: () => import('./pages/ajustes/ajustes').then(m => m.Ajustes),
     title: 'Ajustes · Mi Hub',
-    data: { nombre: 'Ajustes', descripcion: 'Próximamente.' },
   },
 
   // Cualquier otra dirección: página 404

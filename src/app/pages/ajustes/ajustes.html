@@ -1,0 +1,20 @@
+<section class="ajustes">
+    <header class="encabezado">
+        <h2>Ajustes</h2>
+        <p class="resumen">Tus datos viven en este navegador. Aquí los respaldas o los pasas a otro.</p>
+    </header>
+
+    <app-tarjeta titulo="Descargar una copia">
+        <p>Baja un archivo con tus hábitos, pendientes, gastos e inventario.</p>
+        <button type="button" (click)="exportar()">Descarga Copia</button>
+    </app-tarjeta>
+    
+    <app-tarjeta titulo="Restaurar una copia">
+        <p class="aviso">Ojo: reemplaza lo que tengas guardado en este navegador con lo del archivo.</p>
+        <input #caja type="file" accept=".json,application/json" (change)="importar(caja)" />
+    </app-tarjeta>
+
+    @if (mensaje()) {
+        <p class="mensaje">{{ mensaje() }}</p>
+    }
+</section>
