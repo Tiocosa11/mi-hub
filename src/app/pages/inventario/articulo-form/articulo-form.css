@@ -1,12 +1,12 @@
 .pagina-form { display: flex; flex-direction: column; gap: 16px; max-width :560px; }
 h2 { margin: 0; font-size: 2rem; }
-.volver { color: #3442d1; text-decoration: none; font-weight: 600; }
-.formulario { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; padding: 16px; border: 1px solid #e3e3ea; border-radius: 10px; }
-.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: #6b6b80;}
+.volver { color: var(--color-primario); text-decoration: none; font-weight: 600; }
+.formulario { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; padding: 16px; border: 1px solid var(--color-borde); border-radius: 10px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--color-texto-suave);}
 .campo.ancho { grid-column: 1 / -1; }
-.campo input, .campo select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; font-size: 1rem; color: #1d1f2b; }
-.campo input.ng-invalid.ng-touched { border-color: #c0392b; }
-.error { color: #c0392b; }
+.campo input, .campo select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-borde-fuerte); border-radius: 8px; font: inherit; font-size: 1rem; color: var(--color-texto); }
+.campo input.ng-invalid.ng-touched { border-color: var(--color-peligro); }
+.error { color: var(--color-peligro); }
 .acciones { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
-.acciones button { padding: 10px 16px; border: none; border-radius: 8px; background: #1d1f2b; color: #fff; font: inherit; cursor: pointer; }
-.acciones .secundario { padding: 10px 16px; border: 1px solid #ccc; border-radius: 8px; color: #6b6b80; text-decoration: none; }
+.acciones button { padding: 10px 16px; border: none; border-radius: 8px; background: var(--color-texto); color: var(--color-fondo); font: inherit; cursor: pointer; }
+.acciones .secundario { padding: 10px 16px; border: 1px solid var(--color-borde-fuerte); border-radius: 8px; color: var(--color-texto-suave); text-decoration: none; }

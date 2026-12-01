@@ -1,7 +1,7 @@
 .barra {
     height: 8px;
     max-width: 420px;
-    background: #e6e6ee;
+    background: var(--color-fondo-suave);
     border-radius: 99px;
     overflow: hidden;
 }

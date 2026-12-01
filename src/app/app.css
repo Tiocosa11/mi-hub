@@ -4,8 +4,8 @@
     min-height: 100vh;
 }
 .sidebar {
-    background: #1d1f2b;
-    color: #fff;
+    background: var(--color-texto);
+    color: var(--color-fondo);
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -47,7 +47,7 @@ nav {
 }
 
 .nota {
-    color: #777;
+    color: var(--color-texto-suave);
     font-style: italic;
 }
 .hub.colapsado{
@@ -58,8 +58,8 @@ nav {
 }
 .badge {
     margin-left: 8px;
-    background: #3442d1;
-    color: #fff;
+    background: var(--color-primario);
+    color: var(--color-fondo);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 1px 7px;
