@@ -1,21 +1,21 @@
 <div class="hub" [class.colapsado]="colapsado()">
     <aside class="sidebar">
-        <h1 class="logo"> Mi Hub</h1>
-        <button class="nav-item" (click)="alternarMenu()">{{ colapsado() ? '→' : '← Colapsar' }}</button>
-        <h4 class="seccion">Secciones: {{secciones.length}}</h4>
+        <h1 class="logo">Mi Hub</h1>
+        <button class="nav-item colapsar" (click)="alternarMenu()">{{ colapsado() ? '→' : '← Colapsar' }}</button>
+        <h4 class="seccion">Secciones: {{ secciones.length }}</h4>
 
         <nav>
             @for (seccion of secciones; track seccion.ruta) {
                 <a
-                class="nav-item"
-                [routerLink]="seccion.ruta"
-                routerLinkActive="activo"
-                [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
-                {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
-                @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
-                    <span class="badge">{{ pendientes.faltan() }}</span>
-                }
-            </a>
+                    class="nav-item"
+                    [routerLink]="seccion.ruta"
+                    routerLinkActive="activo"
+                    [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
+                    {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
+                    @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
+                        <span class="badge">{{ pendientes.faltan() }}</span>
+                    }
+                </a>
             }
         </nav>
     </aside>

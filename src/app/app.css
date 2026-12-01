@@ -4,8 +4,8 @@
     min-height: 100vh;
 }
 .sidebar {
-    background: var(--color-texto);
-    color: var(--color-fondo);
+    background: var(--sidebar-fondo);
+    color: var(--sidebar-texto);
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -14,6 +14,11 @@
 .logo {
     margin: 0;
     font-size: 1.3rem;
+}
+.seccion {
+    margin: 0;
+    font-weight: 500;
+    opacity: 0.6;
 }
 nav {
     display: flex;
@@ -32,9 +37,11 @@ nav {
     opacity: 0.7;
     display: block;
     text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s, opacity 0.15s;
 }
 .nav-item:hover {
-    background:rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.08);
     opacity: 1;
 }
 .nav-item.activo {
@@ -44,16 +51,13 @@ nav {
 }
 .contenido {
     padding: 40px;
+    min-width: 0;
 }
-
-.nota {
-    color: var(--color-texto-suave);
-    font-style: italic;
-}
-.hub.colapsado{
+.hub.colapsado {
     grid-template-columns: 72px 1fr;
 }
-.hub.colapsado .logo{
+.hub.colapsado .logo,
+.hub.colapsado .seccion {
     display: none;
 }
 .badge {
@@ -64,4 +68,42 @@ nav {
     font-weight: 600;
     padding: 1px 7px;
     border-radius: 99px;
+}
+
+/* ===== Celular: pantallas de 700px o menos ===== */
+@media (max-width: 700px) {
+    /* Una sola columna: el menú arriba y el contenido abajo */
+    .hub,
+    .hub.colapsado {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+    /* El menú se vuelve una barra que se queda pegada arriba */
+    .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 12px 16px;
+        gap: 8px;
+    }
+    /* En celular no hay botón de colapsar ni contador */
+    .colapsar,
+    .seccion {
+        display: none;
+    }
+    .hub.colapsado .logo {
+        display: block;
+    }
+    /* Las secciones van en fila y se deslizan con el dedo */
+    nav {
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .nav-item {
+        padding: 8px 12px;
+    }
+    .contenido {
+        padding: 20px 16px;
+    }
 }
