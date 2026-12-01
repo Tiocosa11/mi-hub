@@ -1,54 +1,64 @@
 <section class="dashboard">
-    <header class="encabezado">
-      <h2>Dashboard</h2>
-      <p class="resumen">Datos en vivo de internet</p>
-    </header>
-  
-    <div class="tarjetas">
-      <app-tarjeta [titulo]="'Clima en ' + ciudad().nombre">
-        <!-- E3: selector de ciudad -->
-        <select #selectorCiudad (change)="ciudad.set(ciudades[selectorCiudad.selectedIndex])">
-          @for (c of ciudades; track c.nombre) {
-            <option [selected]="c === ciudad()">{{ c.nombre }}</option>
-          }
-        </select>
-        @if (clima.isLoading()) {
-          <p class="cargando">Cargando clima…</p>
-        } @else if (clima.error()) {
-          <p class="error">No se pudo cargar el clima.</p>
-          <button type="button" (click)="clima.reload()">Reintentar</button>
-        } @else if (clima.value(); as c) {
-          <p class="grande">{{ c.current.temperature_2m | number: '1.0-0' }}°C</p>
-          <p>{{ descripcion() }} · sensación de {{ c.current.apparent_temperature | number: '1.0-0' }}°C</p>
-          <p class="detalle">
-            Máx {{ c.daily.temperature_2m_max[0] | number: '1.0-0' }}° ·
-            mín {{ c.daily.temperature_2m_min[0] | number: '1.0-0' }}° ·
-            humedad {{ c.current.relative_humidity_2m }}% ·
-            viento {{ c.current.wind_speed_10m | number: '1.0-0' }} km/h
-          </p>
-          <button type="button" class="secundario" (click)="clima.reload()">Actualizar</button>
+  <header class="encabezado">
+    <h2>Dashboard</h2>
+    <p class="resumen">Datos en vivo de internet</p>
+  </header>
+
+  <div class="tarjetas">
+    <app-tarjeta [titulo]="'Clima en ' + ciudad().nombre">
+      <!-- E3: selector de ciudad -->
+      <select #selectorCiudad (change)="ciudad.set(ciudades[selectorCiudad.selectedIndex])">
+        @for (c of ciudades; track c.nombre) {
+          <option [selected]="c === ciudad()">{{ c.nombre }}</option>
         }
-      </app-tarjeta>
-  
-      <app-tarjeta titulo="Tipo de cambio">
-        <!-- E4: ahora usa tus signals y cargarCambio() en lugar de cambio.* -->
-        @if (cambioCargando()) {
-          <p class="cargando">Cargando tipo de cambio…</p>
-        } @else if (cambioError()) {
-          <p class="error">No se pudo cargar el tipo de cambio.</p>
-          <button type="button" (click)="cargarCambio()">Reintentar</button>
-        } @else if (cambioDatos(); as t) {
-          <p class="grande">{{ t.rates.MXN | number: '1.2-2' }} MXN</p>
-          <p>por 1 dólar (USD)</p>
-          <!-- E1: el euro -->
-          <p>{{ t.rates.MXN / t.rates.EUR | number: '1.2-2' }} MXN por 1 euro (EUR)</p>
-          <p class="detalle">Dato del {{ t.date | date: 'd MMM yyyy' }}, Banco Central Europeo</p>
-          <!-- E2: tus gastos en dólares -->
-          @if (gastosEnDolares() !== null) {
-            <p class="detalle">Tus gastos de este mes: {{ gastosEnDolares() | number: '1.2-2' }} dólares</p>
-          }
-          <button type="button" class="secundario" (click)="cargarCambio()">Actualizar</button>
+      </select>
+      @if (clima.isLoading()) {
+        <!-- 13·E3: esqueleto mientras carga -->
+        <div class="esqueleto" role="status" aria-label="Cargando clima…">
+          <span class="hueso grande"></span>
+          <span class="hueso"></span>
+          <span class="hueso corto"></span>
+        </div>
+      } @else if (clima.error()) {
+        <p class="error">No se pudo cargar el clima.</p>
+        <button type="button" (click)="clima.reload()">Reintentar</button>
+      } @else if (clima.value(); as c) {
+        <p class="grande">{{ c.current.temperature_2m | number: '1.0-0' }}°C</p>
+        <p>{{ descripcion() }} · sensación de {{ c.current.apparent_temperature | number: '1.0-0' }}°C</p>
+        <p class="detalle">
+          Máx {{ c.daily.temperature_2m_max[0] | number: '1.0-0' }}° ·
+          mín {{ c.daily.temperature_2m_min[0] | number: '1.0-0' }}° ·
+          humedad {{ c.current.relative_humidity_2m }}% ·
+          viento {{ c.current.wind_speed_10m | number: '1.0-0' }} km/h
+        </p>
+        <button type="button" class="secundario" (click)="clima.reload()">Actualizar</button>
+      }
+    </app-tarjeta>
+
+    <app-tarjeta titulo="Tipo de cambio">
+      <!-- E4: ahora usa tus signals y cargarCambio() en lugar de cambio.* -->
+      @if (cambioCargando()) {
+        <!-- 13·E3: esqueleto mientras carga -->
+        <div class="esqueleto" role="status" aria-label="Cargando tipo de cambio…">
+          <span class="hueso grande"></span>
+          <span class="hueso"></span>
+          <span class="hueso corto"></span>
+        </div>
+      } @else if (cambioError()) {
+        <p class="error">No se pudo cargar el tipo de cambio.</p>
+        <button type="button" (click)="cargarCambio()">Reintentar</button>
+      } @else if (cambioDatos(); as t) {
+        <p class="grande">{{ t.rates.MXN | number: '1.2-2' }} MXN</p>
+        <p>por 1 dólar (USD)</p>
+        <!-- E1: el euro -->
+        <p>{{ t.rates.MXN / t.rates.EUR | number: '1.2-2' }} MXN por 1 euro (EUR)</p>
+        <p class="detalle">Dato del {{ t.date | date: 'd MMM yyyy' }}, Banco Central Europeo</p>
+        <!-- E2: tus gastos en dólares -->
+        @if (gastosEnDolares() !== null) {
+          <p class="detalle">Tus gastos de este mes: {{ gastosEnDolares() | number: '1.2-2' }} dólares</p>
         }
-      </app-tarjeta>
-    </div>
-  </section>
+        <button type="button" class="secundario" (click)="cargarCambio()">Actualizar</button>
+      }
+    </app-tarjeta>
+  </div>
+</section>

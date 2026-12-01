@@ -24,3 +24,13 @@ h2 { margin: 0; font-size: 2rem; }
   .categoria, .ubicacion { display: none; }
 }
 .check { display: flex; align-items: center; gap: 6px; align-self: flex-end; padding-bottom: 10px; color: var(--color-texto-suave); }
+/* 13·E2: animación de entrada y salida de cada artículo */
+.articulo.entrar { animation: aparecer 0.25s ease-out; }
+.articulo.salir { animation: aparecer 0.2s ease-in reverse; }
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .articulo.entrar, .articulo.salir { animation: none; }
+}
