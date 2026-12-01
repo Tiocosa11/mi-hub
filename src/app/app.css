@@ -85,6 +85,17 @@ nav {
         z-index: 10;
         padding: 12px 16px;
         gap: 8px;
+        /* 13·E4: logo y botón de tema en la misma fila */
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+    }
+    /* 13·E4: en celular el botón de tema es solo el ícono */
+    .tema-texto {
+        display: none;
+    }
+    .tema {
+        padding: 6px 10px;
     }
     /* En celular no hay botón de colapsar ni contador */
     .colapsar,
@@ -96,6 +107,7 @@ nav {
     }
     /* Las secciones van en fila y se deslizan con el dedo */
     nav {
+        grid-column: 1 / -1;
         flex-direction: row;
         overflow-x: auto;
         scrollbar-width: none;
