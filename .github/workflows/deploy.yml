@@ -1,8 +1,12 @@
 # Publica Mi Hub en GitHub Pages cada vez que subes cambios a main
+# y revisa (sin publicar) cada pull request que apunte a main
 name: Publicar Mi Hub
 
 on:
   push:
+    branches: [main]
+  # Módulo 13: en cada pull request corre las pruebas y el build, pero NO publica
+  pull_request:
     branches: [main]
   # También deja un botón "Run workflow" en la pestaña Actions, para correrlo a mano
   workflow_dispatch:
@@ -52,6 +56,8 @@ jobs:
   # 2) Publicar: toma el paquete de arriba y lo pone en internet
   deploy:
     needs: build
+    # Módulo 13: solo publica cuando el cambio ya está en main (no en un pull request)
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

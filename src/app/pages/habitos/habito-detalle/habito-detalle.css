@@ -1,9 +1,9 @@
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats div { display: flex; flex-direction: column; }
 .valor { font-size: 1.5rem; font-weight: 700;}
-.etiqueta { font-size: 0.75rem; color: #6b6b80;}
+.etiqueta { font-size: 0.75rem; color: var(--color-texto-suave);}
 .calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;}
-.celda { aspect-ratio: 1; border: none; border-radius: 6px; background: #f0f0f4; color: #6b6b80; font-size: 0.75rem; cursor: pointer;}
-.celda.hecho { background: #157a52; color: #fff;}
-.celda.hoy { outline: 2px solid #1d1f2b;}
-.ayuda { margin: 0; font-size: 0.8rem; color: #777;}
+.celda { aspect-ratio: 1; border: none; border-radius: 6px; background: var(--color-fondo-suave); color: var(--color-texto-suave); font-size: 0.75rem; cursor: pointer;}
+.celda.hecho { background: var(--color-exito); color: var(--color-fondo);}
+.celda.hoy { outline: 2px solid var(--color-texto);}
+.ayuda { margin: 0; font-size: 0.8rem; color: var(--color-texto-suave);}
