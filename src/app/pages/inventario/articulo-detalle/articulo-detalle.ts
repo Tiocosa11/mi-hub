@@ -1,12 +1,13 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core'; // E4: ya no se usa signal
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Articulo, NOMBRE_CATEGORIA } from '../articulo'; // E3: Articulo
 import { InventarioStore } from '../inventario-store';
+import { BotonConfirmar } from '../../../shared/boton-confirmar/boton-confirmar'; // E4
 
 @Component({
   selector: 'app-articulo-detalle',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, BotonConfirmar],
   templateUrl: './articulo-detalle.html',
   styleUrl: './articulo-detalle.css',
 })
@@ -18,11 +19,10 @@ export class ArticuloDetalle {
   // Llega de la URL: /inventario/:id
   readonly id = input.required<string>();
 
-  // El artículo con ese id (o undefined si no existe)
+  // El articulo con ese id( o undefined si no existe)
   protected readonly articulo = computed(() => this.store.buscar(this.id()));
 
-  // Borrar pide confirmación: primer clic pregunta, segundo clic borra
-  protected readonly confirmando = signal(false);
+  // E4: el "¿Seguro?" ahora lo maneja <app-boton-confirmar>
 
   protected eliminar(): void {
     this.store.eliminar(this.id());

@@ -8,5 +8,3 @@ h2 { margin: 0; font-size: 2rem; }
 .acciones { display: flex; gap: 8px; align-items: center; }
 .boton, .acciones button { padding: 10px 16px; border: none; border-radius: 8px; background: #1d1f2b; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
 .acciones .secundario { background: none; border: 1px solid #ccc; color: #6b6b80; }
-.acciones .peligro { background: #c0392b; }
-.pregunta { color: #c0392b; font-weight: 600; }

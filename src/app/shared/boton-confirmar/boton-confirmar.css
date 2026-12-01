@@ -1,0 +1,5 @@
+:host { display: inline-flex; gap: 8px; align-items: center; }
+button { padding: 10px 16px; border: none; border-radius: 8px; font: inherit; cursor: pointer; }
+.secundario { background: none; border: 1px solid #ccc; color: #6b6b80; }
+.peligro { background: #c0392b; color: #fff; }
+.pregunta { color: #c0392b; font-weight: 600; }
