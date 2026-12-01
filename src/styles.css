@@ -1,5 +1,43 @@
-body{
+/* ======Modulo 13: los colores de todo el Hub viven aquí ====== */
+/* root: es la etiqueta <html>. Lo que declares aquí lo ven TODOS los componentes. */
+:root {
+    /* Fondos*/
+    --color-fondo:#fff;
+    --color-fondo-suave: #ebebf1;
+
+    /* Textos */
+    --color-texto: #1d1f2b;
+    --color-texto-suave: #6b6b80;
+    --color-texto-tenue: #999;
+
+    /* Bordes */
+    --color-borde: #e3e3ea;
+    --color-borde-fuerte: #ccc;
+
+    /* Colores con significado */
+    --color-primario: #3442d1;
+    --color-exito: #157a52;
+    --color-exito-suave: #dcf2e7;
+    --color-peligro: #c0392b;
+    --color-peligro-suave: #fdecea;
+
+    /* La barra lateral tiene sus propios colores */
+    --sidebar-fondo: #1d1f2b;
+    --sidebar-texto: #fff;
+
+    /* Le dice al navegador que pinte inputs y scrollbars en modo claro */
+    color-scheme: light;
+}
+
+body {
     margin: 0;
-    font-family: system-ui, - apple-system, 'SegoeUI', sans-serif;
-    color: #1d1f2b
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+}
+
+/* Anillo visible cuando navegas con el teclado (Tab) */
+:focus-visible {
+    outline: 2px solid var(--color-primario);
+    outline-offset: 2px;
 }
