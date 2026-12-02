@@ -4,19 +4,19 @@
         <p class="resumen">En tus gastos, hábitos, pendientes e inventario</p>
     </header>
 
-    <input
+    <input 
     #caja
     class="caja"
     type="search"
     placeholder="Escribe al menos 2 letras"
     aria-label="Buscar en todo el Hub"
     [value]="busqueda()"
-    (input)="busqueda.set(caja.value)" />
+    (input)="escribir(caja.value)" />
 
     @if (buscando()) {
-        <p class="resumen">{{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}</p>
+        <p class="resumen">{{ total() }} {{total() === 1 ? 'resultado' : 'resultados' }}</p>
 
-        @for (g of grupos(); track g.titulo) {
+        @for(g of grupos(); track g.titulo){
             <h3>{{ g.titulo }}</h3>
             <ul class="lista">
                 @for (r of g.resultados; track $index) {
@@ -29,7 +29,7 @@
                 }
             </ul>
         } @empty {
-            <p class="vacio">Nada coincide con "{{ busqueda() }}".</p>
+            <p class="vacio">Nada coincide con "{{ busqueda () }}".</p>
         }
     }
 </section>
