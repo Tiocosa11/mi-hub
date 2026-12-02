@@ -1,0 +1,48 @@
+/* Una columna por barra, todas del mismo ancho */
+.grafica {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+    height: 180px;
+  }
+  .columna {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .valor {
+    font-size: 0.7rem;
+    color: var(--color-texto-suave);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* El riel ocupa todo el alto que sobra; la barra crece desde abajo */
+  .riel {
+    flex: 1;
+    width: 100%;
+    max-width: 40px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .barra {
+    width: 100%;
+    min-height: 2px;
+    border-radius: 6px 6px 0 0;
+    background: var(--color-primario);
+    transition: height 0.3s;
+  }
+  .columna:hover .barra {
+    opacity: 0.75;
+  }
+  .etiqueta {
+    font-size: 0.8rem;
+    color: var(--color-texto-suave);
+  }
