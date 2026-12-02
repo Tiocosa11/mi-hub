@@ -15,17 +15,17 @@ type Tema = 'claro' | 'oscuro';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   protected readonly pendientes = inject(PendientesStore);
   private readonly almacen = inject(Almacenamiento); // 13E4
 
-  // Ya no guardamos "la sección actual": ahora la sabe la URL
+  // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
     { ruta: '/', nombre: 'Inicio' },
     { ruta: '/gastos', nombre: 'Gastos' },
-    { ruta: '/habitos', nombre: 'Habitos' },
+    { ruta: '/habitos', nombre: 'Hábitos' },
     { ruta: '/pendientes', nombre: 'Pendientes' },
     { ruta: '/dashboard', nombre: 'Dashboard' },
     { ruta: '/inventario', nombre: 'Inventario' },
@@ -39,10 +39,10 @@ export class App {
   }
 
   //13E4: arranca con el tema que se guardó la ultima vez (o claro)
-  protected readonly tema =signal<Tema>(this.almacen.leer<Tema>('tema', 'claro'));
+  protected readonly tema = signal<Tema>(this.almacen.leer<Tema>('tema', 'claro'));
 
   constructor() {
-    // 13E4: cada vez que cambia el tema, lo pone en <html> y lo guarda
+    // 13E4: cada vez que cambia el tema, lo pone en <html>y lo guarda
     effect(() => {
       document.documentElement.dataset['tema'] = this.tema();
       this.almacen.guardar('tema', this.tema());
