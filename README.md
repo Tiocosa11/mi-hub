@@ -11,6 +11,7 @@ Mi tablero personal hecho con Angular 21: hábitos, pendientes, gastos, inventar
 - **Gastos** con formulario validado, filtros por mes y resumen por categoría.
 - **Inventario** completo: crear, ver, editar, borrar y avisos de lo que se acaba.
 - **Dashboard** con datos en vivo de Open-Meteo y Frankfurter.
+- **Gráfica** de tus gastos de los últimos 6 meses.
 - Todo se guarda en el navegador (localStorage), y desde Ajustes se puede respaldar.
 
 ## Cómo correrlo en tu computadora
