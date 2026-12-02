@@ -12,7 +12,7 @@
       @if (mostrarError('concepto')) {
         @if (form.controls.concepto.hasError('required')) {
           <small class="error">Escribe en qué gastaste.</small>
-        } @else if (form.controls.concepto.hasError('maxLength')) {
+        } @else if (form.controls.concepto.hasError('maxlength')) {
           <small class="error">Máximo 60 caracteres.</small>
         }
       }
@@ -32,8 +32,8 @@
 
     <label class="campo">
       <span>Categoría</span>
-      <select formControllName="categoria">
-        @for ( c of categorias; track c.id){
+      <select formControlName="categoria">
+        @for (c of categorias; track c.id) {
           <option [value]="c.id">{{ c.nombre }}</option>
         }
       </select>
@@ -42,13 +42,13 @@
     <label class="campo">
       <span>Fecha</span>
       <input type="date" formControlName="fecha" />
-      @if (mostrarError('fecha')){
-          @if (form.controls.fecha.hasError('required')) {
-            <small class="error">Elige una fecha.</small>
-          } @else if (form.controls.fecha.hasError('futura')){
-            <small class="error">No puede ser una fecha futura.</small>
-          }
+      @if (mostrarError('fecha')) {
+        @if (form.controls.fecha.hasError('required')) {
+          <small class="error">Elige una fecha.</small>
+        } @else if (form.controls.fecha.hasError('futura')) {
+          <small class="error">No puede ser una fecha futura.</small>
         }
+      }
     </label>
 
     <div class="acciones">
@@ -72,17 +72,19 @@
     }
   </app-tarjeta>
 
-  <!-- 14: toca un mes para ver sus gastos-->
-   <app-tarjeta titulo="Últimos 6 meses">
+  <!-- 14: toca un mes para ver sus gastos -->
+  <app-tarjeta titulo="Últimos 6 meses">
     <app-grafica-barras [datos]="barrasMeses()" prefijo="$" (elegir)="elegirMes($event)" />
-   </app-tarjeta>
+    <!-- 14·E1 -->
+    <p class="resumen">Promedio: {{ promedioMeses() | currency: 'MXN' }} al mes</p>
+  </app-tarjeta>
 
-   <div class="filtros">
+  <div class="filtros">
     <label class="campo">
       <span>Mes</span>
       <select #selectorMes (change)="cambiarMes(selectorMes.value)">
         @for (m of store.meses(); track m) {
-          <option [value]="m" [selected]=" m === mesSeleccionado()">{{ m| date: 'MMMM yyyy' }}</option>
+          <option [value]="m" [selected]=" m === mesSeleccionado()">{{ m | date: 'MMMM yyyy' }}</option>
         }
       </select>
     </label>
@@ -99,18 +101,18 @@
       <button type="button" class="quitar" (click)="quitarFiltros()">Quitar filtros</button>
     }
     <p class="total-filtrado">{{ filtrados().length }} gastos * {{ totalFiltrado() | currency: 'MXN' }}</p>
-   </div>
-   <ul class="lista">
-    @for (g of filtrados(); track g.id){
+  </div>
+  <ul class="lista">
+    @for (g of filtrados(); track g.id) {
       <li class="gasto" [class.editando]="g.id === editandoId()" [appMontoAlto]="g.monto">
         <span class="fecha">{{ g.fecha | fechaRelativa }}</span>
         <button class="concepto" (click)="editar(g)" title="Editar">{{ g.concepto }}</button>
         <span class="categoria">{{ g.categoria | nombreCategoria }}</span>
-        <span class="monto">{{ g.monto | currency: 'MXN'}}</span>
+        <span class="monto">{{ g.monto | currency: 'MXN' }}</span>
         <button class="borrar" (click)="store.eliminar(g.id)" aria-label="Eliminar gasto">x</button>
       </li>
     } @empty {
       <li class="vacio">No hay gastos con estos filtros.</li>
     }
-   </ul>
+  </ul>
 </section>

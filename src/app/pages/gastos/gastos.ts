@@ -20,36 +20,36 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
   styleUrl: './gastos.css',
 })
 export class Gastos {
-  // ----------------- Dependencias ---------------------------
+  // =============== Dependencias ===============
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly store = inject(GastosStore);
 
   protected readonly categorias = CATEGORIAS;
 
   // El formulario
-  // Cada campo: [valir inicial, reglas]
+  // Cada campo: [valor inicial, reglas]
   protected readonly form = this.fb.group({
-    concepto: ['', [Validators.required, Validators.maxLength(60)]],
+    concepto: ['', [Validators.required, Validators.maxLength(6)]],
     monto: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
     categoria: this.fb.control<Categoria>('comida', Validators.required),
     fecha: [claveFecha(new Date()), [Validators.required, noFutura]],
   });
-  // Si estamos editando, el id del gasto; si no, null
+  // Si estamos editando, el id del gasto, si no, null
   protected readonly editandoId = signal <string | null>(null);
 
   // ¿Ya intentó guardar? Para mostrar todos los errores aunque no haya tocado los campos
   protected readonly enviado = signal(false);
 
-  // ================= Filtros (estado de pantalla) =========
-  // Llega la URL: /gastos?mes=2026-10 (gracias a withComponentInputBinding)
+  // ============= Filtros (estado de pantalla) ==========
+  // Llega de la URL: /gastos?mes=2026-10 (gracias a withComponentInputBiding)
   readonly mes = input<string>();
   private readonly router = inject(Router);
 
-  // Si la URL trae mes, ese; si no, el actual. Se recalcula cada vez que cambia la URL.
+  // Si la URL trae mes, ese; sino, el actual. Se recalcula cada ve que cambia la URL.
   protected readonly mesSeleccionado = linkedSignal(() => this.mes() ?? claveFecha(new Date()).slice(0, 7));
 
   // Cambiar de mes = cambiar la URL (y asi funciona el botón Atrás)
-  protected cambiarMes(nuevoMes: string): void {
+  protected cambiarMes(nuevoMes: string): void{
     this.router.navigate([], { queryParams: { mes: nuevoMes } });
   }
   protected readonly categoriaSeleccionada = signal('todas');
@@ -67,7 +67,7 @@ protected readonly filtrados = computed(() => {
 
 // ¿Hay algún filtro distinto al de inicio?
 protected readonly hayFiltros = computed(
-  () => this.mesSeleccionado() !== claveFecha(new Date()).slice(0, 7) || this.categoriaSeleccionada() !== 'todas'
+  () => this.mesSeleccionado() !== claveFecha(new Date()).slice(0, 7) ||  this.categoriaSeleccionada() !== 'todas'
 );
 
 protected quitarFiltros(): void {
@@ -75,16 +75,15 @@ protected quitarFiltros(): void {
   this.categoriaSeleccionada.set('todas');
 }
 protected readonly totalFiltrado = computed(() =>
-this.filtrados().reduce((suma, g) => suma + g.monto, 0)
+this.filtrados().reduce(( suma, g) => suma + g.monto, 0)
 );
 
-// ============= Resumen Por Categoria (del mes elegido) =========
+// ========== Resumen por Categoría (del mes elegido) ========
 protected readonly resumen = computed (() => {
   const gastos = this.delMes();
   const total = gastos.reduce((suma, g) => suma + g.monto, 0);
-  return this.categorias
-  .map(c => {
-    const suma = gastos.filter(g => g.categoria === c.id).reduce((s, g) => s +g.monto, 0);
+  return this.categorias.map(c => {
+    const suma = gastos.filter(g => g.categoria === c.id).reduce((s, g) => s + g.monto, 0);
     const porcentaje = total === 0 ? 0 : Math.round((suma / total) * 100);
     return { id: c.id, nombre: c.nombre, total: suma, porcentaje };
   })
@@ -92,14 +91,20 @@ protected readonly resumen = computed (() => {
   .sort((a, b) => b.total - a.total);
 });
 
-// ======== 14: Gráfica de los Últimos 6 Meses =====
+// ==================== 14: Gráfica de los últimos 6 meses ============
 // De { mes: '2026-12', total: 850 } a { etiqueta: 'dic', valor: 850 }
 protected readonly barrasMeses = computed<Barra[]>(() =>
-this.store.ultimosSeisMeses().map(m => ({
-  etiqueta: desdeClave(m.mes + '-01').toLocaleDateString('es-MX', { month: 'short'}),
+  this.store.ultimosSeisMeses().map(m => ({
+  etiqueta: desdeClave(m.mes + '-01').toLocaleDateString('es-MX', { month: 'short' }),
   valor: m.total,
-}))
+  }))
 );
+
+// 14E1: el promedio de los 6 meses
+protected readonly promedioMeses = computed(() => {
+  const meses = this.store.ultimosSeisMeses();
+  return meses.reduce((suma, m) => suma + m.total, 0) / meses.length;
+});
 
 // Tocaron la barra i: si ese mes tiene gastos, lo mostramos abajo
 protected elegirMes(i: number): void {
@@ -123,19 +128,19 @@ protected guardar(): void {
   const id = this.editandoId();
   if(id) {
     this.store.actualizar(id, datos);
-  }else {
+  } else {
     this.store.agregar(datos);
   }
   this.cancelar();
 }
 
-// Lena el formulario con un gasto existente
-protected editar(g: Gasto): void{
+// Llena el formulario con un gasto existente
+protected editar(g: Gasto): void {
   this.editandoId.set(g.id);
   this.form.setValue({ concepto: g.concepto, monto: g.monto, categoria: g.categoria, fecha: g.fecha});
 }
 
-// Deja el formulario limpio, con la fecha de hoy
+// Llena el formulario con un gasto existente
 protected cancelar(): void {
   this.editandoId.set(null);
   this.form.reset();
