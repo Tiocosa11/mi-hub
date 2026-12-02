@@ -58,6 +58,14 @@ describe('Buscar', () => {
     expect(pantalla.querySelector('.resultado .texto')?.textContent).toBe('Cloro');
   });
 
+  // 14·E2
+  it('si la URL trae ?q=cloro, busca eso al abrir', async () => {
+    fixture.componentRef.setInput('q', 'cloro');
+    await fixture.whenStable();
+    expect((pantalla.querySelector('input') as HTMLInputElement).value).toBe('cloro');
+    expect(pantalla.querySelector('.resultado .texto')?.textContent).toBe('Cloro');
+  });
+
   it('si nada coincide, lo dice', async () => {
     await escribir('zzz');
     expect(pantalla.querySelector('.vacio')?.textContent).toContain('Nada coincide');
