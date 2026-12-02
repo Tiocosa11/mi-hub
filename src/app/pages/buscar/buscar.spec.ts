@@ -1,0 +1,65 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { Buscar, normalizar } from './buscar';
+import { GastosStore } from '../gastos/gastos-store';
+import { PendientesStore } from '../pendientes/pendientes-store';
+import { InventarioStore } from '../inventario/inventario-store';
+
+describe('Buscar', () => {
+  let fixture: ComponentFixture<Buscar>;
+  let pantalla: HTMLElement;
+
+  // Escribe en la caja como lo haría el usuario
+  async function escribir(texto: string) {
+    const caja = pantalla.querySelector('input') as HTMLInputElement;
+    caja.value = texto;
+    caja.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [Buscar],
+      providers: [provideRouter([])], // los resultados usan routerLink
+    }).compileComponents();
+
+    TestBed.inject(GastosStore).agregar({ concepto: 'Café de la mañana', monto: 45, categoria: 'comida', fecha: '2026-12-01' });
+    TestBed.inject(PendientesStore).agregar('Comprar cafe para la oficina');
+    TestBed.inject(InventarioStore).agregar({ nombre: 'Cloro', categoria: 'limpieza', cantidad: 2, minimo: 1, ubicacion: 'Lavandería' });
+
+    fixture = TestBed.createComponent(Buscar);
+    await fixture.whenStable();
+    pantalla = fixture.nativeElement as HTMLElement;
+  });
+
+  // Lo que guardamos aquí no debe quedarse para las pruebas de otros archivos
+  afterEach(() => localStorage.clear());
+
+  it('normalizar quita mayúsculas y acentos', () => {
+    expect(normalizar('Café LAVANDERÍA')).toBe('cafe lavanderia');
+  });
+
+  it('con una sola letra todavía no busca', async () => {
+    await escribir('c');
+    expect(pantalla.querySelectorAll('.resultado').length).toBe(0);
+  });
+
+  it('"cafe" encuentra el gasto y el pendiente, con o sin acento', async () => {
+    await escribir('cafe');
+    const titulos = [...pantalla.querySelectorAll('h3')].map(h => h.textContent);
+    expect(titulos).toEqual(['Gastos', 'Pendientes']);
+    expect(pantalla.textContent).toContain('2 resultados');
+  });
+
+  it('también busca en la ubicación del inventario', async () => {
+    await escribir('lavanderia');
+    expect(pantalla.querySelector('.resultado .texto')?.textContent).toBe('Cloro');
+  });
+
+  it('si nada coincide, lo dice', async () => {
+    await escribir('zzz');
+    expect(pantalla.querySelector('.vacio')?.textContent).toContain('Nada coincide');
+  });
+});

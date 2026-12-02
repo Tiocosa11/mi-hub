@@ -8,13 +8,13 @@ export const routes: Routes = [
   { path: '', component: Bienvenida, title: 'Inicio · Mi Hub' },
   {
     path: 'habitos',
-    // Se descarga solo la primera vez que entras a /habitos
+    //Se descarga solo la primera vez que entras a /habitos
     loadComponent: () => import('./pages/habitos/habitos').then(m => m.Habitos),
-    title: 'Hábitos · Mi Hub',
+    title: 'Habitos · Mi Hub',
   },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
   { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente · Mi Hub' },
-  // E1: Gastos y Dashboard también se descargan hasta que entras
+  // E1: Gastos y Dashboard también se descargar hasta que entras
   {
     path: 'gastos',
     loadComponent: () => import('./pages/gastos/gastos').then(m => m.Gastos),
@@ -33,7 +33,14 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/inventario/inventario.routes').then(m => m.INVENTARIO_ROUTES),
   },
 
-  // E4: Ajustes ya existe: respaldo y restauración de tus datos
+  // 14: buscador en todo el Hub
+  {
+    path: 'buscar',
+    loadComponent: () => import('./pages/buscar/buscar').then(m => m.Buscar),
+    title: 'Buscar · Mi Hub',
+  },
+
+  // E4: Ajustes ya existe: respaldo y restauracion de tus datos
   {
     path: 'ajustes',
     loadComponent: () => import('./pages/ajustes/ajustes').then(m => m.Ajustes),
@@ -41,5 +48,5 @@ export const routes: Routes = [
   },
 
   // Cualquier otra dirección: página 404
-  { path: '**', component: NoEncontrado, title: 'No encontrado · Mi Hub' },
+  { path: '**', component: NoEncontrado, title: 'No encontrado · Mi Hub'},
 ];

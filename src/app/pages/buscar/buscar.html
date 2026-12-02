@@ -1,0 +1,35 @@
+<section class="buscar">
+    <header class="encabezado">
+        <h2>Buscar</h2>
+        <p class="resumen">En tus gastos, hábitos, pendientes e inventario</p>
+    </header>
+
+    <input
+    #caja
+    class="caja"
+    type="search"
+    placeholder="Escribe al menos 2 letras"
+    aria-label="Buscar en todo el Hub"
+    [value]="busqueda()"
+    (input)="busqueda.set(caja.value)" />
+
+    @if (buscando()) {
+        <p class="resumen">{{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}</p>
+
+        @for (g of grupos(); track g.titulo) {
+            <h3>{{ g.titulo }}</h3>
+            <ul class="lista">
+                @for (r of g.resultados; track $index) {
+                    <li>
+                        <a class="resultado" [routerLink]="r.ruta" [queryParams]="r.queryParams">
+                            <span class="texto">{{ r.texto }}</span>
+                            <span class="detalle">{{ r.detalle }}</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        } @empty {
+            <p class="vacio">Nada coincide con "{{ busqueda() }}".</p>
+        }
+    }
+</section>
