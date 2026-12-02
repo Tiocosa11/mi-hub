@@ -4,7 +4,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 
 import { Dashboard } from './dashboard';
-import { destroyDetachedRouteHandle } from '@angular/router';
 
 describe('Dashboard', () => {
   let component: Dashboard;
@@ -22,7 +21,7 @@ describe('Dashboard', () => {
     fixture.detectChanges(); // no usamos whenStables: esperaria a internet para siempre
   });
   
-  it('should creare', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
