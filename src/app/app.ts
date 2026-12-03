@@ -24,12 +24,12 @@ export class App {
   // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
     { ruta: '/', nombre: 'Inicio' },
+    { ruta: '/buscar', nombre: 'Buscar' }, // 14
     { ruta: '/gastos', nombre: 'Gastos' },
     { ruta: '/habitos', nombre: 'Hábitos' },
     { ruta: '/pendientes', nombre: 'Pendientes' },
     { ruta: '/dashboard', nombre: 'Dashboard' },
     { ruta: '/inventario', nombre: 'Inventario' },
-    { ruta: '/buscar', nombre: 'Buscar' }, // 14
     { ruta: '/ajustes', nombre: 'Ajustes' },
   ];
 
