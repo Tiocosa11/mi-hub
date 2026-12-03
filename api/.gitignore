@@ -1,0 +1,6 @@
+# El entorno virtual: se vuelve a crear con "uv sync", no se sube
+.venv/
+
+# Archivos que Python y pytest generan solos
+__pycache__/
+.pytest_cache/
