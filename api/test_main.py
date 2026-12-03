@@ -1,0 +1,56 @@
+import pytest
+from fastapi.testclient import TestClient
+
+
+from main import app, pendientes
+
+# Un "navegador de mentiras" que le habla a la API sin levantar el servidor
+cliente = TestClient(app)
+
+
+# autouse: corre antes de CADA prueba, como el beforeEch de Vitest
+@pytest.fixture(autouse=True)
+def limpiar():
+    pendientes.clear()
+
+
+
+
+def test_al_inicio_no_hay_pendientes():
+    respuesta = cliente.get("/pendientes")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == []
+
+
+def test_crear_un_pendiente():
+    respuesta = cliente.post("/pendientes", json ={"texto": " Pagar la luz" })
+    assert respuesta.status_code == 201
+    datos = respuesta.json()
+    assert datos["texto"] == "Pagar la luz" # sin los espacios
+    assert datos["hecho"] is False
+    assert len(datos["id"]) == 36 # un uuid
+    assert cliente.get("/pendientes").json() == [datos]
+
+
+def test_texto_vacio_es_error_422():
+    respuesta = cliente.post("/pendientes", json={"texto": "   "})
+    assert respuesta.status_code == 422
+
+
+def test_ver_uno_que_no_existe_es_404():
+    respuesta = cliente.get("/pendientes/no-existe")
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "No existe ese pendiente"}
+
+
+def test_marcar_como_hecho_no_cambia_el_texto():
+    creado = cliente.post("/pendientes", json={"texto": "Llamar a mamá"}).json()
+    respuesta = cliente.patch(f"/pendientes/{creado['id']}", json={"hecho": True})
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {**creado, "hecho": True}
+
+
+def test_borrar():
+    creado = cliente.post("/pendientes", json={"texto": "Algo"}).json()
+    assert cliente.delete(f"/pendientes/{creado['id']}").status_code == 204
+    assert cliente.get(f"/pendientes/{creado['id']}").status_code == 404
