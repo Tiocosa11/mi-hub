@@ -52,10 +52,12 @@ def listar(hecho: bool | None = None) -> list[Pendiente]:
 
 @app.post("/pendientes", status_code=201)
 def crear(nuevo: NuevoPendiente) -> Pendiente:
+    #15E3: no se vale repetir uno que todavía no está hecho (sin importar mayúsculas)
+    if any(p.texto.lower() == nuevo.texto.lower() and not p.hecho for p in pendientes.values()):
+        raise HTTPException(status_code=409, detail="Ya tienes ese pendiente")
     pendiente = Pendiente(id=str(uuid4()), texto=nuevo.texto, creado=date.today().isoformat())
     pendientes[pendiente.id] = pendiente
     return pendiente
-
 
 @app.get("/pendientes/resumen")
 def resumen() -> dict[str, int]:
