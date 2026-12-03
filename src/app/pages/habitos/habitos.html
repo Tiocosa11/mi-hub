@@ -26,6 +26,7 @@
                  <app-habito-item
                  [habito]="h"
                  [semana]="semana"
+                 [seleccionado]="h.id === seleccionadoId()"
                  (alternarHoy)="alternar($event, hoy)"
                  (seleccionar)="seleccionadoId.set($event)"
                  (eliminar)="eliminar($event)"

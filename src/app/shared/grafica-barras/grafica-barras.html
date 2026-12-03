@@ -4,7 +4,7 @@
         type="button"
         class="columna"
         (click)="elegir.emit(i)"
-        [attr.aria-label]="b.etiqueta + ': ' + prefijo() + (b.valor | number: '1.0-01') + sufijo()">
+        [attr.aria-label]="b.etiqueta + ': ' + prefijo() + (b.valor | number: '1.0-0') + sufijo()">
         <span class="valor">{{ prefijo() }}{{ b.valor | number: '1.0-0' }}{{ sufijo() }}</span>
         <span class="riel">
             <span class="barra" [style.height.%]="alturas()[i]"></span>
