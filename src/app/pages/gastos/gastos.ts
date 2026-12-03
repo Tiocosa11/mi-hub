@@ -29,7 +29,7 @@ export class Gastos {
   // El formulario
   // Cada campo: [valor inicial, reglas]
   protected readonly form = this.fb.group({
-    concepto: ['', [Validators.required, Validators.maxLength(6)]],
+    concepto: ['', [Validators.required, Validators.maxLength(60)]],
     monto: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
     categoria: this.fb.control<Categoria>('comida', Validators.required),
     fecha: [claveFecha(new Date()), [Validators.required, noFutura]],
