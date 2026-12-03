@@ -24,12 +24,12 @@ export class App {
   // Ya no guardamos "la sección actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
     { ruta: '/', nombre: 'Inicio' },
+    { ruta: '/buscar', nombre: 'Buscar' }, // 14
     { ruta: '/gastos', nombre: 'Gastos' },
-    { ruta: '/habitos', nombre: 'Habitos' },
+    { ruta: '/habitos', nombre: 'Mis hábitos' },
     { ruta: '/pendientes', nombre: 'Pendientes' },
     { ruta: '/dashboard', nombre: 'Dashboard' },
     { ruta: '/inventario', nombre: 'Inventario' },
-    { ruta: '/buscar', nombre: 'Buscar' }, // 14
     { ruta: '/ajustes', nombre: 'Ajustes' },
   ];
 
@@ -39,10 +39,10 @@ export class App {
   }
 
   //13E4: arranca con el tema que se guardó la ultima vez (o claro)
-  protected readonly tema =signal<Tema>(this.almacen.leer<Tema>('tema', 'claro'));
+  protected readonly tema = signal<Tema>(this.almacen.leer<Tema>('tema', 'claro'));
 
   constructor() {
-    // 13E4: cada vez que cambia el tema, lo pone en <html> y lo guarda
+    // 13E4: cada vez que cambia el tema, lo pone en <html>y lo guarda
     effect(() => {
       document.documentElement.dataset['tema'] = this.tema();
       this.almacen.guardar('tema', this.tema());
