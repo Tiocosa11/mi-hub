@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Filtro, Habito, HabitoVista } from './habito';
-import { claveFecha, mejorRacha, rachaActual, ultimosDias } from '../../core/fechas';
+import { claveFecha, desdeClave, mejorRacha, rachaActual, ultimosDias } from '../../core/fechas';
 import { HabitosStore } from './habitos-store';
 
 // Los componentes hijos
@@ -8,10 +8,12 @@ import { HabitoItem } from './habito-item/habito-item';
 import { HabitoDetalle } from './habito-detalle/habito-detalle';
 import { FiltroHabitos } from './filtro-habitos/filtro-habitos';
 import { BarraProgreso } from '../../shared/barra-progreso/barra-progreso';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta'; // 14·E4
+import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras'; // 14·E4
 
 @Component({
   selector: 'app-habitos',
-  imports: [HabitoItem, HabitoDetalle, FiltroHabitos, BarraProgreso],
+  imports: [HabitoItem, HabitoDetalle, FiltroHabitos, BarraProgreso, Tarjeta, GraficaBarras],
   templateUrl: './habitos.html',
   styleUrl: './habitos.css',
 })
@@ -51,6 +53,18 @@ export class Habitos {
   protected readonly porcentajeHoy = computed(() => {
     const total = this.habitos().length;
     return total === 0 ? 0 : Math.round((this.completadosHoy() / total) * 100);
+  });
+
+  // 14·E4: qué porcentaje de tus hábitos cumpliste cada uno de los últimos 7 días
+  protected readonly barrasSemana = computed<Barra[]>(() => {
+    const total = this.habitos().length;
+    return this.semana.map(dia => {
+      const hechos = this.habitos().filter(h => h.completados.includes(dia)).length;
+      return {
+        etiqueta: desdeClave(dia).toLocaleDateString('es-MX', { weekday: 'short' }), // 'lun', 'mar'…
+        valor: total === 0 ? 0 : Math.round((hechos / total) * 100),
+      };
+    });
   });
 
   // SELECCIÓN (también es estado de pantalla)

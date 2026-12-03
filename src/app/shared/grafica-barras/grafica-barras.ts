@@ -1,10 +1,10 @@
 import { Component, computed, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 
-// Una barra de la grafica
+// Una barra de la gráfica
 export interface Barra {
-  etiqueta: string;
-  valor: number;
+  etiqueta: string; // lo que se lee abajo, por ejemplo 'nov'
+  valor: number; // de esto depende la altura
 }
 
 @Component({
@@ -16,12 +16,14 @@ export interface Barra {
 export class GraficaBarras {
   // Las barras, en el orden en que se dibujan
   readonly datos = input.required<Barra[]>();
-  // Lo que va antes de cada número, por ejemplo '$'
+  // Lo que va antes de cada numero, por ejemplo '$'
   readonly prefijo = input ('');
-  // Avisa al padre qué barra tocaron: su posición (0, 1, 2...)
+  // 14E4 lo que va despues, por ejemplo '%'
+  readonly sufijo = input('');
+  // Avisa al padre que barra tocaron: su posicion (0, 1, 2 ...)
   readonly elegir = output<number>();
 
-  // La barra mas alta mide 100%; las demas, en proporción
+  // La barra mas alta mide 100%, las demas, en porporcion
   protected readonly alturas = computed(() => {
     const maximo = Math.max(0, ...this.datos().map(b => b.valor));
     return this.datos().map(b => (maximo === 0 ? 0 : Math.round((b.valor / maximo) * 100)));

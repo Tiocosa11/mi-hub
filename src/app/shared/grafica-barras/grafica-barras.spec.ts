@@ -24,7 +24,7 @@ describe('GraficaBarras', () => {
 
   it('la barra más alta mide 100% y las demás en proporción', () => {
     const barras = [...pantalla.querySelectorAll('.barra')] as HTMLElement[];
-    expect(barras.map(b=> b.style.height)).toEqual(['50%', '100%', '0%']);
+    expect(barras.map(b => b.style.height)).toEqual(['50%', '100%', '0%']);
   });
 
   it('al tocar una barra avisa su posición', () => {
@@ -32,5 +32,12 @@ describe('GraficaBarras', () => {
     fixture.componentInstance.elegir.subscribe(i => (elegida = i));
     (pantalla.querySelectorAll('button')[1] as HTMLButtonElement).click();
     expect(elegida).toBe(1);
+  });
+
+  // 14·E4
+  it('pone el prefijo y el sufijo alrededor de cada número', async () => {
+    fixture.componentRef.setInput('sufijo', '%');
+    await fixture.whenStable();
+    expect(pantalla.querySelector('.valor')?.textContent).toBe('500%');
   });
 });
