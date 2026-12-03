@@ -1,4 +1,4 @@
-# 15 E4: corre las pruebas de la API (pytest) cuando algo de api/ cambia
+# 15·E4: corre las pruebas de la API (pytest) cuando algo de api/ cambia
 name: Pruebas de la API
 
 on:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 
-jobs: 
+jobs:
   pruebas:
     runs-on: ubuntu-latest
     # Todos los "run" de este trabajo corren dentro de la carpeta api
@@ -23,12 +23,11 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v6
 
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.2
 
-        - name: Instalar Python y las dependencias (exacto a uv.lock)
-          run: uv sync --locked
-
-        - name: Correr las pruebas
+      - name: Instalar Python y las dependencias (exacto a uv.lock)
         run: uv sync --locked
 
-        - name: Correr las pruebas
-          run: uv run pytest
+      - name: Correr las pruebas
+        run: uv run pytest
