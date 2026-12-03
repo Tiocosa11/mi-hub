@@ -43,8 +43,11 @@ def inicio():
 
 
 @app.get("/pendientes")
-def listar() -> list[Pendiente]:
-    return list(pendientes.values())
+def listar(hecho: bool | None = None) -> list[Pendiente]:
+    todos = list(pendientes.values())
+    if hecho is None:
+        return todos
+    return [p for p in todos if p.hecho == hecho]
 
 
 @app.post("/pendientes", status_code=201)
@@ -79,3 +82,13 @@ def buscar(id: str) -> Pendiente:
     if id not in pendientes:
         raise HTTPException(status_code=404, detail="No existe ese pendiente")
     return pendientes[id]
+
+#15 E1
+def test_filtrar_por_hecho():
+    a = cliente.post("/pendientes", json={"texto": "A"}).json()
+    cliente.post("/pendientes", json={"texto": "B"})
+    cliente.patch(f"/pendientes/{a['id']}", json={"hecho": True})
+
+    assert [p["texto"] for p in cliente.get("/pendientes?hecho=true").json()] == ["A"]
+    assert [p["texto"] for p in cliente.get("/pendientes?hecho=false").json()] == ["B"]
+    assert len(cliente.get("/pendientes").json()) == 2
