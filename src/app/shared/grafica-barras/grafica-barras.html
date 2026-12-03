@@ -1,15 +1,15 @@
 <div class="grafica">
-    @for (b of datos(); track $index; let i = $index) {
-        <button
+    @for (b of datos(); track $index; let i = $index){
+        <button 
         type="button"
         class="columna"
         (click)="elegir.emit(i)"
-        [attr.aria-label]="b.etiqueta + ': ' + prefijo() + (b.valor | number: '1.0-0')">
-        <span class="valor">{{ prefijo() }}{{ b.valor | number: '1.0-0' }}</span>
+        [attr.aria-label]="b.etiqueta + ': ' + prefijo() + (b.valor | number: '1.0-01') + sufijo()">
+        <span class="valor">{{ prefijo() }}{{ b.valor | number: '1.0-0' }}{{ sufijo() }}</span>
         <span class="riel">
             <span class="barra" [style.height.%]="alturas()[i]"></span>
         </span>
         <span class="etiqueta">{{ b.etiqueta }}</span>
-        </button>
+    </button>
     }
 </div>
