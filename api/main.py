@@ -57,6 +57,11 @@ def crear(nuevo: NuevoPendiente) -> Pendiente:
     return pendiente
 
 
+@app.get("/pendientes/resumen")
+def resumen() -> dict[str, int]:
+    hechos = sum(1 for p in pendientes.values() if p.hecho)
+    return {"total": len(pendientes), "hechos": hechos, "faltan": len(pendientes) - hechos}
+    
 @app.get("/pendientes/{id}")
 def ver(id: str) -> Pendiente:
     return buscar(id)

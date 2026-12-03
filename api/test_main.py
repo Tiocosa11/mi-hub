@@ -54,3 +54,14 @@ def test_borrar():
     creado = cliente.post("/pendientes", json={"texto": "Algo"}).json()
     assert cliente.delete(f"/pendientes/{creado['id']}").status_code == 204
     assert cliente.get(f"/pendientes/{creado['id']}").status_code == 404
+
+
+#15-E2
+def test_resumen():
+    a = cliente.post("/pendientes", json={"texto": "A"}).json()
+    cliente.post("/pendientes", json={"texto": "B"})
+    cliente.patch(f"/pendientes/{a['id']}", json={"hecho": True})
+
+    respuesta = cliente.get("/pendientes/resumen")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"total": 2, "hechos": 1, "faltan": 1}
