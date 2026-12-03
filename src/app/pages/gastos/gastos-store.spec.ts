@@ -37,4 +37,14 @@ describe('GastosStore', () => {
 
     expect(store.gastos().map(g => g.concepto)).toEqual(['Nuevo', 'Viejo']);
   });
+
+  // Repaso 14: editar un gasto lo cambia, no lo borra
+  it('actualizar cambia el gasto y no lo borra', () => {
+    store.agregar({ concepto: 'Tacos', monto: 80, categoria: 'comida', fecha: '2026-11-20' });
+    const id = store.gastos()[0].id;
+
+    store.actualizar(id, { concepto: 'Tacos al pastor', monto: 120, categoria: 'comida', fecha: '2026-11-20' });
+
+    expect(store.gastos().map(g => `${g.concepto} ${g.monto}`)).toEqual(['Tacos al pastor 120']);
+  });
 });

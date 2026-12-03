@@ -10,7 +10,7 @@ export const routes: Routes = [
     path: 'habitos',
     //Se descarga solo la primera vez que entras a /habitos
     loadComponent: () => import('./pages/habitos/habitos').then(m => m.Habitos),
-    title: 'Habitos · Mi Hub',
+    title: 'Hábitos · Mi Hub',
   },
   { path: 'pendientes', component: Pendientes, title: 'Pendientes · Mi Hub' },
   { path: 'pendientes/:id', component: PendienteDetalle, title: 'Pendiente · Mi Hub' },
