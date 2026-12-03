@@ -15,18 +15,18 @@ type Tema = 'claro' | 'oscuro';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   protected readonly pendientes = inject(PendientesStore);
   private readonly almacen = inject(Almacenamiento); // 13E4
 
-  // Ya no guardamos "la sección actual": ahora la sabe la URL
+  // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
     { ruta: '/', nombre: 'Inicio' },
     { ruta: '/buscar', nombre: 'Buscar' }, // 14
     { ruta: '/gastos', nombre: 'Gastos' },
-    { ruta: '/habitos', nombre: 'Mis hábitos' },
+    { ruta: '/habitos', nombre: 'Hábitos' },
     { ruta: '/pendientes', nombre: 'Pendientes' },
     { ruta: '/dashboard', nombre: 'Dashboard' },
     { ruta: '/inventario', nombre: 'Inventario' },
