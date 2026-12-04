@@ -4,3 +4,6 @@
 # Archivos que Python y pytest generan solos
 __pycache__/
 .pytest_cache/
+
+# La base de datos: son tus datos, no código
+*.db
