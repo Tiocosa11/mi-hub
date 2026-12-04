@@ -68,7 +68,8 @@ def inicio():
 
 @app.get("/pendientes")
 def listar(session: SessionDep, hecho: bool | None = None) -> list[Pendiente]:
-    consulta = select(Pendiente)
+    # 16 E1: primero los que faltan (False va antes que True), y en orden, alfabético
+    consulta = select(Pendiente).order_by(Pendiente.hecho, Pendiente.texto)
     if hecho is not None:
         consulta = consulta.where(Pendiente.hecho == hecho)
     return session.exec(consulta).all()

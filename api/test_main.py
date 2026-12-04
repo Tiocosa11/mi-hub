@@ -102,3 +102,14 @@ def test_cors_deja_pasar_al_hub(cliente):
 def test_cors_no_deja_pasar_a_otros(cliente):
     respuesta = cliente.get("/pendientes", headers={"Origin": "https://otro-sitio.com"})
     assert "access-control-allow-origin" not in respuesta.headers
+
+
+# 16 E1
+def test_primero_los_que_faltan_y_en_orden(cliente):
+    a = cliente.post("/pendientes", json={"texto": "Comprar pan"}).json()
+    cliente.post("/pendientes", json={"texto": "Barrer"})
+    cliente.post("/pendientes", json={"texto": "Lavar el coche"})
+    cliente.patch(f"/pendientes/{a['id']}", json={"hecho": True})
+
+    textos = [p["texto"] for p in cliente.get("/pendientes").json()]
+    assert textos == ["Barrer", "Lavar el coche", "Comprar pan"]
