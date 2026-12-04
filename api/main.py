@@ -107,6 +107,15 @@ def cambiar(id: str, cambios: CambiosPendiente, session: SessionDep) -> Pendient
     session.refresh(pendiente)
     return pendiente
 
+# 16 E2: borra todos los hecho de una vez. También va ANTES de /Pendientes/{id}
+@app.delete("/pendientes/hechos")
+def borrar_hechos(session: SessionDep) -> dict[str, int]:
+    hechos = session.exec(select(Pendiente).where(Pendiente.hecho == True)).all() # noqa: E712
+    for pendiente in hechos:
+        session.delete(pendiente)
+        session.commit()
+        return {"borrados": len(hechos)}
+    
 @app.delete("/pendientes/{id}", status_code=204)
 def borrar(id: str, session: SessionDep) -> None:
     pendiente = buscar(session, id)
@@ -119,3 +128,17 @@ def buscar(session: Session, id: str) -> Pendiente:
     if pendiente is None:
         raise HTTPException(status_code=404, detail="No existe ese pendiente")
     return pendiente
+
+
+# 16 E2
+def test_borrar_los_hechos(cliente):
+    a = cliente.post("/pendientes", json={"texto": "A"}).json()
+    b = cliente.post("/pendientes", json={"texto": "B"}).json()
+    cliente.post("/pendientes", json={"texto": "C"})
+    cliente.patch(f"/pendientes/{a['id']}", json={"hecho": True})
+    cliente.patch(f"/pendientes/{b['id']}", json={"hecho": True})
+
+    respuesta = cliente.delete("/pendientes/hechos")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"borrados": 2}
+    assert [p["texto"] for p in cliente.get("/pendientes").json()] == ["C"]
