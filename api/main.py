@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated
@@ -50,11 +51,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="API de mi Hub", lifespan=lifespan)
 
+# 16 E4: las direcciones que pueden usar la API salen de la variable de entorno Origenes,
+# separadas por comas. Si no existe, solo tu Hub en localhost:4200
+def origenes_permitidos() -> list[str]:
+    return os.environ.get("ORIGENES", "http://localhost:4200").split(",")
 
 # CORS: deja que tu Hub (otra dirección: localhost:4200) le hable a la API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200"],
+    allow_origins=origenes_permitidos(),
     allow_methods=["*"],
     allow_headers=["*"],
 )

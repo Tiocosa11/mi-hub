@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-from main import app, get_session
+from main import app, get_session, origenes_permitidos
 
 
 # Cada prueba recibe su propio cliente, con una base de datos NUEVA y en memoria:
@@ -113,3 +113,12 @@ def test_primero_los_que_faltan_y_en_orden(cliente):
 
     textos = [p["texto"] for p in cliente.get("/pendientes").json()]
     assert textos == ["Barrer", "Lavar el coche", "Comprar pan"]
+
+    # 16 E4
+    def test_origenes_por_defecto(monkeypatch):
+        monkeypatch.delenv("ORIGENES", raising= False)
+        assert origenes_permitidos() == ["http://localhost:4200"]
+
+        def test_origenes_desde_la_variable(monkeypatch):
+            monkeypatch.setenv("ORIGENES", "http://localhost:4200,https://tiocosa11.github.io")
+            assert origenes_permitidos() == ["http://localhost:4200", "https://tiocosa11.github.io"]
