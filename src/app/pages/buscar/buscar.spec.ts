@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { HttpTestingController } from '@angular/common/http/testing';
 
 import { Buscar, normalizar } from './buscar';
 import { GastosStore } from '../gastos/gastos-store';
@@ -26,7 +27,11 @@ describe('Buscar', () => {
     }).compileComponents();
 
     TestBed.inject(GastosStore).agregar({ concepto: 'Café de la mañana', monto: 45, categoria: 'comida', fecha: '2026-12-01' });
-    TestBed.inject(PendientesStore).agregar('Comprar cafe para la oficina');
+    // 17: los pendientes ya vienen de la API; aquí la API de mentiras responde la lista
+    TestBed.inject(PendientesStore);
+    TestBed.inject(HttpTestingController)
+      .expectOne(r => r.url.endsWith('/pendientes'))
+      .flush([{ id: 'p1', texto: 'Comprar cafe para la oficina', hecho: false, creado: '2026-12-01' }]);
     TestBed.inject(InventarioStore).agregar({ nombre: 'Cloro', categoria: 'limpieza', cantidad: 2, minimo: 1, ubicacion: 'Lavandería' });
 
     fixture = TestBed.createComponent(Buscar);
