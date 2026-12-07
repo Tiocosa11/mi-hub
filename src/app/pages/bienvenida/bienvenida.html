@@ -13,10 +13,15 @@
         }
     </app-tarjeta>
     <app-tarjeta titulo="Pendientes">
-        @if (pendientes.faltan() === 0) {
+        <!-- 17 E1: primero, ¿ya llegó la lista de la API?-->
+         @if (pendientes.cargando()) {
+            <p><em>Cargando...</em></p>
+         } @else if (pendientes.error()) {
+            <p><em>No se pudo conectar con la API.</em></p>
+         }@else if (pendientes.faltan() === 0){
             <p>No tienes pendientes. ¡Bien!</p>
-        } @else {
-            <p>Te faltan <strong>{{ pendientes.faltan() }} </strong>de {{ pendientes.lista().length }}.</p>
+         } @else {
+            <p>Te faltan <strong>{{ pendientes.faltan() }}</strong> de {{ pendientes.lista().length }}.</p>
             <ul class="proximos">
                 @for (p of pendientes.proximos(); track p.id){
                     <li>
@@ -27,8 +32,8 @@
                     </li>
                 }
             </ul>
-        }
-        <a class="ver-mas" routerLink="/pendientes">Ver todos los pendientes</a>
+         }
+         <a class="ver-mas" routerLink="/pendientes">Ver todos los pendientes</a>
     </app-tarjeta>
     <app-tarjeta titulo="Habitos">
         <p>Hoy llevas <strong>{{ habitos.completadosHoy() }}</strong> de {{ habitos.habitos().length }}.</p>
