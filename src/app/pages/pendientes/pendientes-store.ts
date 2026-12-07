@@ -1,59 +1,85 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Almacenamiento } from '../../core/almacenamiento';
-import { claveFecha } from '../../core/fechas';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { Pendiente } from './pendiente';
 
-const CLAVE = 'pendientes';
-
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class PendientesStore {
-    //–––––DEPENDENCIAS –––––
-    private readonly almacenamiento = inject(Almacenamiento);
+  // ––––– DEPENDENCIAS –––––
+  // Módulo 17: ya no es localStorage, es tu API
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/pendientes`;
 
-    // –––––––––––– ESTADO FUENTE (privado: solo este servicio lo cambia )––––––––
-private readonly _lista = signal<Pendiente[]>(
-    this.almacenamiento.leer<Pendiente[]>(CLAVE, [])
-);
+  // ––––– ESTADO FUENTE (privado: solo este servicio lo cambia) –––––
+  private readonly _lista = signal<Pendiente[]>([]);
+  private readonly _cargando = signal(true);
+  private readonly _error = signal<string | null>(null);
 
-// –––––––––––– Lo que ven los demas (solo lectura) –––––––––––
-readonly lista = this._lista.asReadonly();
-readonly faltan = computed(() => this._lista().filter( p => !p.hecho).length);
-readonly hechos = computed(() => this._lista().length - this.faltan());
-readonly proximos = computed(() => this._lista().filter(p => !p.hecho).slice(0, 3));
+  // ––––– Lo que ven los demás (solo lectura): igual que antes, más cargando y error –––––
+  readonly lista = this._lista.asReadonly();
+  readonly cargando = this._cargando.asReadonly();
+  readonly error = this._error.asReadonly();
+  readonly faltan = computed(() => this._lista().filter(p => !p.hecho).length);
+  readonly hechos = computed(() => this._lista().length - this.faltan());
+  readonly proximos = computed(() => this._lista().filter(p => !p.hecho).slice(0, 3));
 
-// –––––––––– Constructor –––––––––
-constructor () {
-    // Cada vez que cambie la lista, se guarda sola
-    effect(() => this.almacenamiento.guardar(CLAVE, this._lista()));
-    }
+  constructor() {
+    // Al nacer el servicio, pide la lista a la API
+    this.cargar();
+  }
 
-    // –––––– Métodos (la única forma de cambiar la lista) –––––––––
+  // ––––– Métodos: la única forma de cambiar la lista, ahora pasando por la API –––––
 
-agregar(texto: string): void {
+  cargar(): void {
+    this._cargando.set(true);
+    this._error.set(null);
+    this.http.get<Pendiente[]>(this.url).subscribe({
+      next: lista => {
+        this._lista.set(lista);
+        this._cargando.set(false);
+      },
+      error: () => {
+        this._error.set('No se pudo conectar con la API. ¿Está corriendo?');
+        this._cargando.set(false);
+      },
+    });
+  }
+
+  agregar(texto: string): void {
     const limpio = texto.trim();
     if (!limpio) return;
-    const nuevo: Pendiente = {
-        id: crypto.randomUUID(),
-        texto: limpio,
-        hecho: false,
-        creado: claveFecha( new Date()),
-    };
-    this._lista.update(lista => [...lista, nuevo]);
-    }
+    this._error.set(null);
+    // La API le pone id y fecha; la lista se actualiza hasta que responde
+    this.http.post<Pendiente>(this.url, { texto: limpio }).subscribe({
+      next: nuevo => this._lista.update(lista => [...lista, nuevo]),
+      error: (e: HttpErrorResponse) =>
+        this._error.set(e.status === 409 ? 'Ya tienes ese pendiente.' : 'No se pudo guardar el pendiente.'),
+    });
+  }
 
-    alternar(id: string): void {
-        this._lista.update(lista =>
-            lista.map(p => (p.id === id ? { ...p, hecho: !p.hecho } : p))
-        );
-    }
+  alternar(id: string): void {
+    const actual = this._lista().find(p => p.id === id);
+    if (!actual) return;
+    this.http.patch<Pendiente>(`${this.url}/${id}`, { hecho: !actual.hecho }).subscribe({
+      next: cambiado => this._lista.update(lista => lista.map(p => (p.id === id ? cambiado : p))),
+      error: () => this._error.set('No se pudo cambiar el pendiente.'),
+    });
+  }
 
-    eliminar(id: string): void {
-        this._lista.update(lista => lista.filter(p=> p.id !== id));
-    }
+  eliminar(id: string): void {
+    this.http.delete(`${this.url}/${id}`).subscribe({
+      next: () => this._lista.update(lista => lista.filter(p => p.id !== id)),
+      error: () => this._error.set('No se pudo borrar el pendiente.'),
+    });
+  }
 
-    limpiarHechos(): void {
-        this._lista.update(lista => lista.filter(p => !p.hecho));
-    }
+  limpiarHechos(): void {
+    // La ruta del E2 del Módulo 16
+    this.http.delete(`${this.url}/hechos`).subscribe({
+      next: () => this._lista.update(lista => lista.filter(p => !p.hecho)),
+      error: () => this._error.set('No se pudieron borrar los hechos.'),
+    });
+  }
 }
