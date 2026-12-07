@@ -114,11 +114,27 @@ def test_primero_los_que_faltan_y_en_orden(cliente):
     textos = [p["texto"] for p in cliente.get("/pendientes").json()]
     assert textos == ["Barrer", "Lavar el coche", "Comprar pan"]
 
-    # 16 E4
-    def test_origenes_por_defecto(monkeypatch):
-        monkeypatch.delenv("ORIGENES", raising= False)
-        assert origenes_permitidos() == ["http://localhost:4200"]
 
-        def test_origenes_desde_la_variable(monkeypatch):
-            monkeypatch.setenv("ORIGENES", "http://localhost:4200,https://tiocosa11.github.io")
-            assert origenes_permitidos() == ["http://localhost:4200", "https://tiocosa11.github.io"]
+
+# 16 E2
+def test_borrar_los_hechos(cliente):
+    a = cliente.post("/pendientes", json={"texto": "A"}).json()
+    b = cliente.post("/pendientes", json={"texto": "B"}).json()
+    cliente.post("/pendientes", json={"texto": "C"})
+    cliente.patch(f"/pendientes/{a['id']}", json={"hecho": True})
+    cliente.patch(f"/pendientes/{b['id']}", json={"hecho": True})
+
+    respuesta = cliente.delete("/pendientes/hechos")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"borrados": 2}
+    assert [p["texto"] for p in cliente.get("/pendientes").json()] == ["C"]
+
+
+#16 E4
+def test_origenes_por_defecto(monkeypatch):
+    monkeypatch.delenv("ORIGENES", raising=False)
+    assert origenes_permitidos() == ["http://localhost:4200"]
+
+def test_origenes_desde_la_variable(monkeypatch):
+    monkeypatch.setenv("ORIGENES", "http://localhost:4200,https://tiocosa11.github.io")
+    assert origenes_permitidos() == ["http://localhost:4200", "https://tiocosa11.github.io"]
