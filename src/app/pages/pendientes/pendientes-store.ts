@@ -60,11 +60,17 @@ export class PendientesStore {
   }
 
   alternar(id: string): void {
-    const actual = this._lista().find(p => p.id === id);
+    const antes = this._lista();
+    const actual = antes.find(p => p.id === id);
     if (!actual) return;
+    // 17·E3: optimista. Cambia la pantalla YA, sin esperar a la API...
+    this._lista.update(lista => lista.map(p => (p.id === id ? { ...p, hecho: !p.hecho } : p)));
     this.http.patch<Pendiente>(`${this.url}/${id}`, { hecho: !actual.hecho }).subscribe({
-      next: cambiado => this._lista.update(lista => lista.map(p => (p.id === id ? cambiado : p))),
-      error: () => this._error.set('No se pudo cambiar el pendiente.'),
+      // ...y si la API falla, regresa la lista como estaba
+      error: () => {
+        this._lista.set(antes);
+        this._error.set('No se pudo cambiar el pendiente.');
+      },
     });
   }
 
