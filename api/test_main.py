@@ -148,3 +148,10 @@ def test_base_de_datos_por_defecto(monkeypatch):
 def test_base_de_datos_desde_la_variable(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgres://yo:clave@servidor/neondb")
     assert url_base_de_datos() == "postgresql://yo:clave@servidor/neondb"
+
+
+# 18 E1: en las pruebas no hay DATABASE_URL, asiq ue es SQLite
+def test_salud(cliente):
+    respuesta = cliente.get("/salud")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"estado": "ok", "base_de_datos": "sqlite"}

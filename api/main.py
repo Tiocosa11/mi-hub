@@ -85,6 +85,12 @@ def inicio():
     return {"mensaje": "Hola desde la API de Mi Hub"}
 
 
+#18 E1: para saber si la API esta viva y que base de datos esta usando
+@app.get("/salud")
+def salud() -> dict[str, str]:
+    return {"estado": "ok", "base_de_datos": engine.dialect.name}
+
+
 @app.get("/pendientes")
 def listar(session: SessionDep, hecho: bool | None = None) -> list[Pendiente]:
     # 16 E1: primero los que faltan (False va antes que True), y en orden, alfabético
