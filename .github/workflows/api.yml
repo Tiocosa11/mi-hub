@@ -1,5 +1,7 @@
-# 15·E4: corre las pruebas de la API (pytest) cuando algo de api/ cambia
+# 15 E4: corre las pruebas de la API (pytest) cuando algo de api/ cambia 
+# 18 E4: y si las pruebas pasan en main, la publica en FastAPI Cloud
 name: Pruebas de la API
+
 
 on:
   push:
@@ -15,7 +17,7 @@ permissions:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
-    # Todos los "run" de este trabajo corren dentro de la carpeta api
+    #Todos los "run" de este trabajo corren dentro de la carpeta api
     defaults:
       run:
         working-directory: api
@@ -23,11 +25,38 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v6
 
+
       - name: Instalar uv
         uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Instalar Python y las dependencias (exacto a uv.lock)
+
+      - name: Instalar Python y las dependencias (exacto a  uv.lock)
         run: uv sync --locked
+
 
       - name: Correr las pruebas
         run: uv run pytest
+
+
+  # 18 E4: solo después de "pruebas", y solo en main (en un PR no se publica nada)
+  publicar:
+    needs: pruebas
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v6
+
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+
+      - name: Publicar en FastAPI Cloud
+        run: uv run fastapi deploy
+        env:
+          FASTAPI_CLOUD_TOKEN: ${{ secrets.FASTAPI_CLOUD_TOKEN }}
+          FASTAPI_CLOUD_APP_ID: ${{ secrets.FASTAPI_CLOUD_APP_ID }}
