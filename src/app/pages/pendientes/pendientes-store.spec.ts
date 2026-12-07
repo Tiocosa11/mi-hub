@@ -73,4 +73,16 @@ describe('PendientesStore', () => {
 
     expect(store.lista()[0].hecho).toBe(true);
   });
+
+  // 17 E3
+  it('alternar cambia la pantalla al instante y regresa si la API falla', () => {
+    api.expectOne('http://localhost:8000/pendientes').flush([luz]);
+
+    store.alternar('a');
+    expect(store.lista()[0].hecho).toBe(true); // ya cambió, sin esperar
+
+    api.expectOne('http://localhost:8000/pendientes/a').flush(null, { status: 500, statusText: 'Error' });
+    expect(store.lista()[0].hecho).toBe(false);
+    expect(store.error()).toBe('No se pudo cambiar el pendiente.');
+  });
 });
