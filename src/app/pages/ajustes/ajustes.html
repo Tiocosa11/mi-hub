@@ -1,18 +1,26 @@
 <section class="ajustes">
     <header class="encabezado">
         <h2>Ajustes</h2>
-        <p class="resumen">Tus datos viven en este navegador. Aquí los respaldas o los pasas a otro.</p>
+        <p class="resumen">Tus datos viven en este navegador. Aqui los respaldas o los pasas a otro.</p>
     </header>
 
-    <app-tarjeta titulo="Descargar una copia">
+    <app-tarjeta titulo ="Descargar una copia">
         <p>Baja un archivo con tus hábitos, pendientes, gastos e inventario.</p>
         <button type="button" (click)="exportar()">Descarga Copia</button>
     </app-tarjeta>
-    
+
     <app-tarjeta titulo="Restaurar una copia">
-        <p class="aviso">Ojo: reemplaza lo que tengas guardado en este navegador con lo del archivo.</p>
+        <p class="aviso">Ojo: reemplaa lo que tengas guardado en este navegador con lo del archivo.</p>
         <input #caja type="file" accept=".json,application/json" (change)="importar(caja)" />
     </app-tarjeta>
+
+    <!--17E4: solo aparece si quedaron pendientes viejos en este navegador -->
+    @if (viejos().length > 0) {
+        <app-tarjeta titulo="Pendientes de antes">
+            <p>En este navegador quedaron {{ viejos().length }} pendientes de cuando vivían en localStorage.</p>
+            <button type="button" (click)="subirViejos()">Subirlos a mi API</button>
+        </app-tarjeta>
+    }
 
     @if (mensaje()) {
         <p class="mensaje">{{ mensaje() }}</p>
