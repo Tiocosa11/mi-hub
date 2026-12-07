@@ -16,11 +16,13 @@ export class PendientesStore {
   private readonly _lista = signal<Pendiente[]>([]);
   private readonly _cargando = signal(true);
   private readonly _error = signal<string | null>(null);
+  private readonly _lenta = signal(false); //18 E2
 
   // ––––– Lo que ven los demás (solo lectura): igual que antes, más cargando y error –––––
   readonly lista = this._lista.asReadonly();
   readonly cargando = this._cargando.asReadonly();
   readonly error = this._error.asReadonly();
+  readonly lenta = this._lenta.asReadonly(); // 18 E2
   readonly faltan = computed(() => this._lista().filter(p => !p.hecho).length);
   readonly hechos = computed(() => this._lista().length - this.faltan());
   readonly proximos = computed(() => this._lista().filter(p => !p.hecho).slice(0, 3));
@@ -35,13 +37,20 @@ export class PendientesStore {
   cargar(): void {
     this._cargando.set(true);
     this._error.set(null);
+    this._lenta.set(false);
+    // 18 E2: si en 3 segundos no contesta, avisamos que la API se esta despertando
+    const aviso = setTimeout(() => this._lenta.set(true), 3000);
     this.http.get<Pendiente[]>(this.url).subscribe({
       next: lista => {
+        clearTimeout(aviso);
         this._lista.set(lista);
+        this._lenta.set(false);
         this._cargando.set(false);
       },
       error: () => {
+        clearTimeout(aviso);
         this._error.set('No se pudo conectar con la API. ¿Está corriendo?');
+        this._lenta.set(false);
         this._cargando.set(false);
       },
     });

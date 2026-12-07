@@ -85,4 +85,22 @@ describe('PendientesStore', () => {
     expect(store.lista()[0].hecho).toBe(false);
     expect(store.error()).toBe('No se pudo cambiar el pendiente.');
   });
+
+  // 18 E2
+  it('si la API tarda más de 3 segundos, avisa que se está despertando', () => {
+    api.expectOne('http://localhost:8000/pendientes').flush([]); // la carga del beforeEach
+
+    vi.useFakeTimers(); // un reloj de mentiras que nosotros adelantamos
+    store.cargar();
+    vi.advanceTimersByTime(2999);
+    expect(store.lenta()).toBe(false); // todavía no
+
+    vi.advanceTimersByTime(1);
+    expect(store.lenta()).toBe(true); // ya pasaron 3 segundos
+
+    api.expectOne('http://localhost:8000/pendientes').flush([luz]);
+    expect(store.lenta()).toBe(false);
+    expect(store.lista()).toEqual([luz]);
+    vi.useRealTimers(); // regresa el reloj de verdad para las demás pruebas
+  });
 });
