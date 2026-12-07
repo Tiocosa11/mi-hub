@@ -30,8 +30,22 @@ class Pendiente(SQLModel, table=True):
     creado: str = Field(default_factory=lambda: date.today().isoformat())
 
 # ====== La base de datos ======
-# Un archivo pendientes.db junto a main.py. check_same_thread=False: FastAPI puede usar varios hilos
-engine = create_engine("sqlite:///pendientes.db", connect_args={"check_same_thread": False})
+# 18: en tu Mac, el archivo pendientes.db. En internet, Postgres (Neon): su dirección llega
+# en la variable de entorno DATABASE_URL. Trae la contraseña: nunca va en el código ni en GitHub
+def url_base_de_datos() -> str:
+    url = os.environ.get("DATABASE_URL", "sqlite:///pendientes.db")
+    # Algunos servicios la dan como postgres://, pero SQLAlchemy solo entiende postgresql://
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+    return url
+
+URL_BD = url_base_de_datos()
+if URL_BD.startswith("sqlite"):
+    # check_same_thread=False: FastAPI puede usar varios hilos (solo SQLite lo necesita)
+    engine = create_engine(URL_BD, connect_args={"check_same_thread": False})
+else: 
+    # pool_pre_ping: antes de usar una conexión, revisa que siga viva (Neon se duerme si no lo usas)
+    engine = create_engine(URL_BD, pool_pre_ping=True)
 
 # Una sesión por petición: se abre al llegar y se cierra al responder
 def get_session():
