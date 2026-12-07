@@ -28,6 +28,6 @@ if __name__ == "__main__":
     with Session(engine) as session:
         sin_hacer = session.exec(select(Pendiente).where(Pendiente.hecho == False)).all()  # noqa: E712
         textos = [p.texto for p in sin_hacer]
-    printf(f"En tu mMac hay {len(textos)} pendientes sin hacer. Subiendo a {url_api} ...")
+    print(f"En tu Mac hay {len(textos)} pendientes sin hacer. Subiendo a {url_api} ...")
     with httpx.Cliente(base_url=url_api, timeout=30) as cliente:
         print(copiar(textos, cliente))
