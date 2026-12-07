@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-from main import app, get_session, origenes_permitidos
+from main import app, get_session, origenes_permitidos, url_base_de_datos
 
 
 # Cada prueba recibe su propio cliente, con una base de datos NUEVA y en memoria:
@@ -138,3 +138,13 @@ def test_origenes_por_defecto(monkeypatch):
 def test_origenes_desde_la_variable(monkeypatch):
     monkeypatch.setenv("ORIGENES", "http://localhost:4200,https://tiocosa11.github.io")
     assert origenes_permitidos() == ["http://localhost:4200", "https://tiocosa11.github.io"]
+
+
+# 18: la base de datos sale de DATABASE_URL
+def test_base_de_datos_por_defecto(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert url_base_de_datos() == "sqlite:///pendientes.db"
+
+def test_base_de_datos_desde_la_variable(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgres://yo:clave@servidor/neondb")
+    assert url_base_de_datos() == "postgresql://yo:clave@servidor/neondb"

@@ -1,5 +1,5 @@
-// Ambiente de Desarrollo: lo que usa "ng serve" (Angular cambia el otro archivo por este)
+// Ambiente de PRODUCCIÓN: lo que usa "ng build" (tu sitio publicado en GitHub Pages)
 export const environment = {
-    // Por ahora tu API solo corre tu Mac. En el Módulo 18 la publicamos y cambia esta dirección                                               
-    apiUrl:'http://localhost:8000',
+    // 18: tu API en internet. Pon aquí la dirección que te dio "fastapi deploy" (sin / al final)
+    apiUrl: 'https://mi-hub-api.fastapicloud.dev',
 };
