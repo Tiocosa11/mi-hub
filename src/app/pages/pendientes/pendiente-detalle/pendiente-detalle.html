@@ -1,14 +1,17 @@
 <section class="detalle">
     <a routerLink="/pendientes">← Todos los pendientes</a>
 
-    @if (pendiente(); as p){
+    <!-- 17 E2: si la lista todavia no llega de la API, no sabemos si existe-->
+     @if (store.cargando()) {
+        <p>Cargando…</p>
+     } @else if (pendiente(); as p) {
         <h2 [class.hecho]="p.hecho">{{ p.texto }}</h2>
-        <p>Creado el {{ p.creado }} * {{ p.hecho ? 'Hecho' : 'Por hacer' }}</p>
+        <p>Creado el {{ p.creado}} · {{ p.hecho ? 'Hecho' : 'Por hacer' }}</p>
         <button (click)="store.alternar(p.id)">
             {{ p.hecho ? 'Marcar como pendiente' : 'Marcar como hecho' }}
         </button>
-    } @else {
+     } @else{
         <h2>Ese pendiente no existe</h2>
         <p>Puede que lo hayas borrado.</p>
-    }
+     }
 </section>
