@@ -21,9 +21,11 @@
         <button (click)="agregar(nuevo)">Agregar</button>
      </div>
 
-     <!-- 17: mientras llega la lista de la API -->
+     <!-- 18 E2: si tarda, decimos por qué -->
       @if (store.cargando()) {
-        <p class="vacio">Cargando pendientes...</p>
+        <p class="vacio">
+            {{ store.lenta() ? 'Tu API se está despertando: la primera vez tarda unos segundos...' : 'Cargando pendientes ...' }}
+        </p>
       } @else {
         <ul class="lista">
             @for (p of store.lista(); track p.id) {
