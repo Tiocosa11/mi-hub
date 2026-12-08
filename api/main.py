@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from alembic import command
 from alembic.config import Config
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ConfigDict
 from sqlalchemy import Engine
@@ -187,9 +187,17 @@ def buscar(session: Session, id: str) -> Pendiente:
 # ======== 19: Gastos ========
 
 @app.get("/gastos")
-def listar_gastos(session: SessionDep) -> list[Gasto]:
-    #Los más recientes primero
-    return session.exec(select(Gasto).order_by(Gasto.fecha.desc())).all()
+def listar_gastos(
+    session: SessionDep,
+    mes: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None,
+) -> list[Gasto]:
+    consulta = select(Gasto).order_by(Gasto.fecha.desc()) # los más recientes primero
+    if mes is not None:
+        inicio = date.fromisoformat(mes + "-01")
+        # El dia 1 del mes siguiente (diciembre + 1 = enero del año que sigue)
+        fin = date(inicio.year + 1, 1, 1) if inicio.month == 12 else date(inicio.year, inicio.month + 1, 1)
+        consulta = consulta.where(Gasto.fecha >= inicio, Gasto.fecha < fin)
+    return session.exec(consulta).all()
 
 
 @app.post("/gastos", status_code=201)
