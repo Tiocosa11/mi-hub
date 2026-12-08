@@ -71,3 +71,14 @@ def test_los_modelos_y_las_migraciones_coinciden(tmp_path):
     with motor.begin() as conexion:
         config.attributes["conexion"] = conexion
         command.check(config)
+
+
+# 19 E1
+def test_filtrar_gastos_por_mes(cliente): #noqa: F811
+    cliente.post("/gastos", json={**TACOS, "fecha": "2026-11-30"})
+    cliente.post("/gastos", json={**TACOS, "fecha": "2026-12-01"})
+    cliente.post("/gastos", json={**TACOS, "fecha": "2027-01-01"})
+
+    assert [g["fecha"] for g in cliente.get("/gastos?mes=2026-12").json()] == ["2026-12-01"]
+    assert len(cliente.get("/gastos").json()) == 3 # sin mes, todos
+    assert cliente.get("/gastos?mes=2026-13").status_code == 422
