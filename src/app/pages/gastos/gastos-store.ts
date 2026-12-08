@@ -94,10 +94,39 @@ export class GastosStore {
     });
   }
 
-  eliminar(id: string): void{
-    this.http.delete(`${this.url}/${id}`).subscribe({
-      next: () => this._gastos.update(lista => lista.filter(g => g.id !== id)),
-      error: () => this._error.set('No se pudo borrar el gasto.'),
+  // ------- 19 E4: borrar con "Deshacer" ------
+  // el gasto desaparece YA, pero el DELETE se manda hasta 5 segs despues
+  private readonly _borrado = signal<Gasto | null>(null);
+  readonly borrado = this._borrado.asReadonly();
+  private espera?: ReturnType<typeof setTimeout>;
+
+  eliminar(id: string): void {
+    const gasto = this._gastos().find(g => g.id === id);
+    if (!gasto) return;
+    this.confirmarBorrado();
+    this._gastos.update(lista => lista.filter(g => g.id !== id));
+    this._borrado.set(gasto);
+    this.espera = setTimeout(() => this.confirmarBorrado(), 5000);
+  }
+
+  deshacer(): void {
+    const gasto = this._borrado();
+    if(!gasto) return;
+    clearTimeout(this.espera);
+    this._borrado.set(null);
+    this._gastos.update(lista => [...lista, gasto]);
+  }
+
+  private confirmarBorrado(): void {
+    const gasto = this._borrado();
+    if(!gasto) return;
+    clearTimeout(this.espera);
+    this._borrado.set(null);
+    this.http.delete(`${this.url}/${gasto.id}`).subscribe({
+      error: () => {
+        this._gastos.update(lista => [...lista, gasto]);
+        this._error.set('No se pudo borrar el gasto.');
+      },
     });
   }
 }

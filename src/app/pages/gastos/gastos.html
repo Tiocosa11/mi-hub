@@ -12,6 +12,14 @@
   </p>
 }
 
+<!--19 E4: 5 segundos para arrepentirse-->
+@if (store.borrado(); as g) {
+  <p class="deshacer" role="status">
+    Borraste "{{ g.concepto }}".
+    <button type="button" (click)="store.deshacer()">Deshacer</button>
+  </p>
+}
+
   <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
     <label class="campo">
       <span>Concepto</span>
