@@ -39,3 +39,6 @@ button.concepto:hover { text-decoration: underline; }
 .gasto.monto-alto { border-left: 4px solid var(--color-peligro); }
 .fila-resumen .pct { text-align: right; color: var(--color-texto-suave); font-size: 0.85rem; }
 .quitar { margin-bottom: 4px; background: none; border: 1px solid var(--color-borde-fuerte); border-radius: 8px; padding: 8px 12px; font: inherit; color: var(--color-peligro); cursor: pointer;}
+/* 19: el aviso de error de la API (igual que en Pendientes) */
+.aviso { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-peligro-suave); color: var(--color-peligro); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aviso button { background: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }

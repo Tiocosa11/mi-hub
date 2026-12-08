@@ -26,7 +26,11 @@ describe('Buscar', () => {
       providers: [provideRouter([])], // los resultados usan routerLink
     }).compileComponents();
 
-    TestBed.inject(GastosStore).agregar({ concepto: 'Café de la mañana', monto: 45, categoria: 'comida', fecha: '2026-12-01' });
+    // 19: los gastos también vienen de la API
+    TestBed.inject(GastosStore);
+    TestBed.inject(HttpTestingController)
+      .expectOne(r => r.url.endsWith('/gastos'))
+      .flush([{ id: 'g1', concepto: 'Café de la mañana', monto: 45, categoria: 'comida', fecha: '2026-12-01' }]);
     // 17: los pendientes ya vienen de la API; aquí la API de mentiras responde la lista
     TestBed.inject(PendientesStore);
     TestBed.inject(HttpTestingController)
