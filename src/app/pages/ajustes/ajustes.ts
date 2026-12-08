@@ -4,6 +4,8 @@ import { claveFecha } from '../../core/fechas';
 import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { PendientesStore } from '../pendientes/pendientes-store'; // 17·E4
 import { Pendiente } from '../pendientes/pendiente'; // 17·E4
+import { GastosStore } from '../gastos/gastos-store'; // 19 E3
+import { Gasto } from '../gastos/gasto'; // 19 E3
 
 @Component({
   selector: 'app-ajustes',
@@ -26,6 +28,27 @@ export class Ajustes {
     this.almacenamiento.borrar('pendientes');
     this.viejos.set([]);
     this.mensaje.set(`Listo: subiste ${porSubir.length} pendienetes a tu API.`);
+  }
+
+  // 19 E3: los gastos que quedaron en localStorage de antes del Módulo 19 
+  private readonly gastos = inject(GastosStore);
+  protected readonly gastosViejos = signal(this.almacenamiento.leer<Gasto[]>('gastos', []));
+  protected readonly gastosSubidos = signal(false);
+
+  // Primero los sube (sin el id: la API le pone uno nuevo)...
+  protected subirGastosViejos(): void {
+    this.gastosViejos().forEach(g =>
+      this.gastos.agregar({ concepto: g.concepto, monto: g.monto, categoria: g.categoria, fecha: g.fecha }),
+    );
+    this.gastosSubidos.set(true);
+    this.mensaje.set(`Mandaste ${this.gastosViejos().length} gastos a tu API.`);
+  }
+
+  // ... y solo cuando tu ya los viste en Gastos, los borra de este navegador
+  protected borrarGastosViejos(): void {
+    this.almacenamiento.borrar('gastos');
+    this.gastosViejos.set([]);
+    this.mensaje.set('Listo: tus gastos de antes ya solo viven en tu API.');
   }
 
   // Descarga un archivo .json con todos tus datos

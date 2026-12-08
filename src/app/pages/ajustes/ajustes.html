@@ -22,6 +22,19 @@
         </app-tarjeta>
     }
 
+    <!-- 19 E3 : lo mismo con los gastos, pero en dos pasos: son tu dinero, no se borran hasta que los veas-->
+     @if (gastosViejos().length > 0) {
+        <app-tarjeta titulo="Gastos de antes">
+            @if (!gastosSubidos()) {
+                <p>En este navegador quedaron {{ gastosViejos().length }} gastos de cuando vivían en localStorage.</p>
+                <button type="button" (click)="subirGastosViejos()">Subirlos a mi API</button>
+            } @else {
+                <p>Revisa en Gastos que ya aparezcan. Si sí, bórralos de este navegador.</p>
+                <button type="button" (click)="borrarGastosViejos()">Ya los vi: borrarlos de aquí</button>
+            }
+        </app-tarjeta>
+     }
+
     @if (mensaje()) {
         <p class="mensaje">{{ mensaje() }}</p>
     }

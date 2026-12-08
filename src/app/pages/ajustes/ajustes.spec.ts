@@ -41,7 +41,7 @@ describe('Ajustes', () => {
     ]));
     await crear();
     const api = TestBed.inject(HttpTestingController);
-    api.expectOne(r => r.method === 'GET').flush([]); // la carga inicial del store
+    api.expectOne(r => r.url.endsWith('/pendientes')).flush([]);  // la carga 
 
     const boton = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
       .find(b => b.textContent?.includes('Subirlos')) as HTMLButtonElement;
@@ -50,5 +50,34 @@ describe('Ajustes', () => {
     const post = api.expectOne(r => r.method === 'POST');
     expect(post.request.body).toEqual({ texto: 'comprar camisas' });
     expect(localStorage.getItem('mi-hub:pendientes')).toBeNull();
+  });
+
+  // 19 E3
+  it('sin gastos viejos no muestra su tarjeta', async () => {
+    await crear();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Gastos de antes');
+  });
+
+  it('sube los gastos viejos sin su id, y solo los borra cuando le dices', async () =>{
+    localStorage.setItem('mi-hub:gastos', JSON.stringify([
+      { id: 'x1', concepto: 'Tacos', monto: 85, categoria: 'comida', fecha: '2026-11-20' },
+      { id: 'x2', concepto: 'Luz', monto: 250, categoria: 'servicios', fecha: '2026-11-28' },
+    ]));
+    await crear();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const boton = (texto: string) =>
+    [...pantalla.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement;
+
+    boton('Subirlos').click();
+    const posts = TestBed.inject(HttpTestingController).match(r => r.method === 'POST');
+    expect(posts.map(p => p.request.body)).toEqual([
+      { concepto: 'Tacos', monto: 85, categoria: 'comida', fecha: '2026-11-20' },
+      { concepto: 'Luz', monto: 250, categoria: 'servicios', fecha: '2026-11-28' },
+    ]);
+    expect(localStorage.getItem('mi-hub:gastos')).not.toBeNull(); // todavía no se borran
+
+    await fixture.whenStable();
+    boton('Ya los vi').click();
+    expect(localStorage.getItem('mi-hub:gastos')).toBeNull();
   });
 });
