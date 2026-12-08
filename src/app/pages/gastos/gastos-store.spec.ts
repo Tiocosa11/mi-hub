@@ -77,14 +77,41 @@ describe('GastosStore', () => {
     expect(store.gastos().map(g => `${g.concepto} ${g.monto}`)).toEqual(['Súper del mes 650']);
   });
 
-  it('eliminar manda DELETE y lo quita', () => {
+  // 19 E4 borrar con "Deshacer"
+  it('eliminar lo quita al instante, y manda DELETE hasta los 5 segundos', () => {
     api.expectOne(URL).flush([despensa, luz]);
-
+    
     store.eliminar('a');
+    expect(store.gastos()).toEqual([luz]);
+    expect(store.borrado()). toEqual(despensa);
+    api.expectNone(`${URL}/a`); // pero todavia no le dice a la API
+
+    vi.advanceTimersByTime(5000);
     const peticion = api.expectOne(`${URL}/a`);
     expect(peticion.request.method).toBe('DELETE');
     peticion.flush(null);
+    expect(store.borrado()).toBeNull();
+  });
 
-    expect(store.gastos()).toEqual([luz]);
+  it('deshacer lo regresa y la API nunca se entera', () => {
+    api.expectOne(URL).flush([despensa, luz]);
+
+    store.eliminar('a');
+    store.deshacer();
+    vi.advanceTimersByTime(5000);
+
+    api.expectNone(`${URL}/a`);
+    expect(store.gastos().map(g => g.id)).toEqual(['b', 'a']);
+  });
+
+  it('si la API falla al borrar, el gasto regresa', () => {
+    api.expectOne(URL).flush([despensa]);
+
+    store.eliminar('a');
+    vi.advanceTimersByTime(5000);
+    api.expectOne(`${URL}/a`).flush(null, { status: 500, statusText: 'Error' });
+
+    expect(store.gastos()).toEqual([despensa]);
+    expect(store.error()).toBe('No se pudo borrar el gasto.');
   });
 });

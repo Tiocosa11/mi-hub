@@ -42,3 +42,7 @@ button.concepto:hover { text-decoration: underline; }
 /* 19: el aviso de error de la API (igual que en Pendientes) */
 .aviso { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-peligro-suave); color: var(--color-peligro); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .aviso button { background: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 10px; font: inherit; color: inherit; cursor: pointer; }
+
+/* 19·E4: el aviso de "Deshacer" */
+.deshacer { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-fondo-suave); border: 1px solid var(--color-borde-fuerte); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.deshacer button { background: none; border: none; padding: 6px 10px; font: inherit; font-weight: 600; color: var(--color-primario); cursor: pointer; }
