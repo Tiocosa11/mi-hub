@@ -1,67 +1,103 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Almacenamiento } from '../../core/almacenamiento';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { claveFecha } from '../../core/fechas';
 import { Gasto, NuevoGasto } from './gasto';
-
-const CLAVE = 'gastos';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GastosStore {
-  private readonly almacenamiento = inject(Almacenamiento);
+  // ------ DEPENDENCIAS ------
+  // Modulo 19 ya no es localStorage, es tu API (igual que PendientesStore)
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/gastos`;
 
-  // Estado fuente (privado)<
-  private readonly _gastos = signal<Gasto[]>(this.almacenamiento.leer<Gasto[]>(CLAVE, []));
+  // ------- ESTADO FUENTE (privado) -------
+  private readonly _gastos = signal<Gasto[]>([]);
+  private readonly _cargando = signal (true);
+  private readonly _error = signal<string | null>(null);
 
-  // lo que ven los demas
-  // los más recientes primero
-  readonly gastos = computed(()=>
-    [...this._gastos()].sort((a, b) => b.fecha.localeCompare(a.fecha))
+  // ----- Lo que ven los demás: igual que antes, más cargando y error ---------
+  readonly cargando = this._cargando.asReadonly();
+  readonly error = this._error.asReadonly();
+
+  // lo más recientes primero
+  readonly gastos = computed (() =>
+  [...this._gastos()].sort((a, b) => b.fecha.localeCompare(a.fecha))
   );
-  readonly totalDelMes = computed(() => {
+
+  readonly totalDelMes = computed (() => {
     const mes = claveFecha(new Date()).slice(0, 7); // 'YYYY-MM'
     return this._gastos()
-    .filter(g => g.fecha.startsWith(mes))
+    .filter(g =>g.fecha.startsWith(mes))
     .reduce((suma, g) => suma + g.monto, 0);
   });
 
-  // Los Meses que tienen gastos (más el actual), del más nuevo al más viejo
-  // Por ejemplo: (2026, 11)
-  readonly meses = computed(() => {
+  // los meses que tienen gastos (más el actual), del más nuevo al mas viejo
+  readonly meses = computed(() =>{
     const actual = claveFecha(new Date()).slice(0, 7);
-    const todos = new Set([actual, ...this._gastos().map(g => g.fecha.slice(0, 7))]);
+    const todos = new Set([actual, ...this._gastos().map(g => g.fecha.slice(0, 7))])
     return [...todos].sort().reverse();
   });
 
   // 14: el total de cada uno de los últimos 6 meses, del más viejo al actual
-  // Por ejemplo: [{mes:2026-07, total: 3200 }, ..., { mes: '2026-07', total: 850 }]
   readonly ultimosSeisMeses = computed(() => {
-    const hoy = new Date();
-    return Array.from({ length: 6 }, (_, i) => {
-      // new Date(año, mes -5 + i ): JavaScript acomoda solo los meses negativos (año anterior)
-      const mes = claveFecha(new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1)).slice(0, 7); 
+     const hoy = new Date();
+     return Array.from({ length: 6 }, (_, i) => {
+      // new Date(año, mes - 5 + i): JavaScript acomoda solo los meses negativos (año anterior)
+      const mes = claveFecha(new Date(hoy.getFullYear(), hoy.getMonth() -5 + i, 1)).slice(0, 7);
       const total = this._gastos()
-        .filter(g => g.fecha.startsWith(mes))
-        .reduce((suma, g) => suma + g.monto, 0);
+      .filter(g => g.fecha.startsWith(mes))
+      .reduce((suma, g) => suma + g.monto, 0);
       return { mes, total };
-    });
+     });
   });
 
-  constructor() {
-    effect(() => this.almacenamiento.guardar(CLAVE, this._gastos()));
+  constructor () {
+    // Al nacer el servicio, pide los gastos a la API
+    this.cargar();
+  }
+
+  // ------- Metodos: la unica forma de cambiar los gastos, pasando por la API -------
+
+  cargar(): void{
+    this._cargando.set(true);
+    this._error.set(null);
+    this.http.get<Gasto[]>(this.url).subscribe({
+      next: gastos => {
+        this._gastos.set(gastos);
+        this._cargando.set(false);
+  },
+  error: () => {
+    this._error.set('No se pudieron cargar tus gastos. ¿Está corriendo la API?');
+    this._cargando.set(false);
+      },
+    });
   }
 
   agregar(nuevo: NuevoGasto): void {
-    const gasto: Gasto = { id: crypto.randomUUID(), ...nuevo};
-    this._gastos.update(lista => [...lista, gasto]);
+    this._error.set(null);
+    // La API le pone el id y regresa el gasto completo
+    this.http.post<Gasto>(this.url, nuevo).subscribe({
+      next: gasto => this._gastos.update(lista => [...lista, gasto]),
+      error: () => this._error.set('No se pudo guardar el gasto.'),
+    });
   }
 
-  actualizar(id: string, cambios: NuevoGasto): void{
-    this._gastos.update(lista => lista.map(g => (g.id === id ? { ...g, ...cambios } : g )));
+  actualizar(id: string, cambios: NuevoGasto): void {
+    this._error.set(null);
+    // PUT: mandamos el gasto completo, y ponemos lo que regresa la API
+    this.http.put<Gasto>(`${this.url}/${id}`, cambios).subscribe({
+      next: gasto => this._gastos.update(lista => lista.map(g => (g.id === id ? gasto : g))),
+      error: () => this._error.set('No se pudo cambiar el gasto.'),
+    });
   }
 
-  eliminar(id: string): void {
-    this._gastos.update(lista => lista.filter(g => g.id !== id));
+  eliminar(id: string): void{
+    this.http.delete(`${this.url}/${id}`).subscribe({
+      next: () => this._gastos.update(lista => lista.filter(g => g.id !== id)),
+      error: () => this._error.set('No se pudo borrar el gasto.'),
+    });
   }
 }

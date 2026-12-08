@@ -1,12 +1,16 @@
 import os
 from contextlib import asynccontextmanager
 from datetime import date
-from typing import Annotated
+from pathlib import Path
+from typing import Annotated, Literal
 from uuid import uuid4
 
+from alembic import command
+from alembic.config import Config
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ConfigDict
+from sqlalchemy import Engine
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 # ========= Los modelos ========
@@ -28,6 +32,24 @@ class Pendiente(SQLModel, table=True):
     texto: str = Field(max_length = 120)
     hecho: bool = False
     creado: str = Field(default_factory=lambda: date.today().isoformat())
+
+# 19: los gastos. Las mismas categorias que en tu Angular (gasto.ts)
+Categoria = Literal["comida", "transporte", "casa", "servicios", "salud", "diversion", "otros"]
+
+#Lo que el hub manda para crear o cambiar un gasto (valida, no es tabla)
+class NuevoGasto(SQLModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    concepto: str = Field(min_length=1, max_length=60)
+    monto: float =Field(gt=0)
+    categoria: Categoria
+    fecha: date # llega como "2026-12-07"; si no es una fecha de verdad, 422
+
+class Gasto(SQLModel, table= True):
+    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
+    concepto: str =Field(max_length=60)
+    monto: float
+    categoria: str = Field(max_length=20)
+    fecha: date
 
 # ====== La base de datos ======
 # 18: en tu Mac, el archivo pendientes.db. En internet, Postgres (Neon): su dirección llega
@@ -56,12 +78,19 @@ def get_session():
 # 'Dame una sesión": cualquier ruta que pida SessionDep la recibe sola
 SessionDep = Annotated[Session, Depends(get_session)]
 
-# Lo que corre una vez, al arrancar la API: crea la tabla si todavía no existe
+# 19: aplica las migraciones que falten (las de la carpeta migraciones), en orden.
+# En tu Mac, a tu pendientes.db; en FastAPI Cloud, a Neon. Las que ya se aplicron no se repiten
+def migrar(motor: Engine = engine) -> None:
+    config = Config(Path(__file__).parent / "alembic.ini")
+    with motor.begin() as conexion:
+        config.attributes["conexion"]= conexion
+        command.upgrade(config, "head")
+        
+# Lo que corre una vez, al arrancar la API: deja la base de datos al día
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    SQLModel.metadata.create_all(engine)
+async def lifespan(app:FastAPI):
+    migrar()
     yield
-
 
 app = FastAPI(title="API de mi Hub", lifespan=lifespan)
 
@@ -154,3 +183,44 @@ def buscar(session: Session, id: str) -> Pendiente:
     if pendiente is None:
         raise HTTPException(status_code=404, detail="No existe ese pendiente")
     return pendiente
+
+# ======== 19: Gastos ========
+
+@app.get("/gastos")
+def listar_gastos(session: SessionDep) -> list[Gasto]:
+    #Los más recientes primero
+    return session.exec(select(Gasto).order_by(Gasto.fecha.desc())).all()
+
+
+@app.post("/gastos", status_code=201)
+def crear_gasto(nuevo: NuevoGasto, session: SessionDep) -> Gasto:
+    gasto = Gasto(**nuevo.model_dump())
+    session.add(gasto)
+    session.commit()
+    session.refresh(gasto)
+    return gasto
+
+
+# PU: el Hub manda el gasto completo (concepto, monto, categoria)
+@app.put("/gastos/{id}")
+def cambiar_gasto(id: str, datos: NuevoGasto, session: SessionDep) -> Gasto:
+    gasto = buscar_gasto(session, id)
+    gasto.sqlmodel_update(datos.model_dump(exclude_unset=True))
+    session.add(gasto)
+    session.commit()
+    session.refresh(gasto)
+    return gasto
+
+
+@app.delete("/gastos/{id}", status_code=204)
+def borrar_gasto(id: str, session: SessionDep) -> None:
+    session.delete(buscar_gasto(session, id))
+    session.commit()
+
+
+
+def buscar_gasto(session: Session, id: str) -> Gasto:
+    gasto = session.get(Gasto, id)
+    if gasto is None:
+        raise HTTPException(status_code=404, detail="No existe ese gasto")
+    return gasto

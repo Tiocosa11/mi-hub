@@ -4,6 +4,14 @@
     <p class="resumen">Este mes llevas {{ store.totalDelMes() | currency: 'MXN' }}</p>
   </header>
 
+<!--19: si algo falló al hablar con la API, aqui se dice -->
+@if (store.error(); as mensaje){
+  <p class="aviso" role="alert">
+    {{ mensaje }}
+    <button type="button" (click)="store.cargar()">Recargar</button>
+  </p>
+}
+
   <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
     <label class="campo">
       <span>Concepto</span>
@@ -112,7 +120,7 @@
         <button class="borrar" (click)="store.eliminar(g.id)" aria-label="Eliminar gasto">x</button>
       </li>
     } @empty {
-      <li class="vacio">No hay gastos con estos filtros.</li>
+      <li class="vacio">{{ store.cargando() ? 'Cargando gastos...' : 'No hay gastos con estos filtros.' }}</li>
     }
   </ul>
 </section>
