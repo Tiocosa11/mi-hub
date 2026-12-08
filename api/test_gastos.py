@@ -82,3 +82,10 @@ def test_filtrar_gastos_por_mes(cliente): #noqa: F811
     assert [g["fecha"] for g in cliente.get("/gastos?mes=2026-12").json()] == ["2026-12-01"]
     assert len(cliente.get("/gastos").json()) == 3 # sin mes, todos
     assert cliente.get("/gastos?mes=2026-13").status_code == 422
+
+# 19 E2
+def test_la_nota_es_opcional(cliente): # noqa: F811
+    sin_nota = cliente.post("/gastos", json = TACOS).json()
+    con_nota = cliente.post("/gastos", json={**TACOS, "nota": "Con mi hermano"}).json()
+    assert sin_nota["nota"] is None
+    assert con_nota["nota"] == "Con mi hermano"

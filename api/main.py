@@ -43,6 +43,7 @@ class NuevoGasto(SQLModel):
     monto: float =Field(gt=0)
     categoria: Categoria
     fecha: date # llega como "2026-12-07"; si no es una fecha de verdad, 422
+    nota: str | None = Field(default=None, max_length=200) # 19 E2: opcional
 
 class Gasto(SQLModel, table= True):
     id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
@@ -50,6 +51,7 @@ class Gasto(SQLModel, table= True):
     monto: float
     categoria: str = Field(max_length=20)
     fecha: date
+    nota: str | None = Field(default=None, max_length= 200)
 
 # ====== La base de datos ======
 # 18: en tu Mac, el archivo pendientes.db. En internet, Postgres (Neon): su dirección llega
