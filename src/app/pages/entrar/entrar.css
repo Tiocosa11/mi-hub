@@ -1,0 +1,10 @@
+.entrar { max-width: 360px; margin: 48px auto; display: flex; flex-direction: column; gap: 16px; }
+h2 { margin: 0; font-size: 1.8rem; }
+.tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--color-borde); border-radius: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--color-texto-suave); }
+.campo input { padding: 10px 12px; border: 1px solid var(--color-borde-fuerte); border-radius: 8px; font: inherit; font-size: 1rem; color: var(--color-texto); background: var(--color-fondo); }
+.error { color: var(--color-peligro); }
+.aviso { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-peligro-suave); color: var(--color-peligro); }
+button[type='submit'] { padding: 12px; border: none; border-radius: 8px; background: var(--color-texto); color: var(--color-fondo); font: inherit; font-weight: 600; cursor: pointer; }
+button[type='submit']:disabled { opacity: 0.6; cursor: wait; }
+.cambiar { background: none; border: none; color: var(--color-primario); font: inherit; cursor: pointer; }

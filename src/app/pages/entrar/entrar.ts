@@ -1,0 +1,73 @@
+import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Sesion } from '../../core/sesion';
+import { PendientesStore } from '../pendientes/pendientes-store';
+import { GastosStore } from '../gastos/gastos-store';
+
+@Component({
+  selector: 'app-entrar',
+  imports: [ReactiveFormsModule],
+  templateUrl: './entrar.html',
+  styleUrl: './entrar.css',
+})
+export class Entrar {
+  private readonly sesion = inject(Sesion);
+  private readonly router = inject(Router);
+  private readonly pendientes = inject(PendientesStore);
+  private readonly gastos = inject(GastosStore);
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  // ¿Entrar con una cuenta que ya existe, o crear una?
+  protected readonly modo = signal<'entrar' | 'registro'>('entrar');
+  protected readonly error = signal('');
+  protected readonly enviando = signal(false);
+
+  protected readonly form = this.fb.group({
+    correo: ['', [Validators.required, Validators.email]],
+    contrasena: ['', [Validators.required, Validators.minLength(8)]],
+  });
+
+  protected cambiarModo(): void {
+    this.modo.update(m => (m === 'entrar' ? 'registro' : 'entrar'));
+    this.error.set('');
+  }
+
+  protected enviar(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { correo, contrasena } = this.form.getRawValue();
+    this.enviando.set(true);
+    this.error.set('');
+
+    if (this.modo() === 'entrar') {
+      this.entrar(correo, contrasena);
+      return;
+    }
+    this.sesion.registrarse(correo, contrasena).subscribe({
+      next: () => this.entrar(correo, contrasena), // recién creada la cuenta, entras solo
+      error: (e: HttpErrorResponse) => {
+        this.enviando.set(false);
+        this.error.set(e.status === 409 ? 'Ya hay una cuenta con ese correo.' : 'No se pudo crear la cuenta.');
+      },
+    });
+  }
+
+  private entrar(correo: string, contrasena: string): void {
+    this.sesion.entrar(correo, contrasena).subscribe({
+      next: () => {
+        // Los stores pidieron sus datos al nacer, sin token (y la API dijo 401). Ahora sí, con token
+        this.pendientes.cargar();
+        this.gastos.cargar();
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.enviando.set(false);
+        this.error.set('Correo o contraseña incorrectos.');
+      },
+    });
+  }
+}

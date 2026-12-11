@@ -119,3 +119,7 @@ nav {
         padding: 20px 16px;
     }
 }
+/* 20: el botón de salir, hasta abajo del menú */
+.salir {
+    margin-top: auto;
+}

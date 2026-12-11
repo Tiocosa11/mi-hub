@@ -2,6 +2,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PendientesStore } from './pages/pendientes/pendientes-store';
 import { Almacenamiento } from './core/almacenamiento'; // 13·E4
+import {Sesion } from './core/sesion';  // 20
 
 interface Seccion {
   ruta: string;
@@ -20,6 +21,7 @@ type Tema = 'claro' | 'oscuro';
 export class App {
   protected readonly pendientes = inject(PendientesStore);
   private readonly almacen = inject(Almacenamiento); // 13E4
+  protected readonly sesion = inject(Sesion);
 
   // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
@@ -51,5 +53,12 @@ export class App {
 
   protected alternarTema(): void {
     this.tema.update(t => (t === 'claro' ? 'oscuro' : 'claro'));
+  }
+
+  // 20: salir. Recargar la página borra de la memoria los datos de tu cuenta,
+  // y el guard te lleva a /entrar
+  protected salir(): void {
+    this.sesion.salir();
+    location.reload();
   }
 }
