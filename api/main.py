@@ -224,6 +224,21 @@ def yo(usuario: UsuarioDep) -> UsuarioPublico:
     return usuario
 
 
+# 20 E1: cambiar la contraseña. Pide la actual: si alguien agarra tu sesión abierta, no puede cambiarla
+class CambioContrasena(SQLModel):
+    actual: str
+    nueva: str = Field(min_length= 8, max_length= 100)
+
+
+@app.put("/yo/contrasena", status_code=204)
+def cambiar_contrasena(datos: CambioContrasena, session: SessionDep, usuario: UsuarioDep) -> None:
+    if not hasher.verify(datos.actual, usuario.contrasena_hash):
+        raise HTTPException(status_code=400, detail="La contraseña actual no es correcta")
+    usuario.contrasena_hash = hasher.hash(datos.nueva)
+    session.add(usuario)
+    session.commit()
+
+
 # ======== Pendientes: cada quien los suyos ========
 
 @app.get("/pendientes")

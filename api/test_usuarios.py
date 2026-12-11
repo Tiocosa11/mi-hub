@@ -87,3 +87,15 @@ def test_el_primero_se_queda_con_lo_de_antes():
         assert [p.usuario_id for p in session.exec(select(Pendiente))] == [fede.id]
         assert [g.usuario_id for g in session.exec(select(Gasto))] == [fede.id]
         assert fede.contrasena_hash.startswith("$argon2")  # la contraseña nunca se guarda tal cual
+        
+        #20 E1
+def test_cambiar_la_contrasena(cliente): # noqa F811
+    mala = cliente.put("/yo/contrasena", json = {"actual": "no-es-esta", "nueva": "nueva-contrasena"})
+    assert mala.status_code == 400
+    
+    bien = cliente.put("/yo/contrasena", json={"actual": "contrasena123", "nueva": "nueva-contrasena"})
+    assert bien.status_code == 204
+    vieja= {"username": "fede@ejemplo.com", "password": "contrasena123"}
+    nueva = {"username": "fede@ejemplo.com", "password": "nueva-contrasena"}
+    assert cliente.post("/token", data=vieja).status_code == 401
+    assert cliente.post("/token", data=nueva).status_code == 200
