@@ -49,19 +49,22 @@ def test_las_migraciones_crean_las_tablas(tmp_path):
 
 
 def test_las_migraciones_no_borran_lo_que_ya_estaba(tmp_path):
-    # Como en Neon: la tabla pendiente ya existe (la creó create_all) y tiene datos
+    # Como en Neon: la tabla pendiente como la creó create_all en el 16, con un pendiente adentro
     motor = create_engine(f"sqlite:///{tmp_path / 'vieja.db'}")
-    Pendiente.__table__.create(motor)
-    with Session(motor) as session:
-        session.add(Pendiente(texto="Ya estaba"))
-        session.commit()
+    with motor.begin() as conexion:
+        conexion.exec_driver_sql(
+            "CREATE TABLE pendiente (id VARCHAR NOT NULL PRIMARY KEY, texto VARCHAR(120) NOT NULL,"
+            " hecho BOOLEAN NOT NULL, CREADO VARCHAR NOT NULL)"
+        )
+        conexion.exec_driver_sql("INSERT INTO pendiente VALUES ('p1', 'Ya estaba', 0, '2026-12-01')")
+
 
     migrar(motor)
-    migrar(motor) # la segunda vez no hace nada
-
+    migrar(motor) # la segunda vez no hace nada: ya está al día
+    
     with Session(motor) as session:
         assert [p.texto for p in session.exec(select(Pendiente))] == ["Ya estaba"]
-    assert "gasto" in inspect(motor).get_table_names()
+    assert {"gasto", "usuario"} <= set(inspect(motor).get_table_names())
 
 def test_los_modelos_y_las_migraciones_coinciden(tmp_path):
     # Si cambias un modelo y olvidas su migracion, esta prueba falla

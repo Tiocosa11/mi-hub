@@ -25,6 +25,10 @@
                 </a>
             }
         </nav>
+        <!-- 20: solo si entraste -->
+         @if (sesion.conectado()) {
+            <button class="nav-item salir" (click)="salir()">{{ colapsado() ? '⎋' : 'Salir' }}</button>
+         }
     </aside>
 
     <main class="contenido">

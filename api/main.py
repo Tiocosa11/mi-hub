@@ -1,26 +1,45 @@
 import os
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import uuid4
 
+import jwt
 from alembic import command
 from alembic.config import Config
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import ConfigDict
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from pwdlib import PasswordHash
+from pydantic import ConfigDict, EmailStr
 from sqlalchemy import Engine
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 # ========= Los modelos ========
+
+# 20: un usuario. La contraseña NUNCA se guarda: solo su hash (lección 20.2)
+class Usuario(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
+    correo: str = Field(max_length=120, unique=True, index=True)
+    contrasena_hash: str = Field(max_length=200)
+
+# 20: lo que llega al crear una cuenta
+class NuevoUsuario(SQLModel):
+    correo: EmailStr = Field(max_length=120)
+    contrasena: str = Field(min_length=8, max_length=100)
+
+# 20: lo que la API enseña de un usuario (sin el hash)
+class UsuarioPublico(SQLModel):
+    id: str
+    correo: str
 
 # Lo que el Hub manda para crear un pendiente (no es tabla: solo valida)
 class NuevoPendiente(SQLModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     texto: str = Field(min_length=1, max_length=120)
 
-# lo que el Hub manda para cambiar uno: todo es opcional
+# Lo que el Hub manda para cambiar uno: todo es opcional
 class CambiosPendiente(SQLModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     texto: str | None = Field(default=None, min_length=1, max_length=120)
@@ -29,29 +48,32 @@ class CambiosPendiente(SQLModel):
 # table=True: además de modelo, es una TABLA de la base de datos
 class Pendiente(SQLModel, table=True):
     id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
-    texto: str = Field(max_length = 120)
+    texto: str = Field(max_length=120)
     hecho: bool = False
     creado: str = Field(default_factory=lambda: date.today().isoformat())
+    # 20: de quién es. foreign_key: tiene que ser el id de un usuario que exista
+    usuario_id: str | None = Field(default=None, foreign_key="usuario.id", index=True)
 
-# 19: los gastos. Las mismas categorias que en tu Angular (gasto.ts)
+# 19: los gastos. Las mismas categorías que en tu Angular (gasto.ts)
 Categoria = Literal["comida", "transporte", "casa", "servicios", "salud", "diversion", "otros"]
 
-#Lo que el hub manda para crear o cambiar un gasto (valida, no es tabla)
+# Lo que el Hub manda para crear o cambiar un gasto (valida, no es tabla)
 class NuevoGasto(SQLModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     concepto: str = Field(min_length=1, max_length=60)
-    monto: float =Field(gt=0)
+    monto: float = Field(gt=0)
     categoria: Categoria
-    fecha: date # llega como "2026-12-07"; si no es una fecha de verdad, 422
-    nota: str | None = Field(default=None, max_length=200) # 19 E2: opcional
+    fecha: date  # llega como "2026-12-07"; si no es una fecha de verdad, 422
+    nota: str | None = Field(default=None, max_length=200)  # 19·E2: opcional
 
-class Gasto(SQLModel, table= True):
+class Gasto(SQLModel, table=True):
     id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
-    concepto: str =Field(max_length=60)
+    concepto: str = Field(max_length=60)
     monto: float
     categoria: str = Field(max_length=20)
     fecha: date
-    nota: str | None = Field(default=None, max_length= 200)
+    nota: str | None = Field(default=None, max_length=200)
+    usuario_id: str | None = Field(default=None, foreign_key="usuario.id", index=True)  # 20
 
 # ====== La base de datos ======
 # 18: en tu Mac, el archivo pendientes.db. En internet, Postgres (Neon): su dirección llega
@@ -67,8 +89,8 @@ URL_BD = url_base_de_datos()
 if URL_BD.startswith("sqlite"):
     # check_same_thread=False: FastAPI puede usar varios hilos (solo SQLite lo necesita)
     engine = create_engine(URL_BD, connect_args={"check_same_thread": False})
-else: 
-    # pool_pre_ping: antes de usar una conexión, revisa que siga viva (Neon se duerme si no lo usas)
+else:
+    # pool_pre_ping: antes de usar una conexión, revisa que siga viva (Neon se duerme si no la usas)
     engine = create_engine(URL_BD, pool_pre_ping=True)
 
 # Una sesión por petición: se abre al llegar y se cierra al responder
@@ -77,26 +99,26 @@ def get_session():
         yield session
 
 
-# 'Dame una sesión": cualquier ruta que pida SessionDep la recibe sola
+# "Dame una sesión": cualquier ruta que pida SessionDep la recibe sola
 SessionDep = Annotated[Session, Depends(get_session)]
 
 # 19: aplica las migraciones que falten (las de la carpeta migraciones), en orden.
-# En tu Mac, a tu pendientes.db; en FastAPI Cloud, a Neon. Las que ya se aplicron no se repiten
+# En tu Mac, a tu pendientes.db; en FastAPI Cloud, a Neon. Las que ya se aplicaron no se repiten
 def migrar(motor: Engine = engine) -> None:
     config = Config(Path(__file__).parent / "alembic.ini")
     with motor.begin() as conexion:
-        config.attributes["conexion"]= conexion
+        config.attributes["conexion"] = conexion
         command.upgrade(config, "head")
-        
+
 # Lo que corre una vez, al arrancar la API: deja la base de datos al día
 @asynccontextmanager
-async def lifespan(app:FastAPI):
+async def lifespan(app: FastAPI):
     migrar()
     yield
 
 app = FastAPI(title="API de mi Hub", lifespan=lifespan)
 
-# 16 E4: las direcciones que pueden usar la API salen de la variable de entorno Origenes,
+# 16·E4: las direcciones que pueden usar la API salen de la variable de entorno ORIGENES,
 # separadas por comas. Si no existe, solo tu Hub en localhost:4200
 def origenes_permitidos() -> list[str]:
     return os.environ.get("ORIGENES", "http://localhost:4200").split(",")
@@ -109,113 +131,213 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ======== Las Rutas =====
+# ======== 20: Sesiones (contraseñas y tokens) ========
+
+# La clave con la que la API firma los tokens. En FastAPI Cloud es un secreto;
+# en tu Mac y en las pruebas, una de mentiras
+CLAVE_SECRETA = os.environ.get("CLAVE_SECRETA", "solo-para-desarrollo-nunca-en-internet")
+if "DATABASE_URL" in os.environ and "CLAVE_SECRETA" not in os.environ:
+    # En internet, sin clave de verdad cualquiera podría fabricar tokens: mejor no arrancar
+    raise RuntimeError("Falta la variable de entorno CLAVE_SECRETA")
+ALGORITMO = "HS256"
+DURACION_TOKEN = timedelta(days=7)
+
+hasher = PasswordHash.recommended()  # Argon2: lento a propósito, para que adivinar cueste mucho
+HASH_DE_MENTIRA = hasher.hash("contrasena-de-mentira")
+oauth2 = OAuth2PasswordBearer(tokenUrl="token")  # el token llega en "Authorization: Bearer ..."
+
+
+def crear_token(usuario_id: str) -> str:
+    vence = datetime.now(UTC) + DURACION_TOKEN
+    return jwt.encode({"sub": usuario_id, "exp": vence}, CLAVE_SECRETA, algorithm=ALGORITMO)
+
+
+# La dependencia que protege una ruta: si el token no sirve, 401 y la ruta ni corre
+def usuario_actual(token: Annotated[str, Depends(oauth2)], session: SessionDep) -> Usuario:
+    no_autorizado = HTTPException(
+        status_code=401, detail="Necesitas iniciar sesión", headers={"WWW-Authenticate": "Bearer"}
+    )
+    try:
+        # decode revisa la firma y que no haya vencido
+        usuario_id = jwt.decode(token, CLAVE_SECRETA, algorithms=[ALGORITMO])["sub"]
+    except (jwt.InvalidTokenError, KeyError):
+        raise no_autorizado
+    usuario = session.get(Usuario, usuario_id)
+    if usuario is None:
+        raise no_autorizado
+    return usuario
+
+
+# "Dame el usuario que hizo la petición": cualquier ruta que lo pida queda protegida
+UsuarioDep = Annotated[Usuario, Depends(usuario_actual)]
+
+# ======== Las rutas ========
 
 @app.get("/")
 def inicio():
     return {"mensaje": "Hola desde la API de Mi Hub"}
 
 
-#18 E1: para saber si la API esta viva y que base de datos esta usando
+# 18·E1: para saber si la API está viva y qué base de datos está usando
 @app.get("/salud")
 def salud() -> dict[str, str]:
     return {"estado": "ok", "base_de_datos": engine.dialect.name}
 
 
+# 20: crear una cuenta
+@app.post("/registro", status_code=201)
+def registrarse(nuevo: NuevoUsuario, session: SessionDep) -> UsuarioPublico:
+    correo = nuevo.correo.lower()
+    if session.exec(select(Usuario).where(Usuario.correo == correo)).first() is not None:
+        raise HTTPException(status_code=409, detail="Ya hay una cuenta con ese correo")
+    es_el_primero = session.exec(select(Usuario)).first() is None
+    usuario = Usuario(correo=correo, contrasena_hash=hasher.hash(nuevo.contrasena))
+    session.add(usuario)
+    if es_el_primero:
+        # El primer usuario se queda con los pendientes y gastos de antes, que no tenían dueño
+        for pendiente in session.exec(select(Pendiente).where(Pendiente.usuario_id == None)):  # noqa: E711
+            pendiente.usuario_id = usuario.id
+        for gasto in session.exec(select(Gasto).where(Gasto.usuario_id == None)):  # noqa: E711
+            gasto.usuario_id = usuario.id
+    session.commit()
+    session.refresh(usuario)
+    return usuario  # el "-> UsuarioPublico" hace que solo salgan id y correo
+
+
+# 20: entrar. OAuth2 manda los datos como formulario: username (tu correo) y password
+@app.post("/token")
+def entrar(datos: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep) -> dict[str, str]:
+    usuario = session.exec(select(Usuario).where(Usuario.correo == datos.username.lower())).first()
+    if usuario is None:
+        hasher.verify(datos.password, HASH_DE_MENTIRA)  # tarda lo mismo, exista o no el correo
+        correcta = False
+    else:
+        correcta = hasher.verify(datos.password, usuario.contrasena_hash)
+    if not correcta:
+        raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos")
+    return {"access_token": crear_token(usuario.id), "token_type": "bearer"}
+
+
+# 20: ¿quién soy? (con el token)
+@app.get("/yo")
+def yo(usuario: UsuarioDep) -> UsuarioPublico:
+    return usuario
+
+
+# ======== Pendientes: cada quien los suyos ========
+
 @app.get("/pendientes")
-def listar(session: SessionDep, hecho: bool | None = None) -> list[Pendiente]:
-    # 16 E1: primero los que faltan (False va antes que True), y en orden, alfabético
-    consulta = select(Pendiente).order_by(Pendiente.hecho, Pendiente.texto)
+def listar(session: SessionDep, usuario: UsuarioDep, hecho: bool | None = None) -> list[Pendiente]:
+    # 16·E1: primero los que faltan (False va antes que True), y en orden alfabético
+    consulta = (
+        select(Pendiente)
+        .where(Pendiente.usuario_id == usuario.id)  # 20: solo los tuyos
+        .order_by(Pendiente.hecho, Pendiente.texto)
+    )
     if hecho is not None:
         consulta = consulta.where(Pendiente.hecho == hecho)
     return session.exec(consulta).all()
 
+
 @app.post("/pendientes", status_code=201)
-def crear(nuevo: NuevoPendiente, session: SessionDep) -> Pendiente:
+def crear(nuevo: NuevoPendiente, session: SessionDep, usuario: UsuarioDep) -> Pendiente:
     # No se vale repetir uno que todavía no está hecho (sin importar mayúsculas)
-    sin_hacer = session.exec(select(Pendiente).where(Pendiente.hecho == False)).all() # noqa: E712
+    sin_hacer = session.exec(
+        select(Pendiente).where(Pendiente.usuario_id == usuario.id, Pendiente.hecho == False)  # noqa: E712
+    ).all()
     if any(p.texto.lower() == nuevo.texto.lower() for p in sin_hacer):
         raise HTTPException(status_code=409, detail="Ya tienes ese pendiente")
-    pendiente = Pendiente(texto=nuevo.texto)
-    session.add(pendiente) # "quiero guardar esto"
-    session.commit() # guardalo ya": aqui se escribe en el archivo
-    session.refresh(pendiente) # vuelve a leerlo, tal como quedó guardado
+    pendiente = Pendiente(texto=nuevo.texto, usuario_id=usuario.id)
+    session.add(pendiente)
+    session.commit()
+    session.refresh(pendiente)
     return pendiente
 
-# Va ANTES de /pendientes/{id}: sino, FastAPI cree que "resumen" es un id
+
+# Va ANTES de /pendientes/{id}: si no, FastAPI cree que "resumen" es un id
 @app.get("/pendientes/resumen")
-def resumen(session: SessionDep) -> dict[str, int]:
-    todos = session.exec(select(Pendiente)).all()
+def resumen(session: SessionDep, usuario: UsuarioDep) -> dict[str, int]:
+    todos = session.exec(select(Pendiente).where(Pendiente.usuario_id == usuario.id)).all()
     hechos = sum(1 for p in todos if p.hecho)
     return {"total": len(todos), "hechos": hechos, "faltan": len(todos) - hechos}
 
+
 @app.get("/pendientes/{id}")
-def ver(id:str, session: SessionDep) -> Pendiente:
-    return buscar(session, id)
+def ver(id: str, session: SessionDep, usuario: UsuarioDep) -> Pendiente:
+    return buscar(session, id, usuario)
+
 
 @app.patch("/pendientes/{id}")
-def cambiar(id: str, cambios: CambiosPendiente, session: SessionDep) -> Pendiente:
-    pendiente = buscar(session, id)
-    # Solo que sí mandaron: si no mandaron "texto", el texto no cambia
+def cambiar(id: str, cambios: CambiosPendiente, session: SessionDep, usuario: UsuarioDep) -> Pendiente:
+    pendiente = buscar(session, id, usuario)
+    # Solo lo que sí mandaron: si no mandaron "texto", el texto no cambia
     pendiente.sqlmodel_update(cambios.model_dump(exclude_unset=True))
     session.add(pendiente)
     session.commit()
     session.refresh(pendiente)
     return pendiente
 
-# 16 E2: borra todos los hecho de una vez. También va ANTES de /Pendientes/{id}
+
+# 16·E2: borra todos los hechos de una vez. También va ANTES de /pendientes/{id}
 @app.delete("/pendientes/hechos")
-def borrar_hechos(session: SessionDep) -> dict[str, int]:
-    hechos = session.exec(select(Pendiente).where(Pendiente.hecho == True)).all() # noqa: E712
+def borrar_hechos(session: SessionDep, usuario: UsuarioDep) -> dict[str, int]:
+    hechos = session.exec(
+        select(Pendiente).where(Pendiente.usuario_id == usuario.id, Pendiente.hecho == True)  # noqa: E712
+    ).all()
     for pendiente in hechos:
         session.delete(pendiente)
-    # Fuera del for: guarda y responde una vez, ya que borró todos
     session.commit()
-    return{"borrados": len(hechos)}
-    
+    return {"borrados": len(hechos)}
+
+
 @app.delete("/pendientes/{id}", status_code=204)
-def borrar(id: str, session: SessionDep) -> None:
-    pendiente = buscar(session, id)
-    session.delete(pendiente)
+def borrar(id: str, session: SessionDep, usuario: UsuarioDep) -> None:
+    session.delete(buscar(session, id, usuario))
     session.commit()
 
+
 # Una función normal, no es ruta: la usan ver, cambiar y borrar
-def buscar(session: Session, id: str) -> Pendiente:
-    pendiente = session.get(Pendiente, id) # busca por la llave primaria
-    if pendiente is None:
+def buscar(session: Session, id: str, usuario: Usuario) -> Pendiente:
+    pendiente = session.get(Pendiente, id)
+    # 20: si es de otro usuario, para ti "no existe" (404, no 403: ni le dices que existe)
+    if pendiente is None or pendiente.usuario_id != usuario.id:
         raise HTTPException(status_code=404, detail="No existe ese pendiente")
     return pendiente
 
-# ======== 19: Gastos ========
+
+# ======== 19: Gastos (20: cada quien los suyos) ========
 
 @app.get("/gastos")
 def listar_gastos(
     session: SessionDep,
+    usuario: UsuarioDep,
     mes: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None,
 ) -> list[Gasto]:
-    consulta = select(Gasto).order_by(Gasto.fecha.desc()) # los más recientes primero
+    consulta = (
+        select(Gasto).where(Gasto.usuario_id == usuario.id).order_by(Gasto.fecha.desc())
+    )  # los más recientes primero
     if mes is not None:
         inicio = date.fromisoformat(mes + "-01")
-        # El dia 1 del mes siguiente (diciembre + 1 = enero del año que sigue)
+        # El día 1 del mes siguiente (diciembre + 1 = enero del año que sigue)
         fin = date(inicio.year + 1, 1, 1) if inicio.month == 12 else date(inicio.year, inicio.month + 1, 1)
         consulta = consulta.where(Gasto.fecha >= inicio, Gasto.fecha < fin)
     return session.exec(consulta).all()
 
 
 @app.post("/gastos", status_code=201)
-def crear_gasto(nuevo: NuevoGasto, session: SessionDep) -> Gasto:
-    gasto = Gasto(**nuevo.model_dump())
+def crear_gasto(nuevo: NuevoGasto, session: SessionDep, usuario: UsuarioDep) -> Gasto:
+    gasto = Gasto(**nuevo.model_dump(), usuario_id=usuario.id)
     session.add(gasto)
     session.commit()
     session.refresh(gasto)
     return gasto
 
 
-# PU: el Hub manda el gasto completo (concepto, monto, categoria)
+# PUT: el Hub manda el gasto completo (concepto, monto, categoría y fecha), no solo lo que cambió
 @app.put("/gastos/{id}")
-def cambiar_gasto(id: str, datos: NuevoGasto, session: SessionDep) -> Gasto:
-    gasto = buscar_gasto(session, id)
-    gasto.sqlmodel_update(datos.model_dump(exclude_unset=True))
+def cambiar_gasto(id: str, datos: NuevoGasto, session: SessionDep, usuario: UsuarioDep) -> Gasto:
+    gasto = buscar_gasto(session, id, usuario)
+    gasto.sqlmodel_update(datos.model_dump(exclude_unset=True))  # lo que no mandaron, no se toca
     session.add(gasto)
     session.commit()
     session.refresh(gasto)
@@ -223,14 +345,13 @@ def cambiar_gasto(id: str, datos: NuevoGasto, session: SessionDep) -> Gasto:
 
 
 @app.delete("/gastos/{id}", status_code=204)
-def borrar_gasto(id: str, session: SessionDep) -> None:
-    session.delete(buscar_gasto(session, id))
+def borrar_gasto(id: str, session: SessionDep, usuario: UsuarioDep) -> None:
+    session.delete(buscar_gasto(session, id, usuario))
     session.commit()
 
 
-
-def buscar_gasto(session: Session, id: str) -> Gasto:
+def buscar_gasto(session: Session, id: str, usuario: Usuario) -> Gasto:
     gasto = session.get(Gasto, id)
-    if gasto is None:
+    if gasto is None or gasto.usuario_id != usuario.id:
         raise HTTPException(status_code=404, detail="No existe ese gasto")
     return gasto

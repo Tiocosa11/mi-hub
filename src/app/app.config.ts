@@ -4,6 +4,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { registerLocaleData } from '@angular/common';
 import localeEsMx from '@angular/common/locales/es-MX';
 import { registroInterceptor } from './core/registro-interceptor';
+import { sesionInterceptor } from './core/sesion-interceptor'; // 20
 import { routes } from './app.routes';
 
 registerLocaleData(localeEsMx);
@@ -12,7 +13,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding(), withRouterConfig({ canceledNavigationResolution: 'computed'})),
-    provideHttpClient(withFetch(), withInterceptors([registroInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([registroInterceptor, sesionInterceptor])),
     { provide: LOCALE_ID, useValue: 'es-MX' }
   ]
 };

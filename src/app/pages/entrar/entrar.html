@@ -1,0 +1,37 @@
+<section class="entrar">
+    <h2>{{ modo() === 'entrar' ? 'Entra a tu Hub' : 'Crea tu cuenta' }}</h2>
+  
+    <form class="tarjeta" [formGroup]="form" (ngSubmit)="enviar()">
+      <label class="campo">
+        <span>Correo</span>
+        <input type="email" formControlName="correo" autocomplete="username" />
+        @if (form.controls.correo.invalid && form.controls.correo.touched) {
+          <small class="error">Escribe un correo válido.</small>
+        }
+      </label>
+  
+      <label class="campo">
+        <span>Contraseña</span>
+        <!-- autocomplete: así el navegador o tu gestor de contraseñas te la ofrece -->
+        <input
+          type="password"
+          formControlName="contrasena"
+          [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'" />
+        @if (form.controls.contrasena.invalid && form.controls.contrasena.touched) {
+          <small class="error">Mínimo 8 caracteres.</small>
+        }
+      </label>
+  
+      @if (error()) {
+        <p class="aviso" role="alert">{{ error() }}</p>
+      }
+  
+      <button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Un momento...' : modo() === 'entrar' ? 'Entrar' : 'Crear cuenta' }}
+      </button>
+    </form>
+  
+    <button type="button" class="cambiar" (click)="cambiarModo()">
+      {{ modo() === 'entrar' ? '¿No tienes cuenta? Crea una' : '¿Ya tienes cuenta? Entra' }}
+    </button>
+  </section>
