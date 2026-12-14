@@ -1,22 +1,77 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Router, provideRouter } from '@angular/router';
 
 import { Entrar } from './entrar';
 
 describe('Entrar', () => {
-  let component: Entrar;
   let fixture: ComponentFixture<Entrar>;
+  let pantalla: HTMLElement;
+  let api: HttpTestingController;
+
+  async function escribir(correo: string, contrasena: string) {
+    const [caja1, caja2] = pantalla.querySelectorAll('input');
+    caja1.value = correo;
+    caja1.dispatchEvent(new Event('input'));
+    caja2.value = contrasena;
+    caja2.dispatchEvent(new Event('input'));
+    (pantalla.querySelector('button[type=submit]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+  }
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Entrar],
+      providers: [provideRouter([])],
     }).compileComponents();
-
     fixture = TestBed.createComponent(Entrar);
-    component = fixture.componentInstance;
+    pantalla = fixture.nativeElement as HTMLElement;
+    api = TestBed.inject(HttpTestingController);
     await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => localStorage.clear());
+
+  it('con datos inválidos no manda nada y dice por qué', async () => {
+    await escribir('no-es-correo', 'corta');
+    api.expectNone('http://localhost:8000/token');
+    expect(pantalla.textContent).toContain('Escribe un correo válido.');
+    expect(pantalla.textContent).toContain('Mínimo 8 caracteres.');
+  });
+
+  it('con la contraseña incorrecta, lo dice', async () => {
+    await escribir('fede@ejemplo.com', 'contrasena-mala');
+    api.expectOne('http://localhost:8000/token').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    expect(pantalla.textContent).toContain('Correo o contraseña incorrectos.');
+  });
+
+  it('al entrar, vuelve a pedir pendientes y gastos, y te lleva a Inicio', async () => {
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true); // 20 E2
+    await escribir('fede@ejemplo.com', 'contrasena123');
+    api.expectOne('http://localhost:8000/token').flush({ access_token: 'abc', token_type: 'bearer' });
+
+    // Una vez al nacer los stores (sin token) y otra después de entrar
+    expect(api.match('http://localhost:8000/pendientes').length).toBe(2);
+    expect(api.match('http://localhost:8000/gastos').length).toBe(2);
+    expect(navegar).toHaveBeenCalledWith('/');
+  });
+
+  // 20 E2
+  async function entrarCon(volver: string) {
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentRef.setInput('volver', volver);
+    await escribir('fede@ejemplo.com', 'contrasena123');
+    api.expectOne('http://localhost:8000/token').flush({ access_token: 'abc', token_type: 'bearer' });
+    return navegar;
+  }
+
+  it('al entrar, te regresa a donde ibas', async () => {
+    expect(await entrarCon('/gastos')).toHaveBeenCalledWith('/gastos');
+  });
+
+  it('pero nunca a otro sitio', async () => {
+    expect(await entrarCon('//sitio-malo.com')).toHaveBeenCalledWith('/');
   });
 });
