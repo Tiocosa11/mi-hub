@@ -14,7 +14,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import ConfigDict, EmailStr
 from sqlalchemy import Engine
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from sqlmodel import Field, Relationship, Session, SQLModel, create_engine, select
 
 # ========= Los modelos ========
 
@@ -246,6 +246,10 @@ def borrar_cuenta(session: SessionDep, usuario: UsuarioDep) -> None:
         session.delete(pendiente)
     for gasto in session.exec(select(Gasto).where(Gasto.usuario_id == usuario.id)):
         session.delete(gasto)
+    for habito in session.exec(select(Habito).where(Habito.usuario_id == usuario.id)):
+        session.delete(habito)
+    for articulo in session.exec(select(Articulo).where(Articulo.usuario_id == usuario.id)):
+        session.delete(articulo)
     session.delete(usuario) # al final: sus pendientes y gastos apuntaban a él
     session.commit()
 
@@ -395,3 +399,175 @@ def buscar_gasto(session: Session, id: str, usuario: Usuario) -> Gasto:
     if gasto is None or gasto.usuario_id != usuario.id:
         raise HTTPException(status_code=404, detail="No existe ese gasto")
     return gasto
+
+
+# ======== 21: Hábitos ========
+# Dos tablas: el hábito, y cada día que lo cumpliste (una fila por día)
+
+class Habito(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
+    nombre: str = Field(max_length=60)
+    creado: date = Field(default_factory=date.today)
+    usuario_id: str = Field(foreign_key="usuario.id", index=True)
+    # Relationship: "dame sus días" sin escribir otra consulta. cascade_delete: si borras el hábito, se van sus días
+    dias: list["HabitoDia"] = Relationship(cascade_delete=True)
+
+
+class HabitoDia(SQLModel, table=True):
+    __tablename__ = "habito_dia"  # si no, SQLModel le pondría "habitodia"
+    # La llave primaria son las DOS columnas juntas: un hábito no puede tener el mismo día dos veces
+    habito_id: str = Field(foreign_key="habito.id", primary_key=True, ondelete="CASCADE")
+    dia: date = Field(primary_key=True)
+
+
+class NuevoHabito(SQLModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    nombre: str = Field(min_length=1, max_length=60)
+
+
+# Lo que ve tu Hub: igual que tu interface Habito de Angular (con la lista de días cumplidos)
+class HabitoPublico(SQLModel):
+    id: str
+    nombre: str
+    creado: date
+    completados: list[date]
+
+
+def a_publico(habito: Habito) -> HabitoPublico:
+    dias = sorted(d.dia for d in habito.dias)
+    return HabitoPublico(id=habito.id, nombre=habito.nombre, creado=habito.creado, completados=dias)
+
+
+def buscar_habito(session: Session, id: str, usuario: Usuario) -> Habito:
+    habito = session.get(Habito, id)
+    if habito is None or habito.usuario_id != usuario.id:
+        raise HTTPException(status_code=404, detail="No existe ese hábito")
+    return habito
+
+
+@app.get("/habitos")
+def listar_habitos(session: SessionDep, usuario: UsuarioDep) -> list[HabitoPublico]:
+    habitos = session.exec(select(Habito).where(Habito.usuario_id == usuario.id).order_by(Habito.creado))
+    return [a_publico(h) for h in habitos]
+
+
+@app.post("/habitos", status_code=201)
+def crear_habito(nuevo: NuevoHabito, session: SessionDep, usuario: UsuarioDep) -> HabitoPublico:
+    habito = Habito(nombre=nuevo.nombre, usuario_id=usuario.id)
+    session.add(habito)
+    session.commit()
+    session.refresh(habito)
+    return a_publico(habito)
+
+
+@app.patch("/habitos/{id}")
+def renombrar_habito(id: str, cambios: NuevoHabito, session: SessionDep, usuario: UsuarioDep) -> HabitoPublico:
+    habito = buscar_habito(session, id, usuario)
+    habito.nombre = cambios.nombre
+    session.add(habito)
+    session.commit()
+    session.refresh(habito)
+    return a_publico(habito)
+
+
+@app.delete("/habitos/{id}", status_code=204)
+def borrar_habito(id: str, session: SessionDep, usuario: UsuarioDep) -> None:
+    session.delete(buscar_habito(session, id, usuario))  # cascade_delete: sus días también
+    session.commit()
+
+
+# Marcar un día: PUT, porque hacerlo dos veces deja lo mismo (el día marcado), sin error
+@app.put("/habitos/{id}/dias/{dia}", status_code=204)
+def marcar_dia(id: str, dia: date, session: SessionDep, usuario: UsuarioDep) -> None:
+    habito = buscar_habito(session, id, usuario)
+    if session.get(HabitoDia, (habito.id, dia)) is None:  # la llave de dos columnas va como tupla
+        session.add(HabitoDia(habito_id=habito.id, dia=dia))
+        session.commit()
+
+
+@app.delete("/habitos/{id}/dias/{dia}", status_code=204)
+def desmarcar_dia(id: str, dia: date, session: SessionDep, usuario: UsuarioDep) -> None:
+    habito = buscar_habito(session, id, usuario)
+    marcado = session.get(HabitoDia, (habito.id, dia))
+    if marcado is not None:
+        session.delete(marcado)
+        session.commit()
+
+
+# ======== 21: Inventario ========
+
+CategoriaArticulo = Literal["despensa", "limpieza", "oficina", "herramientas", "otros"]
+
+
+class NuevoArticulo(SQLModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    nombre: str = Field(min_length=1, max_length=40)
+    categoria: CategoriaArticulo
+    cantidad: int = Field(ge=0)  # ge: mayor o igual que 0
+    minimo: int = Field(ge=0)
+    ubicacion: str = Field(default="", max_length=30)
+
+
+class Articulo(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
+    nombre: str = Field(max_length=40)
+    categoria: str = Field(max_length=20)
+    cantidad: int
+    minimo: int
+    ubicacion: str = Field(default="", max_length=30)
+    actualizado: date = Field(default_factory=date.today)
+    usuario_id: str = Field(foreign_key="usuario.id", index=True)
+
+
+class Ajuste(SQLModel):
+    cuanto: int  # +1 o -1 desde la lista
+
+
+def buscar_articulo(session: Session, id: str, usuario: Usuario) -> Articulo:
+    articulo = session.get(Articulo, id)
+    if articulo is None or articulo.usuario_id != usuario.id:
+        raise HTTPException(status_code=404, detail="No existe ese artículo")
+    return articulo
+
+
+@app.get("/inventario")
+def listar_articulos(session: SessionDep, usuario: UsuarioDep) -> list[Articulo]:
+    return session.exec(select(Articulo).where(Articulo.usuario_id == usuario.id).order_by(Articulo.nombre)).all()
+
+
+@app.post("/inventario", status_code=201)
+def crear_articulo(nuevo: NuevoArticulo, session: SessionDep, usuario: UsuarioDep) -> Articulo:
+    articulo = Articulo(**nuevo.model_dump(), usuario_id=usuario.id)
+    session.add(articulo)
+    session.commit()
+    session.refresh(articulo)
+    return articulo
+
+
+@app.put("/inventario/{id}")
+def cambiar_articulo(id: str, datos: NuevoArticulo, session: SessionDep, usuario: UsuarioDep) -> Articulo:
+    articulo = buscar_articulo(session, id, usuario)
+    articulo.sqlmodel_update(datos.model_dump())
+    articulo.actualizado = date.today()
+    session.add(articulo)
+    session.commit()
+    session.refresh(articulo)
+    return articulo
+
+
+# El +1 / -1 de la lista: la cuenta la hace la API, y nunca baja de 0
+@app.patch("/inventario/{id}/ajustar")
+def ajustar_articulo(id: str, ajuste: Ajuste, session: SessionDep, usuario: UsuarioDep) -> Articulo:
+    articulo = buscar_articulo(session, id, usuario)
+    articulo.cantidad = max(0, articulo.cantidad + ajuste.cuanto)
+    articulo.actualizado = date.today()
+    session.add(articulo)
+    session.commit()
+    session.refresh(articulo)
+    return articulo
+
+
+@app.delete("/inventario/{id}", status_code=204)
+def borrar_articulo(id: str, session: SessionDep, usuario: UsuarioDep) -> None:
+    session.delete(buscar_articulo(session, id, usuario))
+    session.commit()

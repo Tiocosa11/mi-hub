@@ -36,7 +36,11 @@ describe('Buscar', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(r => r.url.endsWith('/pendientes'))
       .flush([{ id: 'p1', texto: 'Comprar cafe para la oficina', hecho: false, creado: '2026-12-01' }]);
-    TestBed.inject(InventarioStore).agregar({ nombre: 'Cloro', categoria: 'limpieza', cantidad: 2, minimo: 1, ubicacion: 'Lavandería' });
+    //21: el inventario también viene de la API
+    TestBed.inject(InventarioStore);
+    TestBed.inject(HttpTestingController)
+    .expectOne(r => r.url.endsWith('/inventario'))
+    .flush([{ id: 'i1', nombre: 'Cloro', categoria: 'limpieza', cantidad: 2, minimo: 1, ubicacion:  'Lavandería', actualizado: '2026-12-21'}]);
 
     fixture = TestBed.createComponent(Buscar);
     await fixture.whenStable();

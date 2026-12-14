@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { HttpTestingController } from '@angular/common/http/testing'; // 21
 
 import { Inventario } from './inventario';
 import { InventarioStore } from './inventario-store';
@@ -28,32 +29,35 @@ describe('Inventario', () => {
       providers: [provideRouter([])],
     }).compileComponents();
 
-    const store = TestBed.inject(InventarioStore);
-    store.agregar({ nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena' });
-    store.agregar({ nombre: 'Cloro', categoria: 'limpieza', cantidad: 4, minimo: 1, ubicacion: 'Lavandería' });
-    store.agregar({ nombre: 'Arroz', categoria: 'despensa', cantidad: 3, minimo: 1, ubicacion: 'Alacena' });
+    // 21: el inventario viene de la API; aquí la de mentiras responde la lista
+    TestBed.inject(InventarioStore);
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/inventario')).flush([
+      { id: '1', nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena', actualizado: '2026-12-14' },
+      { id: '2', nombre: 'Cloro', categoria: 'limpieza', cantidad: 4, minimo: 1, ubicacion: 'Lavandería', actualizado: '2026-12-14' },
+      { id: '3', nombre: 'Arroz', categoria: 'despensa', cantidad: 3, minimo: 1, ubicacion: 'Alacena', actualizado: '2026-12-14' },
+    ]);
 
-    fixture = TestBed.createComponent(Inventario);
-    await fixture.whenStable();
-    pantalla = fixture.nativeElement as HTMLElement;
-  });
+  fixture = TestBed.createComponent(Inventario);
+  await fixture.whenStable();
+  pantalla = fixture.nativeElement as HTMLElement;
+});
 
-  it('muestra todos, ordenados por nombre', () => {
-    expect(nombresEnLista()).toEqual(['Arroz', 'Café', 'Cloro']);
-  });
+it('muestra todos, ordenados por nombre', () => {
+  expect(nombresEnLista()).toEqual(['Arroz', 'Café', 'Cloro']);
+});
 
-  it('la búsqueda filtra por ubicación', async () => {
-    await buscar('alac');
-    expect(nombresEnLista()).toEqual(['Arroz', 'Café']);
-  });
+it('la búsqueda filtra por ubicación', async () => {
+  await buscar('alac');
+  expect(nombresEnLista()).toEqual(['Arroz', 'Café']);
+});
 
-  it('la búsqueda no distingue mayúsculas', async () => {
-    await buscar('CLORO');
-    expect(nombresEnLista()).toEqual(['Cloro']);
-  });
+it('la búsqueda no distingue mayúsculas', async () => {
+  await buscar('CLORO');
+  expect(nombresEnLista()).toEqual(['Cloro']);
+});
 
-  it('si nada coincide, lo dice', async () => {
-    await buscar('zzz');
-    expect(pantalla.querySelector('.vacio')?.textContent).toContain('Nada coincide');
-  });
+it('si nada coincide, lo dice', async () => {
+  await buscar('zzz');
+  expect(pantalla.querySelector('.vacio')?.textContent).toContain('Nada coincide');
+});
 });

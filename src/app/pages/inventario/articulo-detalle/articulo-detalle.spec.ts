@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { HttpTestingController } from '@angular/common/http/testing'; // 21
 
 import { ArticuloDetalle } from './articulo-detalle';
 import { InventarioStore } from '../inventario-store';
@@ -8,6 +9,7 @@ describe('ArticuloDetalle', () => {
   let fixture: ComponentFixture<ArticuloDetalle>;
   let store: InventarioStore;
   let pantalla: HTMLElement;
+  let api: HttpTestingController; // 21
 
   // Busca un botón por su texto
   function boton(texto: string): HTMLButtonElement {
@@ -24,10 +26,13 @@ describe('ArticuloDetalle', () => {
 
     // PREPARAR: un artículo en el store, y el detalle abierto con su id
     store = TestBed.inject(InventarioStore);
-    const id = store.agregar({ nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena' });
+    api = TestBed.inject(HttpTestingController); // 21: el artículo llega de la API
+    api.expectOne(r => r.method === 'GET').flush([
+      { id: 'a1', nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena', actualizado: '2026-12-14' },
+    ]);
 
     fixture = TestBed.createComponent(ArticuloDetalle);
-    fixture.componentRef.setInput('id', id);
+    fixture.componentRef.setInput('id', 'a1');
     await fixture.whenStable();
     pantalla = fixture.nativeElement as HTMLElement;
   });
@@ -52,6 +57,7 @@ describe('ArticuloDetalle', () => {
     boton('Eliminar').click();
     await fixture.whenStable();
     boton('Sí, eliminar').click();
+    api.expectOne(r => r.method === 'DELETE').flush(null); // 21: la API dice que sí
 
     expect(store.articulos().length).toBe(0);
     expect(navegar).toHaveBeenCalledWith(['/inventario']);

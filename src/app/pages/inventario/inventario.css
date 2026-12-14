@@ -34,3 +34,6 @@ h2 { margin: 0; font-size: 2rem; }
 @media (prefers-reduced-motion: reduce) {
   .articulo.entrar, .articulo.salir { animation: none; }
 }
+
+/* 21: el aviso de error de la API */
+.aviso { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-peligro-suave); color: var(--color-peligro); }

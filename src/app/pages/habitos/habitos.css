@@ -14,3 +14,6 @@ h2 { margin: 0; font-size: 2rem; }
 @media (max-width: 800px) {
   .cuerpo { grid-template-columns: 1fr; }
 }
+
+/* 21: el aviso de error de la API */
+.aviso { margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--color-peligro-suave); color: var(--color-peligro); }

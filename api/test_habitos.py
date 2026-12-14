@@ -1,0 +1,89 @@
+# 21: las pruebas de hábitos e inventario
+from fastapi.testclient import TestClient
+
+from main import app
+from test_main import cliente  # noqa: F401
+
+
+def test_crear_marcar_y_desmarcar_un_habito(cliente):  # noqa: F811
+    creado = cliente.post("/habitos", json={"nombre": "  Leer  "})
+    assert creado.status_code == 201
+    habito = creado.json()
+    assert habito["nombre"] == "Leer"
+    assert habito["completados"] == []
+
+    assert cliente.put(f"/habitos/{habito['id']}/dias/2026-12-14").status_code == 204
+    assert cliente.put(f"/habitos/{habito['id']}/dias/2026-12-14").status_code == 204  # dos veces: igual
+    assert cliente.put(f"/habitos/{habito['id']}/dias/2026-12-13").status_code == 204
+    assert cliente.get("/habitos").json()[0]["completados"] == ["2026-12-13", "2026-12-14"]
+
+    assert cliente.delete(f"/habitos/{habito['id']}/dias/2026-12-14").status_code == 204
+    assert cliente.get("/habitos").json()[0]["completados"] == ["2026-12-13"]
+
+
+def test_un_dia_que_no_es_fecha_es_422(cliente):  # noqa: F811
+    habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
+    assert cliente.put(f"/habitos/{habito['id']}/dias/ayer").status_code == 422
+    assert cliente.put(f"/habitos/{habito['id']}/dias/2026-02-30").status_code == 422
+
+
+def test_renombrar_y_borrar_un_habito_con_sus_dias(cliente):  # noqa: F811
+    habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
+    cliente.put(f"/habitos/{habito['id']}/dias/2026-12-14")
+
+    renombrado = cliente.patch(f"/habitos/{habito['id']}", json={"nombre": "Leer 20 minutos"})
+    assert renombrado.json()["nombre"] == "Leer 20 minutos"
+    assert renombrado.json()["completados"] == ["2026-12-14"]  # sus días siguen
+
+    assert cliente.delete(f"/habitos/{habito['id']}").status_code == 204
+    assert cliente.get("/habitos").json() == []
+    assert cliente.put(f"/habitos/{habito['id']}/dias/2026-12-14").status_code == 404
+
+
+CAFE = {"nombre": "Café", "categoria": "despensa", "cantidad": 1, "minimo": 2, "ubicacion": "Alacena"}
+
+
+def test_crear_y_listar_articulos_por_nombre(cliente):  # noqa: F811
+    cliente.post("/inventario", json={**CAFE, "nombre": "Pilas"})
+    creado = cliente.post("/inventario", json=CAFE)
+    assert creado.status_code == 201
+    assert creado.json().items() >= CAFE.items()
+    assert [a["nombre"] for a in cliente.get("/inventario").json()] == ["Café", "Pilas"]
+
+
+def test_un_articulo_mal_hecho_es_422(cliente):  # noqa: F811
+    assert cliente.post("/inventario", json={**CAFE, "cantidad": -1}).status_code == 422
+    assert cliente.post("/inventario", json={**CAFE, "categoria": "ropa"}).status_code == 422
+    assert cliente.post("/inventario", json={**CAFE, "nombre": "x" * 41}).status_code == 422
+
+
+def test_ajustar_nunca_baja_de_cero(cliente):  # noqa: F811
+    articulo = cliente.post("/inventario", json=CAFE).json()  # cantidad 1
+    assert cliente.patch(f"/inventario/{articulo['id']}/ajustar", json={"cuanto": -1}).json()["cantidad"] == 0
+    assert cliente.patch(f"/inventario/{articulo['id']}/ajustar", json={"cuanto": -1}).json()["cantidad"] == 0
+    assert cliente.patch(f"/inventario/{articulo['id']}/ajustar", json={"cuanto": 1}).json()["cantidad"] == 1
+
+
+def test_cambiar_y_borrar_un_articulo(cliente):  # noqa: F811
+    articulo = cliente.post("/inventario", json=CAFE).json()
+    cambiado = cliente.put(f"/inventario/{articulo['id']}", json={**CAFE, "nombre": "Café de olla", "cantidad": 3})
+    assert cambiado.json()["nombre"] == "Café de olla"
+    assert cambiado.json()["cantidad"] == 3
+
+    assert cliente.delete(f"/inventario/{articulo['id']}").status_code == 204
+    assert cliente.get("/inventario").json() == []
+
+
+def test_cada_quien_sus_habitos_y_su_inventario(cliente):  # noqa: F811
+    habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
+    articulo = cliente.post("/inventario", json=CAFE).json()
+
+    ana = TestClient(app)
+    ana.post("/registro", json={"correo": "ana@ejemplo.com", "contrasena": "contrasena-de-ana"})
+    token = ana.post("/token", data={"username": "ana@ejemplo.com", "password": "contrasena-de-ana"}).json()
+    ana.headers["Authorization"] = f"Bearer {token['access_token']}"
+
+    assert ana.get("/habitos").json() == []
+    assert ana.get("/inventario").json() == []
+    assert ana.put(f"/habitos/{habito['id']}/dias/2026-12-14").status_code == 404
+    assert ana.patch(f"/inventario/{articulo['id']}/ajustar", json={"cuanto": 5}).status_code == 404

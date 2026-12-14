@@ -7,6 +7,10 @@
         <!-- Hijo 1: la barra recibe el porcentaje (input)-->
          <app-barra-progreso [porcentaje]="porcentajeHoy()" />
     </header>
+    <!-- 21: si algo falló al hablar con la API-->
+     @if (error(); as mensaje) {
+        <p class="aviso" role="alert">{{ mensaje }}</p>
+     }
     <div class="agregar">
         <input
             #nuevo

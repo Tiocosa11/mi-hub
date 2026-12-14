@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing'; // 21
 
 import { Habitos } from './habitos';
 import { HabitosStore } from './habitos-store';
@@ -19,9 +20,12 @@ describe('Habitos', () => {
       imports: [Habitos],
     }).compileComponents();
 
-    const store = TestBed.inject(HabitosStore);
-    store.agregar('Leer');
-    store.agregar('Correr');
+    // 21: los hábitos vienen de la API; aquí la de mentiras responde la lista
+    TestBed.inject(HabitosStore);
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/habitos')).flush([
+      { id: 'h1', nombre: 'Leer', creado: '2026-12-01', completados: [] },
+      { id: 'h2', nombre: 'Correr', creado: '2026-12-01', completados: [] },
+    ]);
 
     fixture = TestBed.createComponent(Habitos);
     component = fixture.componentInstance;

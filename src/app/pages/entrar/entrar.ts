@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { Sesion } from '../../core/sesion';
 import { PendientesStore } from '../pendientes/pendientes-store';
 import { GastosStore } from '../gastos/gastos-store';
+import { HabitosStore } from '../habitos/habitos-store'; // 21
+import { InventarioStore } from '../inventario/inventario-store'; // 21
 
 @Component({
   selector: 'app-entrar',
@@ -17,6 +19,8 @@ export class Entrar {
   private readonly router = inject(Router);
   private readonly pendientes = inject(PendientesStore);
   private readonly gastos = inject(GastosStore);
+  private readonly habitos = inject(HabitosStore); // 21
+  private readonly inventario = inject(InventarioStore); // 21
   private readonly fb = inject(NonNullableFormBuilder);
 
   // ¿Entrar con una cuenta que ya existe, o crear una?
@@ -65,6 +69,8 @@ export class Entrar {
         // Los stores pidieron sus datos al nacer, sin token (y la API dijo 401). Ahora sí, con token
         this.pendientes.cargar();
         this.gastos.cargar();
+        this.habitos.cargar(); // 21
+        this.inventario.cargar(); // 21
         this.router.navigateByUrl(this.destino()); // 20 E2
       },
       error: (e: HttpErrorResponse) => {

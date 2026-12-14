@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import {HttpTestingController } from '@angular/common/http/testing'; // 21
 
 import { ArticuloForm } from './articulo-form';
 import { InventarioStore } from '../inventario-store';
@@ -8,6 +9,7 @@ describe('ArticuloForm', () => {
   let fixture: ComponentFixture<ArticuloForm>;
   let store: InventarioStore;
   let navegar: ReturnType<typeof vi.spyOn>;
+  let api: HttpTestingController; // 21
 
   function pantalla(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -29,6 +31,7 @@ describe('ArticuloForm', () => {
     }).compileComponents();
 
     store = TestBed.inject(InventarioStore);
+    api = TestBed.inject(HttpTestingController); // 21
     // Espía navigate para que no navegue de verdad, y para saber a dónde iba
     navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(ArticuloForm);
@@ -51,15 +54,22 @@ describe('ArticuloForm', () => {
 
     await enviar();
 
-    const [cafe] = store.articulos();
-    expect(cafe.nombre).toBe('Café');
-    expect(navegar).toHaveBeenCalledWith(['/inventario', cafe.id]);
+    // 21: manda POST, y navega hasta que la API regresa el artículo con su id 
+    const post = api.expectOne(r => r.method === 'POST');
+    expect(post.request.body.nombre).toBe('Café');
+    expect(navegar).not.toHaveBeenCalled();
+    post.flush({ ...post.request.body, id: 'nuevo-id', actualizado: '2026-12-14' });
+    expect(navegar).toHaveBeenCalledWith(['/inventario', 'nuevo-id']);
   });
 
   it('editar: llena el formulario con el artículo', async () => {
-    const id = store.agregar({ nombre: 'Cloro', categoria: 'limpieza', cantidad: 4, minimo: 1, ubicacion: 'Lavandería' });
+    // 21: el artículo llega de la API (la lista de la carga inicial)
+    api.expectOne(r => r.method === 'GET').flush([
+      { id: 'c1', nombre: 'Cloro', categoria: 'limpieza', cantidad: 4, minimo: 1, ubicacion: 'Lavandería', actualizado: '2026-12-14' },
+    ]);
 
-    fixture.componentRef.setInput('id', id); // antes de whenStable, para que ngOnInit ya lo vea
+    fixture.componentRef.setInput('id', 'c1');
+
     await fixture.whenStable();
 
     expect(campo('nombre').value).toBe('Cloro');
