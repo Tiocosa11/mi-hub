@@ -1,11 +1,12 @@
 # Mi Hub
 
-Mi tablero personal hecho con Angular 21: hábitos, pendientes, gastos, inventario y un dashboard con el clima y el tipo de cambio en vivo.
+Mi tablero personal: un frontend en **Angular 21** y una API en **Python (FastAPI)**, con hábitos, pendientes, gastos, inventario y un dashboard con el clima y el tipo de cambio en vivo.
 
-**Ábrelo aquí:** https://TU-USUARIO.github.io/mi-hub/
+**Ábrelo aquí:** https://tiocosa11.github.io/mi-hub/
 
 ## Qué tiene
 
+- **Cuentas:** cada quien entra con su correo y contraseña, y ve solo sus datos.
 - **Hábitos** con rachas y calendario.
 - **Pendientes** con su página de detalle.
 - **Gastos** con formulario validado, filtros por mes y resumen por categoría.
@@ -13,26 +14,56 @@ Mi tablero personal hecho con Angular 21: hábitos, pendientes, gastos, inventar
 - **Dashboard** con datos en vivo de Open-Meteo y Frankfurter.
 - **Buscador** que encuentra cualquier cosa del Hub.
 - **Gráfica** de tus gastos de los últimos 6 meses.
-- Todo se guarda en el navegador (localStorage), y desde Ajustes se puede respaldar.
+- Los datos viven en la API (Postgres en Neon). En tu Mac, la API usa `api/pendientes.db` (SQLite).
 
-## Cómo correrlo en tu computadora
+## Cómo correrlo en tu Mac
 
-Necesitas Node 20.19 o más nuevo.
+Necesitas **Node 20.19** o más nuevo y **uv** (para Python). Se usan **dos terminales**, una para cada parte.
+
+### Terminal 1: la API (dentro de `mi-hub/api`)
 
 ```bash
-npm install
+cd api
+uv run fastapi dev
+```
+
+- Queda en http://localhost:8000. La documentación para probar las rutas: http://localhost:8000/docs (con el botón **Authorize** para entrar).
+- Al arrancar, aplica sola las migraciones que falten a `pendientes.db`.
+- Se reinicia sola cuando guardas un cambio en `main.py`.
+- Para apagarla: `Ctrl + C`.
+- Si dice `Address already in use`, ya hay otra API prendida en otra terminal: apágala con `Ctrl + C` allá.
+
+### Terminal 2: el Hub (dentro de `mi-hub`)
+
+```bash
+npm install   # solo la primera vez, o si cambió package.json
 ng serve
 ```
 
-Y abre http://localhost:4200/.
+Y abre http://localhost:4200/. En tu Mac, el Hub le habla a la API de tu Mac (`src/environments/environment.development.ts`); el sitio publicado, a la de internet (`environment.ts`).
 
 ## Pruebas
 
 ```bash
-ng test
+# Angular (dentro de mi-hub). No necesitan la API prendida
+ng test --watch=false
+
+# Python (dentro de mi-hub/api). Usan una base de datos en memoria, no tocan la tuya
+uv run pytest
+```
+
+## Migraciones (dentro de `mi-hub/api`)
+
+```bash
+uv run alembic upgrade head                        # aplica las que falten
+uv run alembic current                             # en cuál va tu base
+uv run alembic revision --autogenerate -m "..."    # crea una nueva desde tus modelos (revísala antes del commit)
+uv run alembic check                               # ¿tus modelos y tus migraciones coinciden?
 ```
 
 ## Cómo se publica
 
-Cada `git push` a `main` corre las pruebas y, si pasan, publica en GitHub Pages
-(ver `.github/workflows/deploy.yml`).
+Todo va por rama + PR. Al hacer merge a `main`:
+
+- **El Hub:** `.github/workflows/deploy.yml` corre las pruebas de Angular y lo publica en GitHub Pages.
+- **La API:** `.github/workflows/api.yml` corre `pytest` y la publica en FastAPI Cloud (al arrancar, migra Neon).
