@@ -40,6 +40,11 @@ export class Sesion {
         return this.http.post(`${environment.apiUrl}/registro`, { correo, contrasena });
     }
 
+    // 20 E4: borra tu cuenta en la API (con tus pendientes y gastos)
+    borrarCuenta(): Observable<unknown> {
+        return this.http.delete(`${environment.apiUrl}/yo`);
+    }
+
     salir(): void{
         localStorage.removeItem(CLAVE);
         this._token.set(null);

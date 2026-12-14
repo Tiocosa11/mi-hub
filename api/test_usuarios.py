@@ -115,3 +115,19 @@ def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch): # noqa: F811
     # Como si ya hubieran pasado 16 minutos desde cada intento
     fallidos["fede@ejemplo.com"] = [cuando - timedelta(minutes=16) for cuando in fallidos ["fede@ejemplo.com"]]
     assert cliente.post("/token", data = buena).status_code == 200
+    
+    
+# 20 E4
+def test_borrar_la_cuenta_borra_todo_lo_tuyo_y_nada_de_otros(cliente): # noqa: F811
+    cliente.post("/pendientes", json={"texto": "Mío"})
+    cliente.post("/gastos", json={"concepto": "Tacos", "monto": 85, "categoria": "comida", "fecha": "2026-12-05"})
+    
+    ana = TestClient(app)
+    ana.post("/registro", json={"correo": "ana@ejemplo.com", "contrasena": "contrasena-de-ana"})
+    token = ana.post("/token", data={"username": "ana@ejemplo.com", "password": "contrasena-de-ana"}).json()
+    ana.headers["Authorization"] = f"Bearer {token['access_token']}"
+    ana.post("/pendientes", json={"texto": "De Ana"})
+    
+    assert cliente.delete("/yo").status_code == 204
+    assert cliente.get("/yo").status_code == 401 # tu token ya no sirve: tu cuenta no existe
+    assert [p["texto"] for p in ana.get("/pendientes").json()] == ["De Ana"] #lo de Ana, intacto
