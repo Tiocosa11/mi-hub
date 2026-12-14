@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -24,6 +24,9 @@ export class Entrar {
   protected readonly error = signal('');
   protected readonly enviando = signal(false);
 
+  // 20 E2: a dónde ibas antes de que te mandar aquí (llega de la URL: ?volver=/gastos)
+  readonly volver = input<string>();
+  
   protected readonly form = this.fb.group({
     correo: ['', [Validators.required, Validators.email]],
     contrasena: ['', [Validators.required, Validators.minLength(8)]],
@@ -62,12 +65,19 @@ export class Entrar {
         // Los stores pidieron sus datos al nacer, sin token (y la API dijo 401). Ahora sí, con token
         this.pendientes.cargar();
         this.gastos.cargar();
-        this.router.navigate(['/']);
+        this.router.navigateByUrl(this.destino()); // 20 E2
       },
       error: () => {
         this.enviando.set(false);
         this.error.set('Correo o contraseña incorrectos.');
       },
     });
+  }
+
+  // 20 E2: solo direccions de tu Hub ("/gastos"), nunca otro sitio ("//sitio-malo.com"):
+  // si no, alguien padría mandarte un link a tu Hub que, al entrar, te lleve a una página falsa.
+  private destino(): string {
+    const volver = this.volver();
+    return volver && volver.startsWith('/') && !volver.startsWith('//') ? volver : '/';
   }
 }
