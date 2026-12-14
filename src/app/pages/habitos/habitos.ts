@@ -28,6 +28,7 @@ export class Habitos {
 
   // DATOS (vienen del servicio, solo lectura)
   protected readonly habitos = this.store.habitos;
+  protected readonly error = this.store.error; // 21
 
   // ESTADO DE PANTALLA (solo le importa a esta página)
   protected readonly filtro = signal<Filtro>('todos');

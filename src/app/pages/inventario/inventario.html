@@ -6,6 +6,10 @@
     </p>
     <a class="boton" routerLink="/inventario/nuevo">+ Nuevo artículo</a>
   </header>
+  <!-- 21: si algo falló al hablar con la API-->
+  @if (store.error(); as mensaje) {
+    <p class="aviso" role="alert">{{ mensaje }}</p>
+  }
 
   <div class="filtros">
     <label class="campo">

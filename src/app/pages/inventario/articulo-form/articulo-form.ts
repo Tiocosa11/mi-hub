@@ -82,8 +82,8 @@ export class ArticuloForm implements OnInit, ConCambios { // E4: ConCambios
       this.store.actualizar(id, datos);
       this.router.navigate(['/inventario', id]);
     } else {
-      const nuevoId = this.store.agregar(datos);
-      this.router.navigate(['/inventario', nuevoId]);
+      // 21: el id nlo pone la API. Nos suscribimos, y cuando llega el artículo, vamos a su detalle
+      this.store.agregar(datos).subscribe(nuevo => this.router.navigate(['/inventario', nuevo.id]));
     }
   }
 }

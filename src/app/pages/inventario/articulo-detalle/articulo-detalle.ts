@@ -31,13 +31,15 @@ export class ArticuloDetalle {
 
   // E3: crea una copia y te lleva a editarla
   protected duplicar(a: Articulo): void {
-    const nuevoId = this.store.agregar({
+    this.store
+    .agregar({
       nombre: `${a.nombre} (copia)`,
       categoria: a.categoria,
       cantidad: a.cantidad,
       minimo: a.minimo,
       ubicacion: a.ubicacion,
-    });
-    this.router.navigate(['/inventario', nuevoId, 'editar']);
+    })
+    // 21: cuando la API regresa la copia (con su id), a editarla
+    .subscribe(copia => this.router.navigate(['/inventario', copia.id, 'editar']));
   }
 }
