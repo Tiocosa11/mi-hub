@@ -204,21 +204,37 @@ def registrarse(nuevo: NuevoUsuario, session: SessionDep) -> UsuarioPublico:
     return usuario  # el "-> UsuarioPublico" hace que solo salgan id y correo
 
 
+# 20 E3: frenar a quien intenta adivinar una contraseña. Por correo: con 5 intentos
+# fallidos en 15 minutos, ya no deja probar más (429) hasta que pasen esos 15 minutos
+MAX_INTENTOS = 5
+VENTANA = timedelta(minutes=15)
+intentos_fallidos: dict[str, list[datetime]]= {}
+
+def demasiados_intentos(correo: str) -> bool:
+    hace_poco = datetime.now(UTC) - VENTANA
+    recientes = [cuando for cuando in intentos_fallidos.get(correo, []) if cuando > hace_poco]
+    intentos_fallidos[correo] = recientes # de paso, olvida los viejos
+    return len(recientes) >= MAX_INTENTOS
+
 # 20: entrar. OAuth2 manda los datos como formulario: username (tu correo) y password
 @app.post("/token")
 def entrar(datos: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep) -> dict[str, str]:
-    usuario = session.exec(select(Usuario).where(Usuario.correo == datos.username.lower())).first()
+    correo = datos.username.lower()
+    if demasiados_intentos(correo):
+        raise HTTPException(status_code=429, detail="Demasiados intentos. Espera unos minutos.")
+    usuario = session.exec(select(Usuario).where(Usuario.correo == correo)).first()
     if usuario is None:
-        hasher.verify(datos.password, HASH_DE_MENTIRA)  # tarda lo mismo, exista o no el correo
+        hasher.verify(datos.password, HASH_DE_MENTIRA) # tarda lo mismo, exista o no el correo
         correcta = False
     else:
         correcta = hasher.verify(datos.password, usuario.contrasena_hash)
     if not correcta:
+        intentos_fallidos.setdefault(correo, []).append(datetime.now(UTC))
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos")
+    intentos_fallidos.pop(correo, None) # entró: se borra su cuenta de fallos
     return {"access_token": crear_token(usuario.id), "token_type": "bearer"}
 
-
-# 20: ¿quién soy? (con el token)
+#20 ¿quién soy? (con el token)
 @app.get("/yo")
 def yo(usuario: UsuarioDep) -> UsuarioPublico:
     return usuario
