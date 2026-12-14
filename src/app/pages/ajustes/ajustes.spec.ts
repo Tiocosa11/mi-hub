@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing'; // 17·E4
+import { Router, provideRouter } from '@angular/router'; // 20 E4
 
 import { Ajustes } from './ajustes';
 
@@ -11,6 +12,7 @@ describe('Ajustes', () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Ajustes],
+      providers: [provideRouter([])], // 20 E4: Ajustes ya usa el router
     }).compileComponents();
   });
 
@@ -58,7 +60,7 @@ describe('Ajustes', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Gastos de antes');
   });
 
-  it('sube los gastos viejos sin su id, y solo los borra cuando le dices', async () =>{
+  it('sube los gastos viejos sin su id, y solo los borra cuando le dices', async () => {
     localStorage.setItem('mi-hub:gastos', JSON.stringify([
       { id: 'x1', concepto: 'Tacos', monto: 85, categoria: 'comida', fecha: '2026-11-20' },
       { id: 'x2', concepto: 'Luz', monto: 250, categoria: 'servicios', fecha: '2026-11-28' },
@@ -66,7 +68,7 @@ describe('Ajustes', () => {
     await crear();
     const pantalla = fixture.nativeElement as HTMLElement;
     const boton = (texto: string) =>
-    [...pantalla.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement;
+      [...pantalla.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement;
 
     boton('Subirlos').click();
     const posts = TestBed.inject(HttpTestingController).match(r => r.method === 'POST');
@@ -80,4 +82,27 @@ describe('Ajustes', () => {
     boton('Ya los vi').click();
     expect(localStorage.getItem('mi-hub:gastos')).toBeNull();
   });
+
+  // 20 E4
+  it('borrar la cuenta pregunta antes, manda DELETE /yo y cierra la sesión', async () => {
+    localStorage.setItem('mi-hub-sesion', 'abc');
+    await crear();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const boton = (texto: string) =>
+      [...pantalla.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement;
+
+    boton('Borrar mi cuenta').click();
+    await fixture.whenStable();
+    const api = TestBed.inject(HttpTestingController);
+    api.expectNone('http://localhost:8000/yo'); // todavía no: primero "¿Seguro?"
+
+    boton('Sí, borrar todo').click();
+    const peticion = api.expectOne('http://localhost:8000/yo');
+    expect(peticion.request.method).toBe('DELETE');
+    peticion.flush(null);
+
+    expect(localStorage.getItem('mi-hub-sesion')).toBeNull();
+    expect(navegar).toHaveBeenCalledWith(['/entrar']);
+  })
 });

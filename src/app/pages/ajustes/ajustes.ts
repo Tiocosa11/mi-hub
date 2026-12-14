@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router'; // 20 E4
 import { Almacenamiento } from '../../core/almacenamiento';
 import { claveFecha } from '../../core/fechas';
 import { Tarjeta } from '../../shared/tarjeta/tarjeta';
@@ -6,10 +7,12 @@ import { PendientesStore } from '../pendientes/pendientes-store'; // 17·E4
 import { Pendiente } from '../pendientes/pendiente'; // 17·E4
 import { GastosStore } from '../gastos/gastos-store'; // 19 E3
 import { Gasto } from '../gastos/gasto'; // 19 E3
+import { Sesion } from '../../core/sesion'; // 20 E4
+import { BotonConfirmar } from '../../shared/boton-confirmar/boton-confirmar'; // 20 E4
 
 @Component({
   selector: 'app-ajustes',
-  imports: [Tarjeta],
+  imports: [Tarjeta, BotonConfirmar],
   templateUrl: './ajustes.html',
   styleUrl: './ajustes.css',
 })
@@ -49,6 +52,20 @@ export class Ajustes {
     this.almacenamiento.borrar('gastos');
     this.gastosViejos.set([]);
     this.mensaje.set('Listo: tus gastos de antes ya solo viven en tu API.');
+  }
+
+  // 20 E4: borrar tu cuenta. Si la API dice que sí, cierras sesión y te vas a /entrar
+  private readonly sesion = inject(Sesion);
+  private readonly router =inject(Router);
+
+  protected borrarCuenta(): void {
+    this.sesion.borrarCuenta().subscribe({
+      next: () => {
+        this.sesion.salir();
+        this.router.navigate(['/entrar']);
+      },
+      error: () => this.mensaje.set('No se pudo borrar tu cuenta.'),
+    });
   }
 
   // Descarga un archivo .json con todos tus datos

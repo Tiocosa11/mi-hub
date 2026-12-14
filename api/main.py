@@ -239,6 +239,15 @@ def entrar(datos: Annotated[OAuth2PasswordRequestForm, Depends()], session: Sess
 def yo(usuario: UsuarioDep) -> UsuarioPublico:
     return usuario
 
+# 20 E4: borrar tu cuenta, con todos tus pendientes y gastos. No se puede deshacer
+@app.delete("/yo", status_code=204)
+def borrar_cuenta(session: SessionDep, usuario: UsuarioDep) -> None:
+    for pendiente in session.exec(select(Pendiente).where(Pendiente.usuario_id == usuario.id)):
+        session.delete(pendiente)
+    for gasto in session.exec(select(Gasto).where(Gasto.usuario_id == usuario.id)):
+        session.delete(gasto)
+    session.delete(usuario) # al final: sus pendientes y gastos apuntaban a él
+    session.commit()
 
 # 20 E1: cambiar la contraseña. Pide la actual: si alguien agarra tu sesión abierta, no puede cambiarla
 class CambioContrasena(SQLModel):
