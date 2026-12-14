@@ -74,4 +74,12 @@ describe('Entrar', () => {
   it('pero nunca a otro sitio', async () => {
     expect(await entrarCon('//sitio-malo.com')).toHaveBeenCalledWith('/');
   });
+
+  // 20 E3
+  it('si la API lo frena (429), dice que espere', async () => {
+    await escribir('fede@ejemplo.com', 'contrasena-mala');
+    api.expectOne('http://localhost:8000/token').flush({}, { status: 429, statusText: 'Too Many Requests' });
+    await fixture.whenStable();
+    expect(pantalla.textContent).toContain('Demasiados intentos. Espera unos minutos.');
+  });
 });

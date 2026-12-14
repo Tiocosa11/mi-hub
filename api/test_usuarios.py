@@ -99,3 +99,19 @@ def test_cambiar_la_contrasena(cliente): # noqa F811
     nueva = {"username": "fede@ejemplo.com", "password": "nueva-contrasena"}
     assert cliente.post("/token", data=vieja).status_code == 401
     assert cliente.post("/token", data=nueva).status_code == 200
+    
+    
+# 20 E3
+def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch): # noqa: F811
+    fallidos = {}
+    monkeypatch.setattr("main.intentos_fallidos", fallidos) #empieza limpio y no ensucia otras pruebas
+    mala = {"username": "fede@ejemplo.com", "password": "no-es-esta"}
+    buena = {"username": "fede@ejemplo.com", "password": "contrasena123"}
+    
+    for _ in range (5):
+        assert cliente.post("/token", data=mala).status_code == 401
+    assert cliente.post("/token", data=buena).status_code == 429 # ni con la buena
+    
+    # Como si ya hubieran pasado 16 minutos desde cada intento
+    fallidos["fede@ejemplo.com"] = [cuando - timedelta(minutes=16) for cuando in fallidos ["fede@ejemplo.com"]]
+    assert cliente.post("/token", data = buena).status_code == 200

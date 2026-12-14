@@ -67,9 +67,10 @@ export class Entrar {
         this.gastos.cargar();
         this.router.navigateByUrl(this.destino()); // 20 E2
       },
-      error: () => {
+      error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
-        this.error.set('Correo o contraseña incorrectos.');
+        // 20 E3: 429 = la API te frenó por demasiados intentos
+        this.error.set(e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : 'Correo o contraseña incorrectos.');
       },
     });
   }
