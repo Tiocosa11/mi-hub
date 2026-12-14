@@ -534,6 +534,15 @@ def buscar_articulo(session: Session, id: str, usuario: Usuario) -> Articulo:
 def listar_articulos(session: SessionDep, usuario: UsuarioDep) -> list[Articulo]:
     return session.exec(select(Articulo).where(Articulo.usuario_id == usuario.id).order_by(Articulo.nombre)).all()
 
+# 21 E1: la lista del súper: lo que ya llegó a su mínimo, en orden alfabético
+@app.get("/inventario/por-acabarse")
+def por_acabarse(session: SessionDep, usuario: UsuarioDep) -> list[Articulo]:
+    consulta = (
+        select(Articulo)
+        .where(Articulo.usuario_id == usuario.id, Articulo.cantidad <= Articulo.minimo)
+        .order_by(Articulo.nombre)
+    )
+    return session.exec(consulta).all()
 
 @app.post("/inventario", status_code=201)
 def crear_articulo(nuevo: NuevoArticulo, session: SessionDep, usuario: UsuarioDep) -> Articulo:
