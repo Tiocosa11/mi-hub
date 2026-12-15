@@ -136,41 +136,49 @@ def test_cada_quien_sus_habitos_y_su_inventario(cliente):  # noqa: F811
     )
 
     # 21 E3
-    def test_importar_habitos_con_sus_dias(cliente):  # noqa: F811
-        viejos = [
-            {
-                "nombre": "Leer",
-                "creado": "2026-11-01",
-                "completados": ["2026-11-02", "2026-11-03", "2026-11-03"],
-            },
-            {"nombre": "Correr", "creado": "2026-11-10", "completados": []},
-        ]
-        respuesta = cliente.post("/habitos/importar", json=viejos)
-        assert respuesta.status_code == 201
+def test_importar_habitos_con_sus_dias(cliente):  # noqa: F811
+    viejos = [
+        {
+            "nombre": "Leer",
+            "creado": "2026-11-01",
+            "completados": ["2026-11-02", "2026-11-03", "2026-11-03"],
+        },
+        {"nombre": "Correr", "creado": "2026-11-10", "completados": []},
+    ]
+    respuesta = cliente.post("/habitos/importar", json=viejos)
+    assert respuesta.status_code == 201
 
-        habitos = cliente.get("/habitos").json()
-        assert [(h["nombre"], h["creado"], h["completados"]) for h in habitos] == [
-            (
-                "Leer",
-                "2026-11-01",
-                ["2026-11-02", "2026-11-03"],
-            ),  # el día repetido, una sola vez
-            ("Correr", "2026-11-10", []),
-        ]
+    habitos = cliente.get("/habitos").json()
+    assert [(h["nombre"], h["creado"], h["completados"]) for h in habitos] == [
+        (
+            "Leer",
+            "2026-11-01",
+            ["2026-11-02", "2026-11-03"],
+        ),  # el día repetido, una sola vez
+        ("Correr", "2026-11-10", []),
+    ]
+
 
 # 21 E4
-def test_resumen_de_habitos_desde_una_fecha(cliente): # noqa: F811
+def test_resumen_de_habitos_desde_una_fecha(cliente):  # noqa: F811
     leer = cliente.post("/habitos", json={"nombre": "Leer"}).json()
     correr = cliente.post("/habitos", json={"nombre": "Correr"}).json()
-    cliente.post("/habitos", json={"nombre": "Meditar"}) # sin días
+    cliente.post("/habitos", json={"nombre": "Meditar"})  # sin días
     for dia in ("2026-11-30", "2026-12-01", "2026-12-02"):
         cliente.put(f"/habitos/{leer['id']}/dias/{dia}")
     cliente.put(f"/habitos/{correr['id']}/dias/2026-12-05")
-    
-    
+
     resumen = cliente.get("/habitos/resumen?desde=2026-12-01").json()
     assert resumen == [
-        {"nombre": "Leer", "dias": 2}, # el 30 de noviemre no cuenta
+        {"nombre": "Leer", "dias": 2},  # el 30 de noviemre no cuenta
         {"nombre": "Correr", "dias": 1},
         {"nombre": "Meditar", "dias": 0},
     ]
+
+# 21 E1
+def test_la_lista_del_super(cliente): # noqa: F811
+    cliente.post("/inventario", json={**CAFE, "nombre": "Pilas", "cantidad": 2, "minimo": 2}) # justo: sí
+    cliente.post("/inventario", json={**CAFE, "nombre": "Cloro", "cantidad": 5, "minimo": 1})  # no
+    cliente.post("/inventario", json={**CAFE, "nombre": "Arroz", "cantidad": 0, "minimo": 1})  # sí
+    
+    assert [a["nombre"] for a in cliente.get("/inventario/por-acabarse").json()] == ["Arroz", "Pilas"]
