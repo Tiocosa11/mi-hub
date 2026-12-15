@@ -14,7 +14,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
 from pydantic import ConfigDict, EmailStr
 from sqlalchemy import Engine
-from sqlmodel import Field, Relationship, Session, SQLModel, create_engine, select
+from sqlmodel import Field, Relationship, Session, SQLModel, and_, create_engine, func, select
 
 # ========= Los modelos ========
 
@@ -548,6 +548,24 @@ def crear_habito(
     session.refresh(habito)
     return a_publico(habito)
 
+# 21 E4: cuántos días cumpliste cada hábito desde una fecha. La cuenta la hace la base de datos (SQL),
+# no Python: un JOIN junta cada hábito con sus días, y GROUP BY los cuenta por hábito.
+class ResumenHabito(SQLModel):
+    nombre: str
+    dias: int
+    
+@app.get("/habitos/resumen")
+def resumen_habitos(desde: date, session: SessionDep, usuario: UsuarioDep) -> list[ResumenHabito]:
+    dias = func.count(HabitoDia.dia)
+    consulta = (
+        select(Habito.nombre, dias)
+        # isouter: también los hábitos sin ningún día (con 0). La fecha va en el JOIN, no en el WHERE
+        .join(HabitoDia, and_(HabitoDia.habito_id == Habito.id, HabitoDia.dia >= desde), isouter=True)
+        .where(Habito.usuario_id == usuario.id)
+        .group_by(Habito.id, Habito.nombre)
+        .order_by(dias.desc(), Habito.nombre)
+    )
+    return [ResumenHabito(nombre =nombre, dias=total) for nombre, total in session.exec(consulta)]
 
 # 21 E3: subir de golpe los hábitos de antes (de localStorage), con sus días
 class HabitoImportado(SQLModel):

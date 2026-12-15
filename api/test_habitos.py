@@ -157,3 +157,20 @@ def test_cada_quien_sus_habitos_y_su_inventario(cliente):  # noqa: F811
             ),  # el día repetido, una sola vez
             ("Correr", "2026-11-10", []),
         ]
+
+# 21 E4
+def test_resumen_de_habitos_desde_una_fecha(cliente): # noqa: F811
+    leer = cliente.post("/habitos", json={"nombre": "Leer"}).json()
+    correr = cliente.post("/habitos", json={"nombre": "Correr"}).json()
+    cliente.post("/habitos", json={"nombre": "Meditar"}) # sin días
+    for dia in ("2026-11-30", "2026-12-01", "2026-12-02"):
+        cliente.put(f"/habitos/{leer['id']}/dias/{dia}")
+    cliente.put(f"/habitos/{correr['id']}/dias/2026-12-05")
+    
+    
+    resumen = cliente.get("/habitos/resumen?desde=2026-12-01").json()
+    assert resumen == [
+        {"nombre": "Leer", "dias": 2}, # el 30 de noviemre no cuenta
+        {"nombre": "Correr", "dias": 1},
+        {"nombre": "Meditar", "dias": 0},
+    ]
