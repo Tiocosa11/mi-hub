@@ -76,4 +76,16 @@ describe('ArticuloForm', () => {
     expect(campo('cantidad').value).toBe('4');
     expect(pantalla().querySelector('h2')?.textContent).toContain('Editar artículo');
   });
+
+  // 21 E2
+  it('editar después de recargar: espera a la API y luego llena el formulario', async () => {
+    fixture.componentRef.setInput('id', 'c1'); // la lista todavía no llega
+    await fixture.whenStable();
+    expect(pantalla().textContent).toContain('Cargando artículo...');
+    expect(pantalla().textContent).not.toContain('Ese artículo no existe');
+
+    api.expectOne(r => r.method === 'GET').flush([
+      
+    ])
+  })
 });

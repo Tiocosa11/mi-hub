@@ -1,7 +1,9 @@
 <section class="detalle">
   <a class="volver" routerLink="/inventario">← Todo el inventario</a>
   
-  @if (articulo(); as a) {
+  @if (store.cargando()) {
+    <p class="vacio">Cargando artículo...</p>
+  } @else if (articulo(); as a) {
     <h2>{{ a.nombre }}</h2>
     @if (a.cantidad <= a.minimo) {
       <p class="alerta">Se está acabando: quedan {{ a.cantidad }} y tu mínimo es {{ a.minimo }}.</p>
