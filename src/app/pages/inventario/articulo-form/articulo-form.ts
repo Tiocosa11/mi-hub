@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIAS_ARTICULO, CategoriaArticulo } from '../articulo';
@@ -11,7 +11,7 @@ import { ConCambios } from '../sin-guardar-guard'; // E4
   templateUrl: './articulo-form.html',
   styleUrl: './articulo-form.css',
 })
-export class ArticuloForm implements OnInit, ConCambios { // E4: ConCambios
+export class ArticuloForm implements ConCambios { // E4: ConCambios
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly store = inject(InventarioStore);
   private readonly router = inject(Router);
@@ -34,23 +34,29 @@ export class ArticuloForm implements OnInit, ConCambios { // E4: ConCambios
   protected readonly noExiste = signal(false);
   private guardado = false; // E4: al guardar ya no hay que preguntar
 
-  // Los inputs de la URL ya tienen valor aquí (en el constructor todavía no)
-  ngOnInit(): void {
-    const id = this.id();
-    if (!id) return; // es nuevo: el formulario se queda con sus valores iniciales
+  // 21 E2: si recargas en /inventario/abc/editar, el articulo llega DESPUES (cuando la API contesta).
+  //// Un effect vuelve a correr cuando cambia lo que lee (el id, la lista): llena el formulario cuando llegue
+  protected readonly cargando = computed(() => !this.esNuevo() && this.store.cargando());
+  private lleno = false;
 
-    const a = this.store.buscar(id);
-    if (a) {
-      this.form.setValue({
-        nombre: a.nombre,
-        categoria: a.categoria,
-        cantidad: a.cantidad,
-        minimo: a.minimo,
-        ubicacion: a.ubicacion,
-      });
-    } else {
-      this.noExiste.set(true);
-    }
+  constructor() {
+    effect (() => {
+      const id = this.id();
+      if (!id || this.lleno || this.store.cargando()) return; // nuevo, ya lleno, o todavía no llega
+      const a = this.store.buscar(id);
+      if (a) {
+        this.form.setValue({
+          nombre: a.nombre,
+          categoria: a.categoria,
+          cantidad: a.cantidad,
+          minimo: a.minimo,
+          ubicacion: a.ubicacion,
+        });
+        this.lleno = true; // una sola vez: sino, borraría lo que estés escribiendo
+      } else {
+        this.noExiste.set(true);
+      }
+    });
   }
 
   // E4: lo llama el guard antes de salir. Es público (sin protected) porque lo usa alguien de afuera
