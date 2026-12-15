@@ -105,4 +105,32 @@ describe('Ajustes', () => {
     expect(localStorage.getItem('mi-hub-sesion')).toBeNull();
     expect(navegar).toHaveBeenCalledWith(['/entrar']);
   })
+
+  // 21·E3
+  it('sube hábitos (con sus días) e inventario de antes, y solo los borra cuando le dices', async () => {
+    localStorage.setItem('mi-hub:habitos', JSON.stringify([
+      { id: 'h1', nombre: 'Leer', creado: '2026-11-01', completados: ['2026-11-02'] },
+    ]));
+    localStorage.setItem('mi-hub:inventario', JSON.stringify([
+      { id: 'a1', nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena', actualizado: '2026-11-20' },
+    ]));
+    await crear();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const boton = (texto: string) =>
+      [...pantalla.querySelectorAll('button')].find(b => b.textContent?.includes(texto)) as HTMLButtonElement;
+    const api = TestBed.inject(HttpTestingController);
+
+    boton('Subir hábitos e inventario').click();
+    expect(api.expectOne('http://localhost:8000/habitos/importar').request.body).toEqual([
+      { nombre: 'Leer', creado: '2026-11-01', completados: ['2026-11-02'] },
+    ]);
+    const post = api.expectOne(r => r.method === 'POST' && r.url.endsWith('/inventario'));
+    expect(post.request.body).toEqual({ nombre: 'Café', categoria: 'despensa', cantidad: 1, minimo: 2, ubicacion: 'Alacena' });
+    expect(localStorage.getItem('mi-hub:habitos')).not.toBeNull(); // todavía no
+
+    await fixture.whenStable();
+    boton('Ya los vi').click();
+    expect(localStorage.getItem('mi-hub:habitos')).toBeNull();
+    expect(localStorage.getItem('mi-hub:inventario')).toBeNull();
+  });
 });
