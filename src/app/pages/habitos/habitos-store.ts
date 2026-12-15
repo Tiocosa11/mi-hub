@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs'; // 21 E3
 import { environment } from '../../../environments/environment';
 import { Habito } from './habito';
 import { claveFecha } from '../../core/fechas';
@@ -91,5 +92,12 @@ export class HabitosStore {
       next: cambiado => this._habitos.update(lista => lista.map(h => (h.id === id ? cambiado : h ))),
       error: () => this._error.set('No se pudo renombrar el hábito.'),
     });
+  }
+
+  // 21 E3: sube varios hábitos de golpe, con sus días (los de antes, de localStorage)
+  importar(habitos: Omit<Habito, 'id'>[]): Observable<Habito[]> {
+    return this.http.post<Habito[]>(`${this.url}/importar`, habitos).pipe(
+      tap(nuevos => this._habitos.update(lista => [...lista, ...nuevos]))
+    );
   }
 }

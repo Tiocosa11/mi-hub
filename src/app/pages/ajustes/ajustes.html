@@ -4,7 +4,7 @@
         <p class="resumen">Tus datos viven en este navegador. Aqui los respaldas o los pasas a otro.</p>
     </header>
 
-    <app-tarjeta titulo ="Descargar una copia">
+    <app-tarjeta titulo="Descargar una copia">
         <p>Baja un archivo con tus hábitos, pendientes, gastos e inventario.</p>
         <button type="button" (click)="exportar()">Descarga Copia</button>
     </app-tarjeta>
@@ -16,32 +16,47 @@
 
     <!--17E4: solo aparece si quedaron pendientes viejos en este navegador -->
     @if (viejos().length > 0) {
-        <app-tarjeta titulo="Pendientes de antes">
-            <p>En este navegador quedaron {{ viejos().length }} pendientes de cuando vivían en localStorage.</p>
-            <button type="button" (click)="subirViejos()">Subirlos a mi API</button>
-        </app-tarjeta>
+    <app-tarjeta titulo="Pendientes de antes">
+        <p>En este navegador quedaron {{ viejos().length }} pendientes de cuando vivían en localStorage.</p>
+        <button type="button" (click)="subirViejos()">Subirlos a mi API</button>
+    </app-tarjeta>
     }
 
     <!-- 19 E3 : lo mismo con los gastos, pero en dos pasos: son tu dinero, no se borran hasta que los veas-->
-     @if (gastosViejos().length > 0) {
-        <app-tarjeta titulo="Gastos de antes">
-            @if (!gastosSubidos()) {
-                <p>En este navegador quedaron {{ gastosViejos().length }} gastos de cuando vivían en localStorage.</p>
-                <button type="button" (click)="subirGastosViejos()">Subirlos a mi API</button>
-            } @else {
-                <p>Revisa en Gastos que ya aparezcan. Si sí, bórralos de este navegador.</p>
-                <button type="button" (click)="borrarGastosViejos()">Ya los vi: borrarlos de aquí</button>
-            }
-        </app-tarjeta>
-     }
+    @if (gastosViejos().length > 0) {
+    <app-tarjeta titulo="Gastos de antes">
+        @if (!gastosSubidos()) {
+        <p>En este navegador quedaron {{ gastosViejos().length }} gastos de cuando vivían en localStorage.</p>
+        <button type="button" (click)="subirGastosViejos()">Subirlos a mi API</button>
+        } @else {
+        <p>Revisa en Gastos que ya aparezcan. Si sí, bórralos de este navegador.</p>
+        <button type="button" (click)="borrarGastosViejos()">Ya los vi: borrarlos de aquí</button>
+        }
+    </app-tarjeta>
+    }
 
-     <!-- 20 E4: pregunta "¿Seguro?" antes (el botón del Módulo 6) -->
-      <app-tarjeta titulo="Tu cuenta">
+    <!-- 21 E3: hábitos e inventario de antes, también en dos pasos -->
+    @if (habitosViejos().length + articulosViejos().length > 0 ) {
+    <app-tarjeta titulo="Hábitos e inventario de antes">
+        @if (!restoSubido()) {
+        <p>En este navegador quedaron {{ habitosViejos().length }} hábitos y {{ articulosViejos().length }} articulos de
+            cuando vivían en localStorage.</p>
+        <button type="button" (click)="subirResto()">Subir hábitos e inventario</button>
+        } @else {
+        <p>Revisa en Hábitos e Inventario que ya aparezcan. Si sí, bórralos de este navegador.</p>
+        <button type="button" (click)="borrarResto()">Ya los vi: borrar hábitos e inventario de aquí</button>
+        }
+
+    </app-tarjeta>
+    }
+
+    <!-- 20 E4: pregunta "¿Seguro?" antes (el botón del Módulo 6) -->
+    <app-tarjeta titulo="Tu cuenta">
         <p>Borra tu cuenta, con todos tus pendientes y gastos de tu API. No se puede deshacer.</p>
         <app-boton-confirmar texto="Borrar mi cuenta" textoConfirmar="Sí, borrar todo" (confirmado)="borrarCuenta()" />
-      </app-tarjeta>
+    </app-tarjeta>
 
     @if (mensaje()) {
-        <p class="mensaje">{{ mensaje() }}</p>
+    <p class="mensaje">{{ mensaje() }}</p>
     }
 </section>
