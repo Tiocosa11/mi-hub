@@ -29,7 +29,7 @@ uv run fastapi dev
 
 - Queda en http://localhost:8000. La documentación para probar las rutas: http://localhost:8000/docs (con el botón **Authorize** para entrar).
 - Al arrancar, aplica sola las migraciones que falten a `pendientes.db`.
-- Se reinicia sola cuando guardas un cambio en `main.py`.
+- Se reinicia sola cuando guardas un cambio en cualquier archivo de `api`.
 - Para apagarla: `Ctrl + C`.
 - Si dice `Address already in use`, ya hay otra API prendida en otra terminal: apágala con `Ctrl + C` allá.
 

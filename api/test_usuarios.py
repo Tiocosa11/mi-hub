@@ -6,7 +6,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine, select
 from sqlmodel.pool import StaticPool
 
-from main import ALGORITMO, CLAVE_SECRETA, Gasto, Pendiente, Usuario, app, get_session
+from base_de_datos import get_session
+from main import app
+from modelos import Gasto, Pendiente, Usuario
+from sesiones import ALGORITMO, CLAVE_SECRETA
 from test_main import cliente  # noqa: F401
 
 
@@ -104,7 +107,7 @@ def test_cambiar_la_contrasena(cliente): # noqa F811
 # 20 E3
 def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch): # noqa: F811
     fallidos = {}
-    monkeypatch.setattr("main.intentos_fallidos", fallidos) #empieza limpio y no ensucia otras pruebas
+    monkeypatch.setattr("routers.usuarios.intentos_fallidos", fallidos) #empieza limpios y no ensucia otras pruebas
     mala = {"username": "fede@ejemplo.com", "password": "no-es-esta"}
     buena = {"username": "fede@ejemplo.com", "password": "contrasena123"}
     

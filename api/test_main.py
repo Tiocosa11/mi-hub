@@ -3,7 +3,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-from main import app, get_session, origenes_permitidos, url_base_de_datos
+from base_de_datos import get_session, url_base_de_datos
+from main import app, origenes_permitidos
 
 
 # Cada prueba recibe su propio cliente, con una base de datos NUEVA y en memoria:
