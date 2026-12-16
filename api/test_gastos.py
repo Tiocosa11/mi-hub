@@ -4,7 +4,8 @@ from alembic.config import Config
 from sqlalchemy import inspect
 from sqlmodel import Session, create_engine, select
 
-from main import Pendiente, migrar
+from base_de_datos import migrar
+from modelos import Pendiente
 from test_main import cliente  # noqa: F401  (la fixture, como en test_copiar.py)
 
 TACOS = {"concepto": "Tacos", "monto": 85.5, "categoria": "comida", "fecha": "2026-12-05"}

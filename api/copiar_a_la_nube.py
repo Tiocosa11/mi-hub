@@ -6,7 +6,8 @@ import httpx
 from sqlmodel import Session, select
 
 #Sin DATABASE_URL en tu Mac, este engine es tu pendientes.db de siempre
-from main import Pendiente, engine
+from base_de_datos import engine
+from modelos import Pendiente
 
 
 def copiar(textos: list[str], cliente) -> dict[str, int]:

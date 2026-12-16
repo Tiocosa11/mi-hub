@@ -5,7 +5,8 @@ from alembic import context
 from sqlmodel import SQLModel
 
 
-from main import engine # al importar main, SQLModel conoce tus tablas (Pendiente y Gasto)
+import modelos # noqa: F401 (22: al importarlo, SQLModel conoce TODAS tus tablas)
+from base_de_datos import engine
 
 
 config = context.config
