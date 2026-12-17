@@ -162,3 +162,12 @@ def test_salud(cliente):
     respuesta = cliente.get("/salud")
     assert respuesta.status_code == 200
     assert respuesta.json() == {"estado": "ok", "base_de_datos": "sqlite"}
+    
+# 22 E1: cada ruta sale en su grupo de /docs (el tag de su router)
+def test_cada_ruta_en_su_grupo():
+    rutas = app.openapi()["paths"]
+    assert rutas["/salud"]["get"]["tags"] == ["general"]
+    assert rutas["/token"]["post"]["tags"] == ["usuarios"]
+    assert rutas["/gastos"]["get"]["tags"] == ["gastos"]
+    assert rutas["/habitos/{id}/dias/{dia}"]["put"]["tags"] == ["hábitos"]
+    assert rutas["/inventario/por-acabarse"]["get"]["tags"] == ["inventario"]
