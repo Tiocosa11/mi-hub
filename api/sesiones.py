@@ -13,34 +13,25 @@ from modelos import Usuario
 
 # La clave con la que la API firma los tokens. En FastAPI Cloud es un secreto;
 # en tu Mac y en las pruebas, una de mentiras
-CLAVE_SECRETA = os.environ.get(
-    "CLAVE_SECRETA", "solo-para-desarrollo-nunca-en-internet"
-)
+CLAVE_SECRETA = os.environ.get("CLAVE_SECRETA", "solo-para-desarrollo-nunca-en-internet")
 if "DATABASE_URL" in os.environ and "CLAVE_SECRETA" not in os.environ:
     # En internet, sin clave de verdad cualquiera podria fabricar tokens: mejor no arrancar
     raise RuntimeError("Falta la variable de entorno CLAVE_SECRETA")
 ALGORITMO = "HS256"
 DURACION_TOKEN = timedelta(days=7)
 
-hasher = (
-    PasswordHash.recommended()
-)  # Argon2: lento a propósito, para que adivinar cueste mucho
+hasher = PasswordHash.recommended()  # Argon2: lento a propósito, para que adivinar cueste mucho
 HASH_DE_MENTIRA = hasher.hash("contrasena-de-mentira")
-oauth2 = OAuth2PasswordBearer(
-    tokenUrl="token"
-)  # el token llega en "Authorization: Bearer..."
+oauth2 = OAuth2PasswordBearer(tokenUrl="token")  # el token llega en "Authorization: Bearer..."
 
 
 def crear_token(usuario_id: str) -> str:
     vence = datetime.now(UTC) + DURACION_TOKEN
-    return jwt.encode(
-        {"sub": usuario_id, "exp": vence}, CLAVE_SECRETA, algorithm=ALGORITMO
-    )
-
+    return jwt.encode({"sub": usuario_id, "exp": vence}, CLAVE_SECRETA, algorithm=ALGORITMO)
 
 
 # La dependencia que protege una ruta: si el token no sirve, 401 y la ruta ni corre
-def usuario_actual(token: Annotated[str, Depends(oauth2)],  session: SessionDep) -> Usuario: 
+def usuario_actual(token: Annotated[str, Depends(oauth2)], session: SessionDep) -> Usuario:
     no_autorizado = HTTPException(
         status_code=401,
         detail="Necesitas iniciar sesión",

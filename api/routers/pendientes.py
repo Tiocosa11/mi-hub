@@ -11,9 +11,7 @@ router = APIRouter(prefix="/pendientes", tags=["pendientes"])
 
 
 @router.get("")
-def listar(
-    session: SessionDep, usuario: UsuarioDep, hecho: bool | None = None
-) -> list[Pendiente]:
+def listar(session: SessionDep, usuario: UsuarioDep, hecho: bool | None = None) -> list[Pendiente]:
     # 16 E1: primero los que faltan (False va antes que True), y en orden alfabético
     consulta = (
         select(Pendiente)
@@ -45,9 +43,7 @@ def crear(nuevo: NuevoPendiente, session: SessionDep, usuario: UsuarioDep) -> Pe
 # Va ANTES de /{id}: si no, FastAPI cree que "resumen" es un id
 @router.get("/resumen")
 def resumen(session: SessionDep, usuario: UsuarioDep) -> dict[str, int]:
-    todos = session.exec(
-        select(Pendiente).where(Pendiente.usuario_id == usuario.id)
-    ).all()
+    todos = session.exec(select(Pendiente).where(Pendiente.usuario_id == usuario.id)).all()
     hechos = sum(1 for p in todos if p.hecho)
     return {"total": len(todos), "hechos": hechos, "faltan": len(todos) - hechos}
 

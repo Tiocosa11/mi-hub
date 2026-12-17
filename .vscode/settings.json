@@ -1,0 +1,7 @@
+{
+    // 22 E3: en Python, Cursor formatea con Ruff al guardar (lo mismo que revisa el robot)
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true
+    }
+}

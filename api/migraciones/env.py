@@ -4,15 +4,12 @@ from logging.config import fileConfig
 from alembic import context
 from sqlmodel import SQLModel
 
-
-import modelos # noqa: F401 (22: al importarlo, SQLModel conoce TODAS tus tablas)
+import modelos  # noqa: F401 (22: al importarlo, SQLModel conoce TODAS tus tablas)
 from base_de_datos import engine
-
 
 config = context.config
 # Para --autogenerate: compara tus modelos con la base de datos y escribe lo que falta
 target_metadata = SQLModel.metadata
-
 
 
 def correr(conexion) -> None:

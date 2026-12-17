@@ -2,7 +2,6 @@
 from copiar_a_la_nube import copiar
 
 
-
 def test_copiar_sube_y_cuenta_los_repetidos(cliente):
     cliente.post("/pendientes", json={"texto": "Pagar la luz"})
 

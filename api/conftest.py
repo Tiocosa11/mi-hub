@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-
 from base_de_datos import get_session
 from main import app
 
@@ -27,9 +26,7 @@ def cliente():
     app.dependency_overrides[get_session] = session_de_prueba
     cliente = TestClient(app)
     # 20: las rutas piden sesión. Creamos una cuenta, entramos, y el cliente manda su token siempre
-    cliente.post(
-        "/registro", json={"correo": "fede@ejemplo.com", "contrasena": "contrasena123"}
-    )
+    cliente.post("/registro", json={"correo": "fede@ejemplo.com", "contrasena": "contrasena123"})
     datos = {"username": "fede@ejemplo.com", "password": "contrasena123"}
     token = cliente.post("/token", data=datos).json()["access_token"]
     cliente.headers["Authorization"] = f"Bearer {token}"
