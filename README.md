@@ -42,6 +42,17 @@ ng serve
 
 Y abre http://localhost:4200/. En tu Mac, el Hub le habla a la API de tu Mac (`src/environments/environment.development.ts`); el sitio publicado, a la de internet (`environment.ts`).
 
+## Cómo está organizada la API (`api/`)
+
+| Archivo | Qué tiene |
+|---|---|
+| `main.py` | Arma la API: CORS y los routers |
+| `modelos.py` | Las tablas y lo que llega o sale de la API |
+| `base_de_datos.py` | La conexión, la sesión de cada petición y `migrar()` |
+| `sesiones.py` | Contraseñas, tokens y `UsuarioDep` |
+| `routers/` | Las rutas, un archivo por sección |
+| `migraciones/` | Los cambios a la base de datos (Alembic) |
+
 ## Pruebas
 
 ```bash
