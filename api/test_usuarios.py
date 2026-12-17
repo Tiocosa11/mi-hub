@@ -10,37 +10,36 @@ from base_de_datos import get_session
 from main import app
 from modelos import Gasto, Pendiente, Usuario
 from sesiones import ALGORITMO, CLAVE_SECRETA
-from test_main import cliente  # noqa: F401
 
 
-def test_sin_token_no_hay_nada(cliente):  # noqa: F811
+def test_sin_token_no_hay_nada(cliente):
     anonimo = TestClient(app)  # sin el encabezado Authorization
     assert anonimo.get("/pendientes").status_code == 401
     assert anonimo.get("/gastos").status_code == 401
     assert anonimo.get("/yo").status_code == 401
 
 
-def test_yo_dice_quien_eres_y_nunca_el_hash(cliente):  # noqa: F811
+def test_yo_dice_quien_eres_y_nunca_el_hash(cliente):
     yo = cliente.get("/yo").json()
     assert yo["correo"] == "fede@ejemplo.com"
     assert set(yo) == {"id", "correo"}
 
 
-def test_no_se_repite_el_correo_ni_se_aceptan_contrasenas_cortas(cliente):  # noqa: F811
+def test_no_se_repite_el_correo_ni_se_aceptan_contrasenas_cortas(cliente):
     repetido = cliente.post("/registro", json={"correo": "FEDE@ejemplo.com", "contrasena": "otra-contrasena"})
     assert repetido.status_code == 409
     assert cliente.post("/registro", json={"correo": "ana@ejemplo.com", "contrasena": "corta"}).status_code == 422
     assert cliente.post("/registro", json={"correo": "no-es-correo", "contrasena": "contrasena123"}).status_code == 422
 
 
-def test_contrasena_incorrecta_es_401(cliente):  # noqa: F811
+def test_contrasena_incorrecta_es_401(cliente):
     datos = {"username": "fede@ejemplo.com", "password": "no-es-esta"}
     assert cliente.post("/token", data=datos).status_code == 401
     datos = {"username": "nadie@ejemplo.com", "password": "contrasena123"}
     assert cliente.post("/token", data=datos).status_code == 401
 
 
-def test_un_token_falso_o_vencido_no_sirve(cliente):  # noqa: F811
+def test_un_token_falso_o_vencido_no_sirve(cliente):
     anonimo = TestClient(app)
     falso = jwt.encode({"sub": "alguien"}, "otra-clave-que-no-es-la-de-la-api-0000", algorithm=ALGORITMO)
     assert anonimo.get("/yo", headers={"Authorization": f"Bearer {falso}"}).status_code == 401
@@ -52,7 +51,7 @@ def test_un_token_falso_o_vencido_no_sirve(cliente):  # noqa: F811
     assert anonimo.get("/yo", headers={"Authorization": f"Bearer {vencido}"}).status_code == 401
 
 
-def test_cada_quien_ve_solo_lo_suyo(cliente):  # noqa: F811
+def test_cada_quien_ve_solo_lo_suyo(cliente):
     mio = cliente.post("/pendientes", json={"texto": "Solo mío"}).json()
 
     ana = TestClient(app)
@@ -92,7 +91,7 @@ def test_el_primero_se_queda_con_lo_de_antes():
         assert fede.contrasena_hash.startswith("$argon2")  # la contraseña nunca se guarda tal cual
         
         #20 E1
-def test_cambiar_la_contrasena(cliente): # noqa F811
+def test_cambiar_la_contrasena(cliente):
     mala = cliente.put("/yo/contrasena", json = {"actual": "no-es-esta", "nueva": "nueva-contrasena"})
     assert mala.status_code == 400
     
@@ -105,7 +104,7 @@ def test_cambiar_la_contrasena(cliente): # noqa F811
     
     
 # 20 E3
-def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch): # noqa: F811
+def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch):
     fallidos = {}
     monkeypatch.setattr("routers.usuarios.intentos_fallidos", fallidos) #empieza limpios y no ensucia otras pruebas
     mala = {"username": "fede@ejemplo.com", "password": "no-es-esta"}
@@ -121,7 +120,7 @@ def test_frena_a_quien_intenta_adivinar(cliente, monkeypatch): # noqa: F811
     
     
 # 20 E4
-def test_borrar_la_cuenta_borra_todo_lo_tuyo_y_nada_de_otros(cliente): # noqa: F811
+def test_borrar_la_cuenta_borra_todo_lo_tuyo_y_nada_de_otros(cliente):
     cliente.post("/pendientes", json={"texto": "Mío"})
     cliente.post("/gastos", json={"concepto": "Tacos", "monto": 85, "categoria": "comida", "fecha": "2026-12-05"})
     

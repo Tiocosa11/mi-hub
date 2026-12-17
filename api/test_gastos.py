@@ -6,13 +6,12 @@ from sqlmodel import Session, create_engine, select
 
 from base_de_datos import migrar
 from modelos import Pendiente
-from test_main import cliente  # noqa: F401  (la fixture, como en test_copiar.py)
 
 TACOS = {"concepto": "Tacos", "monto": 85.5, "categoria": "comida", "fecha": "2026-12-05"}
 
 
 
-def test_crear_y_listar_gastos(cliente): #noqa: f811
+def test_crear_y_listar_gastos(cliente):
     creado = cliente.post("/gastos", json=TACOS)
     assert creado.status_code == 201
     assert creado.json().items() >= TACOS.items()
@@ -23,7 +22,7 @@ def test_crear_y_listar_gastos(cliente): #noqa: f811
 
 
 
-def test_un_gasto_mal_hecho_es_422(cliente): #noqa:f811
+def test_un_gasto_mal_hecho_es_422(cliente):
     assert cliente.post("/gastos", json={**TACOS, "monto": 0}).status_code == 422
     assert cliente.post("/gastos", json={**TACOS, "categoria": "ropa"}).status_code == 422
     assert cliente.post("/gastos", json={**TACOS, "fecha": "2026-02-30"}).status_code == 422
@@ -78,7 +77,7 @@ def test_los_modelos_y_las_migraciones_coinciden(tmp_path):
 
 
 # 19 E1
-def test_filtrar_gastos_por_mes(cliente): #noqa: F811
+def test_filtrar_gastos_por_mes(cliente):
     cliente.post("/gastos", json={**TACOS, "fecha": "2026-11-30"})
     cliente.post("/gastos", json={**TACOS, "fecha": "2026-12-01"})
     cliente.post("/gastos", json={**TACOS, "fecha": "2027-01-01"})
@@ -88,7 +87,7 @@ def test_filtrar_gastos_por_mes(cliente): #noqa: F811
     assert cliente.get("/gastos?mes=2026-13").status_code == 422
 
 # 19 E2
-def test_la_nota_es_opcional(cliente): # noqa: F811
+def test_la_nota_es_opcional(cliente):
     sin_nota = cliente.post("/gastos", json = TACOS).json()
     con_nota = cliente.post("/gastos", json={**TACOS, "nota": "Con mi hermano"}).json()
     assert sin_nota["nota"] is None

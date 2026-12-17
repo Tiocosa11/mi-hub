@@ -2,10 +2,9 @@
 from fastapi.testclient import TestClient
 
 from main import app
-from test_main import cliente  # noqa: F401
 
 
-def test_crear_marcar_y_desmarcar_un_habito(cliente):  # noqa: F811
+def test_crear_marcar_y_desmarcar_un_habito(cliente):
     creado = cliente.post("/habitos", json={"nombre": "  Leer  "})
     assert creado.status_code == 201
     habito = creado.json()
@@ -26,13 +25,13 @@ def test_crear_marcar_y_desmarcar_un_habito(cliente):  # noqa: F811
     assert cliente.get("/habitos").json()[0]["completados"] == ["2026-12-13"]
 
 
-def test_un_dia_que_no_es_fecha_es_422(cliente):  # noqa: F811
+def test_un_dia_que_no_es_fecha_es_422(cliente):
     habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
     assert cliente.put(f"/habitos/{habito['id']}/dias/ayer").status_code == 422
     assert cliente.put(f"/habitos/{habito['id']}/dias/2026-02-30").status_code == 422
 
 
-def test_renombrar_y_borrar_un_habito_con_sus_dias(cliente):  # noqa: F811
+def test_renombrar_y_borrar_un_habito_con_sus_dias(cliente):
     habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
     cliente.put(f"/habitos/{habito['id']}/dias/2026-12-14")
 
@@ -56,7 +55,7 @@ CAFE = {
 }
 
 
-def test_crear_y_listar_articulos_por_nombre(cliente):  # noqa: F811
+def test_crear_y_listar_articulos_por_nombre(cliente):
     cliente.post("/inventario", json={**CAFE, "nombre": "Pilas"})
     creado = cliente.post("/inventario", json=CAFE)
     assert creado.status_code == 201
@@ -64,7 +63,7 @@ def test_crear_y_listar_articulos_por_nombre(cliente):  # noqa: F811
     assert [a["nombre"] for a in cliente.get("/inventario").json()] == ["Café", "Pilas"]
 
 
-def test_un_articulo_mal_hecho_es_422(cliente):  # noqa: F811
+def test_un_articulo_mal_hecho_es_422(cliente):
     assert cliente.post("/inventario", json={**CAFE, "cantidad": -1}).status_code == 422
     assert (
         cliente.post("/inventario", json={**CAFE, "categoria": "ropa"}).status_code
@@ -76,7 +75,7 @@ def test_un_articulo_mal_hecho_es_422(cliente):  # noqa: F811
     )
 
 
-def test_ajustar_nunca_baja_de_cero(cliente):  # noqa: F811
+def test_ajustar_nunca_baja_de_cero(cliente):
     articulo = cliente.post("/inventario", json=CAFE).json()  # cantidad 1
     assert (
         cliente.patch(
@@ -98,7 +97,7 @@ def test_ajustar_nunca_baja_de_cero(cliente):  # noqa: F811
     )
 
 
-def test_cambiar_y_borrar_un_articulo(cliente):  # noqa: F811
+def test_cambiar_y_borrar_un_articulo(cliente):
     articulo = cliente.post("/inventario", json=CAFE).json()
     cambiado = cliente.put(
         f"/inventario/{articulo['id']}",
@@ -111,7 +110,7 @@ def test_cambiar_y_borrar_un_articulo(cliente):  # noqa: F811
     assert cliente.get("/inventario").json() == []
 
 
-def test_cada_quien_sus_habitos_y_su_inventario(cliente):  # noqa: F811
+def test_cada_quien_sus_habitos_y_su_inventario(cliente):
     habito = cliente.post("/habitos", json={"nombre": "Leer"}).json()
     articulo = cliente.post("/inventario", json=CAFE).json()
 
@@ -136,7 +135,7 @@ def test_cada_quien_sus_habitos_y_su_inventario(cliente):  # noqa: F811
     )
 
     # 21 E3
-def test_importar_habitos_con_sus_dias(cliente):  # noqa: F811
+def test_importar_habitos_con_sus_dias(cliente):
     viejos = [
         {
             "nombre": "Leer",
@@ -160,7 +159,7 @@ def test_importar_habitos_con_sus_dias(cliente):  # noqa: F811
 
 
 # 21 E4
-def test_resumen_de_habitos_desde_una_fecha(cliente):  # noqa: F811
+def test_resumen_de_habitos_desde_una_fecha(cliente):
     leer = cliente.post("/habitos", json={"nombre": "Leer"}).json()
     correr = cliente.post("/habitos", json={"nombre": "Correr"}).json()
     cliente.post("/habitos", json={"nombre": "Meditar"})  # sin días
@@ -176,7 +175,7 @@ def test_resumen_de_habitos_desde_una_fecha(cliente):  # noqa: F811
     ]
 
 # 21 E1
-def test_la_lista_del_super(cliente): # noqa: F811
+def test_la_lista_del_super(cliente):
     cliente.post("/inventario", json={**CAFE, "nombre": "Pilas", "cantidad": 2, "minimo": 2}) # justo: sí
     cliente.post("/inventario", json={**CAFE, "nombre": "Cloro", "cantidad": 5, "minimo": 1})  # no
     cliente.post("/inventario", json={**CAFE, "nombre": "Arroz", "cantidad": 0, "minimo": 1})  # sí
