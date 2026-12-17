@@ -145,3 +145,11 @@ def test_cada_ruta_en_su_grupo():
     assert rutas["/gastos"]["get"]["tags"] == ["gastos"]
     assert rutas["/habitos/{id}/dias/{dia}"]["put"]["tags"] == ["hábitos"]
     assert rutas["/inventario/por-acabarse"]["get"]["tags"] == ["inventario"]
+
+# 22 E4: cada respuesta dice cuánto tardó la API, y el Hub (otra dirección) puede leerlo
+def test_cada_respuesta_dice_cuanto_tardo(cliente):
+    respuesta = cliente.get("/salud", headers={"Origin": "http://localhost:4200"})
+    tiempo = respuesta.headers["X-Tiempo"]
+    assert tiempo.endswith("ms")
+    assert float(tiempo.removesuffix("ms")) >= 0
+    assert "x-tiempo" in respuesta.headers["Access-Control-Expose-Headers"].lower()

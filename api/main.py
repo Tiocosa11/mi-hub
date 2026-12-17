@@ -1,9 +1,10 @@
 # 22: main.py ya solo ARMA la API: crea la app, le pone CORS y le conecta los routers.
 # Las rutas viven en la carpeta routers, los modelos en modelos.py y la conexión en base_de_datos.py
 import os
+import time  # 22 E4
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from base_de_datos import migrar
@@ -32,7 +33,19 @@ app.add_middleware(
     allow_origins=origenes_permitidos(),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Tiempo"],
 )
+
+
+# 22 E4: un middleware corre en TODAS las peticiones: antes y después de la ruta, sea cual sea.
+# Mide cuánto tardó la API (sin contar el viaje por internet) y lo pone en la respuesta
+@app.middleware("http")
+async def medir_tiempo(request: Request, call_next):
+    inicio = time.perf_counter()
+    respuesta = await call_next(request)  # aqui corre la ruta
+    ms = (time.perf_counter() - inicio) * 1000
+    respuesta.headers["X-Tiempo"] = f"{ms:.1f}ms"
+    return respuesta
 
 
 # 22: cada router trae sus rutas. include_router las agrega a la app, como si estuvieran aquí
