@@ -94,7 +94,6 @@ def test_primero_los_que_faltan_y_en_orden(cliente):
     assert textos == ["Barrer", "Lavar el coche", "Comprar pan"]
 
 
-
 # 16 E2
 def test_borrar_los_hechos(cliente):
     a = cliente.post("/pendientes", json={"texto": "A"}).json()
@@ -109,10 +108,11 @@ def test_borrar_los_hechos(cliente):
     assert [p["texto"] for p in cliente.get("/pendientes").json()] == ["C"]
 
 
-#16 E4
+# 16 E4
 def test_origenes_por_defecto(monkeypatch):
     monkeypatch.delenv("ORIGENES", raising=False)
     assert origenes_permitidos() == ["http://localhost:4200"]
+
 
 def test_origenes_desde_la_variable(monkeypatch):
     monkeypatch.setenv("ORIGENES", "http://localhost:4200,https://tiocosa11.github.io")
@@ -124,6 +124,7 @@ def test_base_de_datos_por_defecto(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert url_base_de_datos() == "sqlite:///pendientes.db"
 
+
 def test_base_de_datos_desde_la_variable(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgres://yo:clave@servidor/neondb")
     assert url_base_de_datos() == "postgresql://yo:clave@servidor/neondb"
@@ -134,7 +135,8 @@ def test_salud(cliente):
     respuesta = cliente.get("/salud")
     assert respuesta.status_code == 200
     assert respuesta.json() == {"estado": "ok", "base_de_datos": "sqlite"}
-    
+
+
 # 22 E1: cada ruta sale en su grupo de /docs (el tag de su router)
 def test_cada_ruta_en_su_grupo():
     rutas = app.openapi()["paths"]

@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import select
 
-
 from base_de_datos import SessionDep
 from modelos import (
     Articulo,
@@ -35,48 +34,47 @@ def registrarse(nuevo: NuevoUsuario, session: SessionDep) -> UsuarioPublico:
     session.add(usuario)
     if es_el_primero:
         # El primer usuario se queda con los pendientes y gastos de antes, que no tenían dueño
-        for pendiente in session.exec(select(Pendiente).where(Pendiente.usuario_id == None)):  # noqa: E711
+        for pendiente in session.exec(select(Pendiente).where(Pendiente.usuario_id == None)):
             pendiente.usuario_id = usuario.id
-        for gasto in session.exec(select(Gasto).where(Gasto.usuario_id == None)):  # noqa: E711
+        for gasto in session.exec(select(Gasto).where(Gasto.usuario_id == None)):
             gasto.usuario_id = usuario.id
     session.commit()
     session.refresh(usuario)
     return usuario  # el -> UsuarioPublico hace que solo salgan id y correo
-            
-            
+
+
 # 20 E3: frenar a quien intenta adivinar una contraseña. Por corre: con 5 intentos
 # fallidos en 15 minutos, ya no deja probar más (429) hasta que pasen esos 15 minutos
 MAX_INTENTOS = 5
 VENTANA = timedelta(minutes=15)
-intentos_fallidos:dict[str, list[datetime]] = {}
+intentos_fallidos: dict[str, list[datetime]] = {}
 
 
 def demasiados_intentos(correo: str) -> bool:
     hace_poco = datetime.now(UTC) - VENTANA
     recientes = [cuando for cuando in intentos_fallidos.get(correo, []) if cuando > hace_poco]
-    intentos_fallidos[correo] = recientes # de paso, olvida los viejos
+    intentos_fallidos[correo] = recientes  # de paso, olvida los viejos
     return len(recientes) >= MAX_INTENTOS
 
 
-
-#20: entrar. OAuth2 manda los Datos como formulario: username (tu correo) y password
+# 20: entrar. OAuth2 manda los Datos como formulario: username (tu correo) y password
 @router.post("/token")
 def entrar(
     datos: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep
 ) -> dict[str, str]:
     correo = datos.username.lower()
     if demasiados_intentos(correo):
-        raise HTTPException(status_code = 429, detail="demasiados intentos. Espera unos minutos.")
+        raise HTTPException(status_code=429, detail="demasiados intentos. Espera unos minutos.")
     usuario = session.exec(select(Usuario).where(Usuario.correo == correo)).first()
     if usuario is None:
-        hasher.verify(datos.password, HASH_DE_MENTIRA) # tarda lo mismo exista o no el correo
+        hasher.verify(datos.password, HASH_DE_MENTIRA)  # tarda lo mismo exista o no el correo
         correcta = False
-    else: 
+    else:
         correcta = hasher.verify(datos.password, usuario.contrasena_hash)
     if not correcta:
         intentos_fallidos.setdefault(correo, []).append(datetime.now(UTC))
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos")
-    intentos_fallidos.pop(correo, None) # entró: se borra su cuenta de fallos
+    intentos_fallidos.pop(correo, None)  # entró: se borra su cuenta de fallos
     return {"access_token": crear_token(usuario.id), "token_type": "bearer"}
 
 
@@ -87,7 +85,7 @@ def yo(usuario: UsuarioDep) -> UsuarioPublico:
 
 
 # 20 E4: borrar tu cuenta, con todo lo tuyo. No se puede deshacer
-@router.delete("/yo", status_code = 204)
+@router.delete("/yo", status_code=204)
 def borrar_cuenta(session: SessionDep, usuario: UsuarioDep) -> None:
     for pendiente in session.exec(select(Pendiente).where(Pendiente.usuario_id == usuario.id)):
         session.delete(pendiente)
@@ -97,10 +95,10 @@ def borrar_cuenta(session: SessionDep, usuario: UsuarioDep) -> None:
         session.delete(habito)
     for articulo in session.exec(select(Articulo).where(Articulo.usuario_id == usuario.id)):
         session.delete(articulo)
-    session.delete(usuario) #al final: todo lo de arriba apuntaba a él
+    session.delete(usuario)  # al final: todo lo de arriba apuntaba a él
     session.commit()
-    
-    
+
+
 # 20 E1: cambiar la contraseña. Pide la actual: si alguien agarra tu sesión abierta, no puede
 @router.put("/yo/contrasena", status_code=204)
 def cambiar_contrasena(datos: CambioContrasena, session: SessionDep, usuario: UsuarioDep) -> None:

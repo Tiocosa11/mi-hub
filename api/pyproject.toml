@@ -16,8 +16,14 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ruff>=0.17.8",
 ]
 
 # Le dice a "fastapi dev" dónde está la app: el objeto "app" del archivo main.py
 [tool.fastapi]
 entrypoint = "main:app"
+
+# 22 E3: Ruff, el revisor y el formateador de código
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migraciones/veersions"]

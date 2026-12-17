@@ -5,7 +5,7 @@ import sys
 import httpx
 from sqlmodel import Session, select
 
-#Sin DATABASE_URL en tu Mac, este engine es tu pendientes.db de siempre
+# Sin DATABASE_URL en tu Mac, este engine es tu pendientes.db de siempre
 from base_de_datos import engine
 from modelos import Pendiente
 
@@ -19,7 +19,7 @@ def copiar(textos: list[str], cliente) -> dict[str, int]:
         elif respuesta.status_code == 409:  # ya estaba allá
             resultado["repetidos"] += 1
         else:
-            respuesta.raise_for_status()   # cualquier otro error: que truene y lo veas 
+            respuesta.raise_for_status()  # cualquier otro error: que truene y lo veas
     return resultado
 
 
@@ -27,7 +27,7 @@ def copiar(textos: list[str], cliente) -> dict[str, int]:
 if __name__ == "__main__":
     url_api = sys.argv[1].rstrip("/")
     with Session(engine) as session:
-        sin_hacer = session.exec(select(Pendiente).where(Pendiente.hecho == False)).all()  # noqa: E712
+        sin_hacer = session.exec(select(Pendiente).where(Pendiente.hecho == False)).all()
         textos = [p.texto for p in sin_hacer]
     print(f"En tu Mac hay {len(textos)} pendientes sin hacer. Subiendo a {url_api} ...")
     with httpx.Client(base_url=url_api, timeout=30) as cliente:
