@@ -26,4 +26,4 @@ entrypoint = "main:app"
 # 22 E3: Ruff, el revisor y el formateador de código
 [tool.ruff]
 line-length = 100
-extend-exclude = ["migraciones/veersions"]
+extend-exclude = ["migraciones/versions"]
