@@ -33,7 +33,7 @@ services:
         condition: service_healthy # no arranca hasta que Postgres esté listo
     healthcheck:
         # 23 E2: "¿estás viva?", con tu /salud. La imagen no trae curl, pero si Python
-        test: ["CMD", "python", "-c", "import urllib.request; urllib.request urlopen('http://localhost:8000/salud')"]
+        test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"]
         interval: 5s
         timeout: 3s
         retries: 10

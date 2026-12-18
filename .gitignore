@@ -44,5 +44,5 @@ __screenshots__/
 Thumbs.db
 
 # 23 E1: las contraseñas de Docker en tu Mac ( se copian de 
-.env.example )
+# .env.example )
 .env
