@@ -155,6 +155,7 @@ def test_cada_respuesta_dice_cuanto_tardo(cliente):
     assert float(tiempo.removesuffix("ms")) >= 0
     assert "x-tiempo" in respuesta.headers["Access-Control-Expose-Headers"].lower()
 
+
 # 24 E1: cada respuesta lleva los encabezados de seguridad
 def test_encabezados_de_seguridad(cliente):
     respuesta = cliente.get("/salud")
