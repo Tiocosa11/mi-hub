@@ -55,3 +55,15 @@ app.include_router(pendientes.router)
 app.include_router(gastos.router)
 app.include_router(habitos.router)
 app.include_router(inventario.router)
+
+
+# 24 E1: encabezados de seguridad en TODAS las respuestas. Le dicen al navegador qué no permitir
+@app.middleware("http")
+async def encabezados_de_seguridad(request: Request, call_next):
+    respuesta = await call_next(request)
+    respuesta.headers["X-Content-Type-Options"] = "nosniff"  # no adivines qué tipo de archivo es
+    respuesta.headers["X-Frame-Options"] = "DENY"  # nadie puede meter  tu API en un <iframe>
+    respuesta.headers["Referrer-Policy"] = "no-referrer"  # no cuentes de qué página venías
+    # Solo HTTPS durante un año (en tu Mac, con http, el navegador lo ignora)
+    respuesta.headers["Strict-Transport-Security"] = "max-age=31536000"
+    return respuesta
