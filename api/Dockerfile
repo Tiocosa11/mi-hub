@@ -20,5 +20,10 @@ COPY . .
 # 6. Los comandos del entorno virtual (fastapi, alembic) sin escribir "uv run"
 ENV PATH="/app/.venv/bin:$PATH"
 
+# we E3: un usuario sin permisos de administrado. Si alguien lograra meterse a tu API,
+# no sería "root" (el dueño de todo) dentro del contenedor
+RUN useradd --create-home hub
+USER hub
+
 # 7. Lo que corre al prender el contenedor. 0.0.0.0: que acepte conexiones de fuera del contenedor
 CMD ["fastapi", "run", "--host", "0.0.0.0", "--port", "8000"]
