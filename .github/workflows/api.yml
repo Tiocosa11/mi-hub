@@ -6,10 +6,10 @@ name: Pruebas de la API
 on:
   push:
     branches: [main]
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'compose.yaml', '.env.example', '.github/workflows/api.yml']  # 23 E4
   pull_request:
     branches: [main]
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'compose.yaml', '.env.example', '.github/workflows/api.yml']  # 23 E4
 
 permissions:
   contents: read
@@ -42,6 +42,28 @@ jobs:
       - name: Correr las pruebas
         run: uv run pytest
 
+# 23 E4: arma la imagen, prende la API y postgres con docker, y revisa que /salud conteste
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v6
+
+
+      - name: Las contraseñas de prueba (las del ejemplo)
+        run: cp .env.example .env
+
+      - name: Prender todo y esperar a que esté sano
+        run: docker compose up --build --detach --wait
+
+
+      - name: Preguntarle a la API si está viva
+        run: curl --fail --silent --show-error http://localhost:8000/salud
+
+
+      - name: Si algo falló, enseñar lo que dijeron los contenedores
+        if: failure()
+        run: docker compose logs
 
   # 18 E4: solo después de "pruebas", y solo en main (en un PR no se publica nada)
   publicar:
