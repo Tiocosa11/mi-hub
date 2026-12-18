@@ -42,6 +42,19 @@ ng serve
 
 Y abre http://localhost:4200/. En tu Mac, el Hub le habla a la API de tu Mac (`src/environments/environment.development.ts`); el sitio publicado, a la de internet (`environment.ts`).
 
+## Con Docker: la API y Postgres sin instalar Python
+
+Necesitas **Docker Desktop** prendid. Dentro de `mi-hub`:
+```bash
+docker compose up --build   # arma la imagen y prende la API (localhost:8000) y Postgres
+docker compose down         # apaga todo (tus datos se quedan en el volumen "datos")
+docker compose down -v      # apaga y BORRA los datos de ese Postgres
+```
+
+- Es otra base de datos (un Postgres dentro de Docker), no tu `pendientes.db`: ahí creas tu cuenta otra vez.
+- El Hub se prende igual, con `ng serve`, y le habla a `localhost:8000`.
+- Si dice `port is already allocated`, tienes `uv run fastapi dev` prendida en otra terminal: apágala.
+
 ## Cómo está organizada la API (`api/`)
 
 | Archivo | Qué tiene |

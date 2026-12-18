@@ -1,0 +1,9 @@
+# 23: lo que NO entra a la imagen (como .gitignore, pero para Docker)
+# Tu entorno virtual es de tu Mac: la imagen arma el suyo, para Linux
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Tus datos de SQLite se quedan en tu Mac
+*.db
+.fastapicloud/

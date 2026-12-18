@@ -1,0 +1,35 @@
+# 23: tu API y su Postgres, juntos. Se prenden con "docker compose up"
+services:
+  # La base de datos: la imagen oficial de Postgres. No instalas nada en tu Mac
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hub-en-docker # solo vive en tu Mac: no es la de Neon
+      POSTGRES_DB: mi_hub
+    volumes:
+      # Los datos se guardan en un "volumen": sobreviven aunque apagues o borres el contenedor
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      # "¿Ya aceptas conexiones?" Docker lo pregunta cada 2 segundos
+      test: ["CMD-SHELL", "pg_isready -U hub -d mi_hub"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # Tu API, armada con api/Dockerfile
+  api:
+    build: ./api
+    ports:
+      - "8000:8000" # puerto de tu Mac : puerto del contenedor. Tu Hub sigue usando localhost:8000
+    environment:
+      # "db" es el nombre del servicio de arriba: dentro de Docker, así se encuentran
+      DATABASE_URL: postgresql://hub:hub-en-docker@db:5432/mi_hub
+      CLAVE_SECRETA: solo-para-docker-en-tu-mac
+      ORIGENES: http://localhost:4200
+    depends_on:
+      db:
+        condition: service_healthy # no arranca hasta que Postgres esté listo
+
+volumes:
+  datos:
