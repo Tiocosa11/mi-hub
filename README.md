@@ -76,6 +76,16 @@ ng test --watch=false
 uv run pytest
 ```
 
+## Atacar tu propia API (hacking ético)
+
+Con la API prendida en tu Mac (mejor con `docker compose up`), dentro de `mi-hub/api`:
+
+```bash
+uv run python ataques.py
+```
+
+Prueba los ataques más comunes contra tu API y dice que resistió (✅) y qué no (X). Solo funciona contra `localhost`.
+
 ## Migraciones (dentro de `mi-hub/api`)
 
 ```bash
