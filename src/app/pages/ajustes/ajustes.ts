@@ -60,33 +60,33 @@ export class Ajustes {
 
   //21 E3 Hábitos e inventario que quedaron en localStore de antes del Módulo 21
   // 21·E3: hábitos e inventario que quedaron en localStorage de antes del Módulo 21
-private readonly habitos = inject(HabitosStore);
-private readonly inventario = inject(InventarioStore);
-protected readonly habitosViejos = signal(this.almacenamiento.leer<Habito[]>('habitos', []));
-protected readonly articulosViejos = signal(this.almacenamiento.leer<Articulo[]>('inventario', []));
-protected readonly restoSubido = signal(false);
+  private readonly habitos = inject(HabitosStore);
+  private readonly inventario = inject(InventarioStore);
+  protected readonly habitosViejos = signal(this.almacenamiento.leer<Habito[]>('habitos', []));
+  protected readonly articulosViejos = signal(this.almacenamiento.leer<Articulo[]>('inventario', []));
+  protected readonly restoSubido = signal(false);
 
-// Igual que con los gastos: primero los sube...
-protected subirResto(): void {
-  const habitos = this.habitosViejos().map(h => ({ nombre: h.nombre, creado: h.creado, completados: h.completados }));
-  if (habitos.length > 0) this.habitos.importar(habitos).subscribe();
-  this.articulosViejos().forEach(a =>
-    this.inventario
-      .agregar({ nombre: a.nombre, categoria: a.categoria, cantidad: a.cantidad, minimo: a.minimo, ubicacion: a.ubicacion })
-      .subscribe()
-  );
-  this.restoSubido.set(true);
-  this.mensaje.set(`Mandaste ${habitos.length} hábitos y ${this.articulosViejos().length} artículos a tu API.`);
-}
+  // Igual que con los gastos: primero los sube...
+  protected subirResto(): void {
+    const habitos = this.habitosViejos().map(h => ({ nombre: h.nombre, creado: h.creado, completados: h.completados }));
+    if (habitos.length > 0) this.habitos.importar(habitos).subscribe();
+    this.articulosViejos().forEach(a =>
+      this.inventario
+        .agregar({ nombre: a.nombre, categoria: a.categoria, cantidad: a.cantidad, minimo: a.minimo, ubicacion: a.ubicacion })
+        .subscribe()
+    );
+    this.restoSubido.set(true);
+    this.mensaje.set(`Mandaste ${habitos.length} hábitos y ${this.articulosViejos().length} artículos a tu API.`);
+  }
 
-// ...y solo cuando tú ya los viste, los borra de este navegador
-protected borrarResto(): void {
-  this.almacenamiento.borrar('habitos');
-  this.almacenamiento.borrar('inventario');
-  this.habitosViejos.set([]);
-  this.articulosViejos.set([]);
-  this.mensaje.set('Listo: tus hábitos e inventario de antes ya solo viven en tu API.');
-}
+  // ...y solo cuando tú ya los viste, los borra de este navegador
+  protected borrarResto(): void {
+    this.almacenamiento.borrar('habitos');
+    this.almacenamiento.borrar('inventario');
+    this.habitosViejos.set([]);
+    this.articulosViejos.set([]);
+    this.mensaje.set('Listo: tus hábitos e inventario de antes ya solo viven en tu API.');
+  }
 
   // 20 E4: borrar tu cuenta. Si la API dice que sí, cierras sesión y te vas a /entrar
   private readonly sesion = inject(Sesion);
@@ -99,6 +99,17 @@ protected borrarResto(): void {
         this.router.navigate(['/entrar']);
       },
       error: () => this.mensaje.set('No se pudo borrar tu cuenta.'),
+    });
+  }
+  
+  // 25 E4: cerrar sesión en todos lados. Aquí también: este token ya no sirve
+  protected cerrarSesiones(): void {
+    this.sesion.cerrarSesiones().subscribe({
+      next: () => {
+        this.sesion.salir();
+        this.router.navigate(['/entrar']);
+      },
+      error: () => this.mensaje.set('No se pudieron cerrar tus sesiones.'),
     });
   }
 

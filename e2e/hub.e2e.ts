@@ -30,7 +30,7 @@ test('un pendiente se agrega, se marca y sigue ahí después de recargar', async
     await crearCuenta(page);
     await page.goto('/pendientes');
 
-    await page.getByPlaceholder('Nuevo pendiente'). fill('Pagar la luz');
+    await page.getByPlaceholder('Nuevo pendiente').fill('Pagar la luz');
     await page.getByRole('button', { name: 'Agregar' }).click();
     await page.getByRole('checkbox', { name: 'Marcar Pagar la luz' }).check();
     await expect(page.getByText('Por hacer: 0 · Hechos: 1')).toBeVisible();
@@ -62,23 +62,23 @@ test('cada quien ve solo lo suyo', async ({ browser }) => {
     // Dos navegadores separados, como dos personas en dos computadoras
     const fede = await browser.newPage();
     const ana = await browser.newPage();
-  
+
     await fede.goto('/entrar');
     await crearCuenta(fede);
     await fede.goto('/pendientes');
     await fede.getByPlaceholder('Nuevo pendiente').fill('Secreto de Fede');
     await fede.getByRole('button', { name: 'Agregar' }).click();
     await expect(fede.getByText('Secreto de Fede')).toBeVisible();
-  
+
     await ana.goto('/entrar');
     await crearCuenta(ana);
     await ana.goto('/pendientes');
     await expect(ana.getByText('No tienes pendientes. ¡Bien!')).toBeVisible();
     await expect(ana.getByText('Secreto de Fede')).toHaveCount(0);
-  
+
     await fede.close();
     await ana.close();
-  });
+});
 
 // 25 E1: un gasto se guarda y suma al total del mes
 test('un gasto se guarda y se suma al total del mes', async ({ page }) => {
@@ -102,20 +102,46 @@ test('un artículo nuevo te lleva a su detalle, y el +1 se queda al recargar', a
     await page.goto('/entrar');
     await crearCuenta(page);
     await page.goto('/inventario');
-  
+
     await page.getByRole('link', { name: '+ Nuevo artículo' }).click();
     await page.getByLabel('Nombre').fill('Café');
     await page.getByLabel('Cantidad').fill('2');
     await page.getByLabel('Avísame cuando queden').fill('1');
     await page.getByRole('button', { name: 'Agregar al inventario' }).click();
     await expect(page.getByRole('heading', { name: 'Café' })).toBeVisible();
-  
+
     await page.getByRole('link', { name: '← Todo el inventario' }).click();
     const fila = page.getByRole('listitem').filter({ hasText: 'Café' });
     await fila.getByRole('button', { name: '+' }).click();
     await expect(fila.locator('strong')).toHaveText('3');
-  
+
     await page.reload();
     await expect(fila.locator('strong')).toHaveText('3');
-  });
-  
+});
+// 25 E4: cerrar sesión en todos lados, con dos "dispositivos"
+test('cerrar sesión en todos lados saca también al otro dispositivo', async ({ browser }) => {
+    const mac = await browser.newPage();
+    const celular = await browser.newPage();
+
+    await mac.goto('/entrar');
+    const correo = await crearCuenta(mac);
+
+    // En el celular entras con la misma cuenta
+    await celular.goto('/entrar');
+    await celular.getByLabel('Correo').fill(correo);
+    await celular.getByLabel('Contraseña').fill(CONTRASENA);
+    await celular.getByRole('button', { name: 'Entrar', exact: true }).click();
+    await expect(celular.getByRole('button', { name: 'Salir' })).toBeVisible();
+
+    // En tu Mac: Ajustes → Cerrar sesión en todos lados
+    await mac.goto('/ajustes');
+    await mac.getByRole('button', { name: 'Cerrar sesión en todos lados' }).click();
+    await expect(mac).toHaveURL(/\/entrar/);
+
+    // El celular todavía tiene su token, pero ya no sirve: al pedir algo, la API dice 401
+    await celular.goto('/pendientes');
+    await expect(celular).toHaveURL(/\/entrar/);
+
+    await mac.close();
+    await celular.close();
+});

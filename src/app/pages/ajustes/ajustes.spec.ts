@@ -133,4 +133,22 @@ describe('Ajustes', () => {
     expect(localStorage.getItem('mi-hub:habitos')).toBeNull();
     expect(localStorage.getItem('mi-hub:inventario')).toBeNull();
   });
+  // 25 E4
+  it('cerrar sesión en todos lados manda POST /yo/cerrar-sesiones y te saca', async () => {
+    localStorage.setItem('mi-hub-sesion', 'abc');
+    await crear();
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const boton = [...pantalla.querySelectorAll('button')].find(b =>
+      b.textContent?.includes('Cerrar sesión en todos lados'),
+    ) as HTMLButtonElement;
+
+    boton.click();
+    const peticion = TestBed.inject(HttpTestingController).expectOne('http://localhost:8000/yo/cerrar-sesiones');
+    expect(peticion.request.method).toBe('POST');
+    peticion.flush(null);
+
+    expect(localStorage.getItem('mi-hub-sesion')).toBeNull();
+    expect(navegar).toHaveBeenCalledWith(['/entrar']);
+  });
 });
