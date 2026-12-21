@@ -15,6 +15,10 @@ class Usuario(SQLModel, table=True):
     id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
     correo: str = Field(max_length=120, unique=True, index=True)
     contrasena_hash: str = Field(max_length=200)
+    # 24 E4: sube 1 cada vez que cambias tu contraseña o cierras sesión en todos lados.
+    # Cada token trae el número que había al entrar: si ya no coincide, ese token no sirve.
+    # server_default: las cuentas que ya existen empiezan en 0 (lo pone la migración)
+    version_sesion: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
 
 
 # 24 E2: las contraseñas que cualquier atacante prueba primero

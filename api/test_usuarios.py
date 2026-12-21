@@ -178,3 +178,19 @@ def test_contrasenas_faciles_no(cliente):
             assert cliente.post("/registro", json=datos).status_code == 422
         cambio = {"actual": "contrasena123", "nueva": "1234567890"}
         assert cliente.put("/yo/contrasena", json=cambio).status_code == 422
+
+
+# 24 E4: al cambiar la contraseña, los tokens de antes dejan de servir (y el nuevo sí)
+def test_cambiar_la_contrasena_cierra_las_sesiones_de_antes(cliente):
+    cambio = {"actual": "contrasena123", "nueva": "nueva-contrasena"}
+    assert cliente.put("/yo/contrasena", json=cambio).status_code == 204
+    assert cliente.get("/yo").status_code == 401
+    datos = {"username": "fede@ejemplo.com", "password": "nueva-contrasena"}
+    token = cliente.post("/token", data=datos).json()["access_token"]
+    cliente.headers["Authorization"] = f"Bearer {token}"
+    assert cliente.get("/yo").status_code == 200
+    
+# 24 E4: cerrar sesión en todos lados
+def test_cerrar_sesiones_en_todos_lados(cliente):
+    assert cliente.post("/yo/cerrar-sesiones").status_code == 204
+    assert cliente.get("/yo").status_code == 401
