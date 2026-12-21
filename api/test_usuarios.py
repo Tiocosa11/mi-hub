@@ -189,7 +189,8 @@ def test_cambiar_la_contrasena_cierra_las_sesiones_de_antes(cliente):
     token = cliente.post("/token", data=datos).json()["access_token"]
     cliente.headers["Authorization"] = f"Bearer {token}"
     assert cliente.get("/yo").status_code == 200
-    
+
+
 # 24 E4: cerrar sesión en todos lados
 def test_cerrar_sesiones_en_todos_lados(cliente):
     assert cliente.post("/yo/cerrar-sesiones").status_code == 204

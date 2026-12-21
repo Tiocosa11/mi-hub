@@ -27,7 +27,7 @@ oauth2 = OAuth2PasswordBearer(tokenUrl="token")  # el token llega en "Authorizat
 
 # 24 E4: el token también lleva "v", la version de sesión del usuario cuando entró
 def crear_token(usuario: Usuario) -> str:
-    vence= datetime.now(UTC) + DURACION_TOKEN
+    vence = datetime.now(UTC) + DURACION_TOKEN
     datos = {"sub": usuario.id, "v": usuario.version_sesion, "exp": vence}
     return jwt.encode(datos, CLAVE_SECRETA, algorithm=ALGORITMO)
 
@@ -40,7 +40,7 @@ def usuario_actual(token: Annotated[str, Depends(oauth2)], session: SessionDep) 
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        #decode revisa la firma y que no haya vencido
+        # decode revisa la firma y que no haya vencido
         datos = jwt.decode(token, CLAVE_SECRETA, algorithms=[ALGORITMO])
         usuario = session.get(Usuario, datos["sub"])
     except (jwt.InvalidTokenError, KeyError):
