@@ -25,9 +25,11 @@ HASH_DE_MENTIRA = hasher.hash("contrasena-de-mentira")
 oauth2 = OAuth2PasswordBearer(tokenUrl="token")  # el token llega en "Authorization: Bearer..."
 
 
-def crear_token(usuario_id: str) -> str:
+# 24 E4: el token también lleva "v", la version de sesión del usuario cuando entró
+def crear_token(usuario: Usuario) -> str:
     vence = datetime.now(UTC) + DURACION_TOKEN
-    return jwt.encode({"sub": usuario_id, "exp": vence}, CLAVE_SECRETA, algorithm=ALGORITMO)
+    datos = {"sub": usuario.id, "v": usuario.version_sesion, "exp": vence}
+    return jwt.encode(datos, CLAVE_SECRETA, algorithm=ALGORITMO)
 
 
 # La dependencia que protege una ruta: si el token no sirve, 401 y la ruta ni corre
@@ -39,11 +41,13 @@ def usuario_actual(token: Annotated[str, Depends(oauth2)], session: SessionDep) 
     )
     try:
         # decode revisa la firma y que no haya vencido
-        usuario_id = jwt.decode(token, CLAVE_SECRETA, algorithms=[ALGORITMO])["sub"]
+        datos = jwt.decode(token, CLAVE_SECRETA, algorithms=[ALGORITMO])
+        usuario = session.get(Usuario, datos["sub"])
     except (jwt.InvalidTokenError, KeyError):
         raise no_autorizado
-    usuario = session.get(Usuario, usuario_id)
-    if usuario is None:
+    # 24 E4: un token de antes de cambiar la contraseña (o de cerrar sesiones) ya no sirve.
+    # Los token que no traen "v" cuentan como 0
+    if usuario is None or datos.get("v", 0) != usuario.version_sesion:
         raise no_autorizado
     return usuario
 

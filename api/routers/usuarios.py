@@ -75,7 +75,7 @@ def entrar(
         intentos_fallidos.setdefault(correo, []).append(datetime.now(UTC))
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos")
     intentos_fallidos.pop(correo, None)  # entró: se borra su cuenta de fallos
-    return {"access_token": crear_token(usuario.id), "token_type": "bearer"}
+    return {"access_token": crear_token(usuario), "token_type": "bearer"}
 
 
 # 20: ¿quién soy? (con el token)
@@ -105,5 +105,14 @@ def cambiar_contrasena(datos: CambioContrasena, session: SessionDep, usuario: Us
     if not hasher.verify(datos.actual, usuario.contrasena_hash):
         raise HTTPException(status_code=400, detail="La contraseña actual no es correcta")
     usuario.contrasena_hash = hasher.hash(datos.nueva)
+    usuario.version_sesion += 1  # 24 E4: los tokens de antes dejan de servir
+    session.add(usuario)
+    session.commit()
+
+
+# 24 E4: cerrar sesión en todos lados (perdiste el celular, o crees que alguien tiene tu token)
+@router.post("/yo/cerrar-sesiones", status_code=204)
+def cerrar_sesiones(session: SessionDep, usuario: UsuarioDep) -> None:
+    usuario.version_sesion += 1
     session.add(usuario)
     session.commit()
