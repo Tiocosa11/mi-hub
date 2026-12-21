@@ -176,4 +176,4 @@ def test_contrasenas_faciles_no(cliente):
             datos = {"correo": "nuevo@ejemplo.com", "contrasena": facil}
             assert cliente.post("/registro", json=datos).status_code == 422
         cambio = {"actual": "contrasena123", "nueva": "1234567890"}
-        assert cliente.put("/yo/contrasena", json =cambio).status_code == 422
+        assert cliente.put("/yo/contrasena", json=cambio).status_code == 422
