@@ -23,7 +23,7 @@ class Usuario(SQLModel, table=True):
 
 # 24 E2: las contraseñas que cualquier atacante prueba primero
 CONTRASENAS_COMUNES = {"password", "password1", "contrasena", "contraseña", "qwerty123"}
-CONTRASENAS_COMUNES |= {"qertyuiop", "abc12345", "abcd1234", "iloveoyou", "abdcefgh"}
+CONTRASENAS_COMUNES |= {"qwertyuiop", "abc12345", "abcd1234", "iloveyou", "abcdefgh"}
 
 
 def revisar_contrasena(contrasena: str) -> str:

@@ -12,7 +12,7 @@ updates:
       todo: # todas en un solo PR, no uno por cada paquete
         patterns: ["*"]
 
-  # Lo de Python (pyproject.toml y uv:lock)
+  # Lo de Python (pyproject.toml y uv.lock)
   - package-ecosystem: "uv"
     directory: "/api"
     schedule:
@@ -20,6 +20,10 @@ updates:
     groups:
       todo:
         patterns: ["*"]
+    # Las versiones mayores (como Angular 21 -> 22) se hacen a mano con ng update
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # Las acciones de tus robots (actions/checkout, setup-uv...)
   - package-ecosystem: "github-actions"
