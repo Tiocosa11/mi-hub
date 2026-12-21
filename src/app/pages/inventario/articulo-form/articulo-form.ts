@@ -1,4 +1,12 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIAS_ARTICULO, CategoriaArticulo } from '../articulo';
@@ -9,9 +17,11 @@ import { ConCambios } from '../sin-guardar-guard'; // E4
   selector: 'app-articulo-form',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './articulo-form.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './articulo-form.css',
 })
-export class ArticuloForm implements ConCambios { // E4: ConCambios
+export class ArticuloForm implements ConCambios {
+  // E4: ConCambios
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly store = inject(InventarioStore);
   private readonly router = inject(Router);
@@ -40,7 +50,7 @@ export class ArticuloForm implements ConCambios { // E4: ConCambios
   private lleno = false;
 
   constructor() {
-    effect (() => {
+    effect(() => {
       const id = this.id();
       if (!id || this.lleno || this.store.cargando()) return; // nuevo, ya lleno, o todavía no llega
       const a = this.store.buscar(id);
@@ -89,7 +99,9 @@ export class ArticuloForm implements ConCambios { // E4: ConCambios
       this.router.navigate(['/inventario', id]);
     } else {
       // 21: el id nlo pone la API. Nos suscribimos, y cuando llega el artículo, vamos a su detalle
-      this.store.agregar(datos).subscribe(nuevo => this.router.navigate(['/inventario', nuevo.id]));
+      this.store
+        .agregar(datos)
+        .subscribe((nuevo) => this.router.navigate(['/inventario', nuevo.id]));
     }
   }
 }

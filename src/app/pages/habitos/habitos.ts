@@ -1,4 +1,11 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Filtro, Habito, HabitoVista } from './habito';
 import { claveFecha, desdeClave, mejorRacha, rachaActual, ultimosDias } from '../../core/fechas';
 import { HabitosStore } from './habitos-store';
@@ -15,6 +22,7 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
   selector: 'app-habitos',
   imports: [HabitoItem, HabitoDetalle, FiltroHabitos, BarraProgreso, Tarjeta, GraficaBarras],
   templateUrl: './habitos.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './habitos.css',
 })
 export class Habitos {
@@ -35,21 +43,21 @@ export class Habitos {
 
   // ESTADO DERIVADO
   protected readonly vista = computed<HabitoVista[]>(() =>
-    this.habitos().map(h => ({
+    this.habitos().map((h) => ({
       ...h,
       hechoHoy: h.completados.includes(this.hoy),
       racha: rachaActual(h.completados),
-    }))
+    })),
   );
 
   protected readonly visibles = computed(() => {
     const f = this.filtro();
-    return this.vista().filter(h =>
-      f === 'todos' ? true : f === 'hechos' ? h.hechoHoy : !h.hechoHoy
+    return this.vista().filter((h) =>
+      f === 'todos' ? true : f === 'hechos' ? h.hechoHoy : !h.hechoHoy,
     );
   });
 
-  protected readonly completadosHoy = computed(() => this.vista().filter(h => h.hechoHoy).length);
+  protected readonly completadosHoy = computed(() => this.vista().filter((h) => h.hechoHoy).length);
 
   protected readonly porcentajeHoy = computed(() => {
     const total = this.habitos().length;
@@ -59,8 +67,8 @@ export class Habitos {
   // 14·E4: qué porcentaje de tus hábitos cumpliste cada uno de los últimos 7 días
   protected readonly barrasSemana = computed<Barra[]>(() => {
     const total = this.habitos().length;
-    return this.semana.map(dia => {
-      const hechos = this.habitos().filter(h => h.completados.includes(dia)).length;
+    return this.semana.map((dia) => {
+      const hechos = this.habitos().filter((h) => h.completados.includes(dia)).length;
       return {
         etiqueta: desdeClave(dia).toLocaleDateString('es-MX', { weekday: 'short' }), // 'lun', 'mar'…
         valor: total === 0 ? 0 : Math.round((hechos / total) * 100),
@@ -73,13 +81,13 @@ export class Habitos {
     source: this.habitos,
     computation: (lista, anterior) => {
       const idAnterior = anterior?.value;
-      if (idAnterior && lista.some(h => h.id === idAnterior)) return idAnterior;
+      if (idAnterior && lista.some((h) => h.id === idAnterior)) return idAnterior;
       return lista[0]?.id ?? null;
     },
   });
 
   protected readonly detalle = computed(() => {
-    const h = this.habitos().find(x => x.id === this.seleccionadoId());
+    const h = this.habitos().find((x) => x.id === this.seleccionadoId());
     if (!h) return null;
     return { ...h, racha: rachaActual(h.completados), mejor: mejorRacha(h.completados) };
   });

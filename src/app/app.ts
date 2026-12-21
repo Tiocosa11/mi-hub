@@ -1,8 +1,8 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PendientesStore } from './pages/pendientes/pendientes-store';
 import { Almacenamiento } from './core/almacenamiento'; // 13·E4
-import {Sesion } from './core/sesion';  // 20
+import { Sesion } from './core/sesion'; // 20
 
 interface Seccion {
   ruta: string;
@@ -16,6 +16,7 @@ type Tema = 'claro' | 'oscuro';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css',
 })
 export class App {
@@ -36,8 +37,8 @@ export class App {
   ];
 
   protected readonly colapsado = signal(false);
-  protected alternarMenu(): void{
-    this.colapsado.update(v => !v);
+  protected alternarMenu(): void {
+    this.colapsado.update((v) => !v);
   }
 
   //13E4: arranca con el tema que se guardó la ultima vez (o claro)
@@ -52,7 +53,7 @@ export class App {
   }
 
   protected alternarTema(): void {
-    this.tema.update(t => (t === 'claro' ? 'oscuro' : 'claro'));
+    this.tema.update((t) => (t === 'claro' ? 'oscuro' : 'claro'));
   }
 
   // 20: salir. Recargar la página borra de la memoria los datos de tu cuenta,

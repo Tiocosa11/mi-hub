@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core'; // E2: inject · E3: signal
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core'; // E2: inject · E3: signal
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http'; // E4: HttpClient
 import { Tarjeta } from '../../shared/tarjeta/tarjeta';
@@ -17,6 +17,7 @@ import {
   selector: 'app-dashboard',
   imports: [Tarjeta, DecimalPipe, DatePipe],
   templateUrl: './dashboard.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.css',
 })
 export class Dashboard {
@@ -56,7 +57,7 @@ export class Dashboard {
     this.cambioCargando.set(true);
     this.cambioError.set(false);
     this.http.get<RespuestaCambio>(URL_CAMBIO).subscribe({
-      next: datos => {
+      next: (datos) => {
         this.cambioDatos.set(datos);
         this.cambioCargando.set(false);
       },

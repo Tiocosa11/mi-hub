@@ -1,9 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-proximamente',
   imports: [],
   templateUrl: './proximamente.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './proximamente.css',
 })
 export class Proximamente {

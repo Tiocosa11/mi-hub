@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GastosStore } from '../gastos/gastos-store';
 import { HabitosStore } from '../habitos/habitos-store';
@@ -28,9 +35,10 @@ export function normalizar(texto: string): string {
   selector: 'app-buscar',
   imports: [RouterLink],
   templateUrl: './buscar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './buscar.css',
 })
-export class Buscar{
+export class Buscar {
   // Los cuatro stores: el buscador solo LEE de ellos
   private readonly gastos = inject(GastosStore);
   private readonly habitos = inject(HabitosStore);
@@ -47,7 +55,7 @@ export class Buscar{
   // 14E2: cada letra también va a la URL, sin llenar el historial
   protected escribir(texto: string): void {
     this.busqueda.set(texto);
-    this.router.navigate([], { queryParams: { q: texto || null }, replaceUrl: true});
+    this.router.navigate([], { queryParams: { q: texto || null }, replaceUrl: true });
   }
 
   // ¿Ya escribió lo suficiente para buscar?
@@ -57,15 +65,15 @@ export class Buscar{
     if (!this.buscando()) return [];
     const q = normalizar(this.busqueda().trim());
     // ¿Alguno de estos textos contiene lo que buscan?
-    const coincide = (...textos: string[]) => textos.some(t => normalizar(t).includes(q));
+    const coincide = (...textos: string[]) => textos.some((t) => normalizar(t).includes(q));
 
     const grupos: Grupo[] = [
       {
         titulo: 'Gastos',
         resultados: this.gastos
           .gastos()
-          .filter(g => coincide(g.concepto))
-          .map(g => ({
+          .filter((g) => coincide(g.concepto))
+          .map((g) => ({
             texto: g.concepto,
             detalle: `$${g.monto.toFixed(2)} · ${g.fecha}`,
             ruta: ['/gastos'],
@@ -76,27 +84,41 @@ export class Buscar{
         titulo: 'Hábitos',
         resultados: this.habitos
           .habitos()
-          .filter(h => coincide(h.nombre))
-          .map(h => ({ texto: h.nombre, detalle: `${h.completados.length} días cumplidos`, ruta: ['/habitos'] })),
+          .filter((h) => coincide(h.nombre))
+          .map((h) => ({
+            texto: h.nombre,
+            detalle: `${h.completados.length} días cumplidos`,
+            ruta: ['/habitos'],
+          })),
       },
       {
         titulo: 'Pendientes',
         resultados: this.pendientes
           .lista()
-          .filter(p => coincide(p.texto))
-          .map(p => ({ texto: p.texto, detalle: p.hecho ? 'Hecho' : 'Por hacer', ruta: ['/pendientes', p.id] })),
+          .filter((p) => coincide(p.texto))
+          .map((p) => ({
+            texto: p.texto,
+            detalle: p.hecho ? 'Hecho' : 'Por hacer',
+            ruta: ['/pendientes', p.id],
+          })),
       },
       {
         titulo: 'Inventario',
         resultados: this.inventario
           .articulos()
-          .filter(a => coincide(a.nombre, a.ubicacion))
-          .map(a => ({ texto: a.nombre, detalle: `${a.cantidad} · ${a.ubicacion}`, ruta: ['/inventario', a.id] })),
+          .filter((a) => coincide(a.nombre, a.ubicacion))
+          .map((a) => ({
+            texto: a.nombre,
+            detalle: `${a.cantidad} · ${a.ubicacion}`,
+            ruta: ['/inventario', a.id],
+          })),
       },
     ];
     // Solo las secciones que encontraron algo
-    return grupos.filter(g => g.resultados.length > 0);
+    return grupos.filter((g) => g.resultados.length > 0);
   });
 
-  protected readonly total = computed(() => this.grupos().reduce((suma, g) => suma + g.resultados.length, 0));
+  protected readonly total = computed(() =>
+    this.grupos().reduce((suma, g) => suma + g.resultados.length, 0),
+  );
 }

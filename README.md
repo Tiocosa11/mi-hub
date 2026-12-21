@@ -18,7 +18,7 @@ Mi tablero personal: un frontend en **Angular 21** y una API en **Python (FastAP
 
 ## Cómo correrlo en tu Mac
 
-Necesitas **Node 20.19** o más nuevo y **uv** (para Python). Se usan **dos terminales**, una para cada parte.
+Necesitas **Node 22.22** o más nuevo (lo pide Angular 22) o más nuevo y **uv** (para Python). Se usan **dos terminales**, una para cada parte.
 
 ### Terminal 1: la API (dentro de `mi-hub/api`)
 

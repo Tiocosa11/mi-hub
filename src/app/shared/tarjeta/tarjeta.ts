@@ -1,9 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-tarjeta',
   templateUrl: './tarjeta.html',
-  styleUrl: './tarjeta.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './tarjeta.css',
 })
 export class Tarjeta {
   readonly titulo = input('');

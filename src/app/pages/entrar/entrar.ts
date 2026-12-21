@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { InventarioStore } from '../inventario/inventario-store'; // 21
   selector: 'app-entrar',
   imports: [ReactiveFormsModule],
   templateUrl: './entrar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './entrar.css',
 })
 export class Entrar {
@@ -30,14 +31,14 @@ export class Entrar {
 
   // 20 E2: a dónde ibas antes de que te mandar aquí (llega de la URL: ?volver=/gastos)
   readonly volver = input<string>();
-  
+
   protected readonly form = this.fb.group({
     correo: ['', [Validators.required, Validators.email]],
     contrasena: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   protected cambiarModo(): void {
-    this.modo.update(m => (m === 'entrar' ? 'registro' : 'entrar'));
+    this.modo.update((m) => (m === 'entrar' ? 'registro' : 'entrar'));
     this.error.set('');
   }
 
@@ -58,11 +59,11 @@ export class Entrar {
       next: () => this.entrar(correo, contrasena), // recién creada la cuenta, entras solo
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
-    const mensajes: Record<number, string> = {
-      409: 'Ya hay una cuenta con ese correo.',
-      422: 'Esa contraseña es muy fácil de adivinar. Usa otra.', // 24 E2
-    };
-    this.error.set(mensajes[e.status] ?? 'No se pudo crear la cuenta.');
+        const mensajes: Record<number, string> = {
+          409: 'Ya hay una cuenta con ese correo.',
+          422: 'Esa contraseña es muy fácil de adivinar. Usa otra.', // 24 E2
+        };
+        this.error.set(mensajes[e.status] ?? 'No se pudo crear la cuenta.');
       },
     });
   }
@@ -80,7 +81,11 @@ export class Entrar {
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
         // 20 E3: 429 = la API te frenó por demasiados intentos
-        this.error.set(e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : 'Correo o contraseña incorrectos.');
+        this.error.set(
+          e.status === 429
+            ? 'Demasiados intentos. Espera unos minutos.'
+            : 'Correo o contraseña incorrectos.',
+        );
       },
     });
   }
