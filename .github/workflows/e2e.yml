@@ -1,0 +1,47 @@
+# 25 E3: el robot usa tu Hub como tú: tu API y Postgres en Docker, y un navegador de verdad
+name: Pruebas de punta a punta
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar el navegador (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: Prender la API y Postgres
+        run: |
+          cp .env.example .env
+          docker compose up --build --detach --wait
+
+      - name: Correr las pruebas de punta a punta
+        run: npx playwright test
+
+      # Si algo falló, guarda el reporte con las "películas" para que lo veas
+      - name: Guardar el reporte
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-playwright
+          path: playwright-report/
+          retention-days: 7
