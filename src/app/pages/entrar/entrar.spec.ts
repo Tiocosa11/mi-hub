@@ -82,4 +82,14 @@ describe('Entrar', () => {
     await fixture.whenStable();
     expect(pantalla.textContent).toContain('Demasiados intentos. Espera unos minutos.');
   });
+  // 24 E2: la API no acepta contraseñas fáciles (422), y el Hub lo dice
+  it('al crear cuenta con una contraseña fácil, lo dice', async () => {
+    (pantalla.querySelector('button.cambiar') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    await escribir('nuevo@ejemplo.com', '12345678');
+    const registro = api.expectOne('http://localhost:8000/registro');
+    registro.flush({}, { status: 422, statusText: 'Unprocessable Entity' });
+    await fixture.whenStable();
+    expect(pantalla.textContent).toContain('Esa contraseña es muy fácil de adivinar. Usa otra.');
+  });
 });
