@@ -44,6 +44,10 @@ export class Sesion {
     borrarCuenta(): Observable<unknown> {
         return this.http.delete(`${environment.apiUrl}/yo`);
     }
+    // 25 E4: la API invalida TODOS tus tokens (módulo 24): en este y en cualquier otro dispositivo
+    cerrarSesiones(): Observable<unknown> {
+        return this.http.post(`${environment.apiUrl}/yo/cerrar-sesiones`, {});
+    }
 
     salir(): void{
         localStorage.removeItem(CLAVE);

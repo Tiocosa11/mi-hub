@@ -52,6 +52,9 @@
 
     <!-- 20 E4: pregunta "¿Seguro?" antes (el botón del Módulo 6) -->
     <app-tarjeta titulo="Tu cuenta">
+        <!-- 25 E4-->
+         <p>¿Perdiste tu celular o crees que alguien tiene tu sesión? Ciérrala en todos lados.</p>
+         <button type="button" (click)="cerrarSesiones()">Cerrar sesión en todos lados</button>
         <p>Borra tu cuenta, con todos tus pendientes y gastos de tu API. No se puede deshacer.</p>
         <app-boton-confirmar texto="Borrar mi cuenta" textoConfirmar="Sí, borrar todo" (confirmado)="borrarCuenta()" />
     </app-tarjeta>
