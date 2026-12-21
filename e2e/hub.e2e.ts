@@ -79,3 +79,20 @@ test('cada quien ve solo lo suyo', async ({ browser }) => {
     await fede.close();
     await ana.close();
   });
+
+// 25 E1: un gasto se guarda y suma al total del mes
+test('un gasto se guarda y se suma al total del mes', async ({ page }) => {
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    await page.goto('/gastos');
+
+    // En Gastos hay dos "Categoria"(la del formulario y la del filtro): buscamos solo en el formulario
+    const formulario = page.locator('form');
+    await formulario.getByLabel('Concepto').fill('Tacos');
+    await formulario.getByLabel('Monto').fill('85.50');
+    await formulario.getByLabel('Categoría').selectOption({ label: 'Alimentos' });
+    await formulario.getByRole('button', { name: 'Guardar gasto' }).click();
+
+    await expect(page.getByRole('button', { name: 'Tacos' })).toBeVisible();
+    await expect(page.getByText('Este mes llevas')).toContainText('85.50');
+});
