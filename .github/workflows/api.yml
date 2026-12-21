@@ -39,6 +39,10 @@ jobs:
           uv run ruff check
           uv run ruff format --check
 
+      # 24 E3: ¿Alguna de rus dependencias tiene una falla de seguridad conocida? Si sí, rojo
+      - name: Buscar fallas conocidas en las dependencias
+        run: uv run --with pip-audit pip-audit
+
       - name: Correr las pruebas
         run: uv run pytest
 
