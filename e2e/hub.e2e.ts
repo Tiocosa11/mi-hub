@@ -96,3 +96,26 @@ test('un gasto se guarda y se suma al total del mes', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Tacos' })).toBeVisible();
     await expect(page.getByText('Este mes llevas')).toContainText('85.50');
 });
+
+// 25 E2: el inventario, de punta a punta (con ayuda de codegen)
+test('un artículo nuevo te lleva a su detalle, y el +1 se queda al recargar', async ({ page }) => {
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    await page.goto('/inventario');
+  
+    await page.getByRole('link', { name: '+ Nuevo artículo' }).click();
+    await page.getByLabel('Nombre').fill('Café');
+    await page.getByLabel('Cantidad').fill('2');
+    await page.getByLabel('Avísame cuando queden').fill('1');
+    await page.getByRole('button', { name: 'Agregar al inventario' }).click();
+    await expect(page.getByRole('heading', { name: 'Café' })).toBeVisible();
+  
+    await page.getByRole('link', { name: '← Todo el inventario' }).click();
+    const fila = page.getByRole('listitem').filter({ hasText: 'Café' });
+    await fila.getByRole('button', { name: '+' }).click();
+    await expect(fila.locator('strong')).toHaveText('3');
+  
+    await page.reload();
+    await expect(fila.locator('strong')).toHaveText('3');
+  });
+  
