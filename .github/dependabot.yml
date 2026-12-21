@@ -1,0 +1,34 @@
+# 24 E3: Dependabot revisa cada semana si salieron versiones nuevas de tus dependencias
+# (sobre todo las que arreglan fallas de seguridad) y te abre un PR para actualizar.
+# Tú solo revisas que los robots estén en verde y haces merge
+version: 2
+updates:
+  # Angular y lo demás de package.json
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      todo: # todas en un solo PR, no uno por cada paquete
+        patterns: ["*"]
+
+  # Lo de Python (pyproject.toml y uv:lock)
+  - package-ecosystem: "uv"
+    directory: "/api"
+    schedule:
+      interval: "weekly"
+    groups:
+      todo:
+        patterns: ["*"]
+
+  # Las acciones de tus robots (actions/checkout, setup-uv...)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # La imagen base de tu Dockerfile (python:3.13-slim) y la de uv
+  - package-ecosystem: "docker"
+    directory: "/api"
+    schedule:
+      interval: "weekly"
