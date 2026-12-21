@@ -168,3 +168,12 @@ def test_borrar_la_cuenta_borra_todo_lo_tuyo_y_nada_de_otros(cliente):
     assert cliente.delete("/yo").status_code == 204
     assert cliente.get("/yo").status_code == 401  # tu token ya no sirve: tu cuenta no existe
     assert [p["texto"] for p in ana.get("/pendientes").json()] == ["De Ana"]  # lo de Ana, intacto
+
+# 24 E2: las contraseñas que se adivinan en segundos no se aceptan
+def test_contrasenas_faciles_no(cliente):
+    for facil in ["12345678", "Password", "qwerty123"]:
+        for facil in ["12345678", "Password", "qwerty123"]:
+            datos = {"correo": "nuevo@ejemplo.com", "contrasena": facil}
+            assert cliente.post("/registro", json=datos).status_code == 422
+        cambio = {"actual": "contrasena123", "nueva": "1234567890"}
+        assert cliente.put("/yo/contrasena", json =cambio).status_code == 422

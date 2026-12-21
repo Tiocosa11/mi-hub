@@ -4,7 +4,7 @@ from datetime import date
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import ConfigDict, EmailStr
+from pydantic import ConfigDict, EmailStr, field_validator
 from sqlmodel import Field, Relationship, SQLModel
 
 # ======== Usuarios ========
@@ -16,11 +16,26 @@ class Usuario(SQLModel, table=True):
     correo: str = Field(max_length=120, unique=True, index=True)
     contrasena_hash: str = Field(max_length=200)
 
+# 24 E2: las contraseñas que cualquier atacante prueba primero
+CONTRASENAS_COMUNES = {"password", "password1", "contrasena", "contraseña", "qwerty123"}
+CONTRASENAS_COMUNES |= {"qertyuiop", "abc12345", "abcd1234", "iloveoyou", "abdcefgh"}
+
+def revisar_contrasena(contrasena: str) -> str:
+    # Solo numeros (12345678, una fecha) o de la lista: se adivinan en segundos
+    if contrasena.isdigit() or contrasena.lower() in CONTRASENAS_COMUNES: 
+        raise ValueError("Esa contraseña es muy fácil de adivinar")
+    return contrasena
 
 # 20: lo que llega al crear una cuenta
 class NuevoUsuario(SQLModel):
-    correo: EmailStr = Field(max_length=120)
-    contrasena: str = Field(min_length=8, max_length=100)
+    correo : EmailStr = Field(max_length=120)
+    contrasena: str = Field(min_length = 8, max_length =100)
+    
+    # 24 E2: además del largo, que no sea de las fáciles (Si lo es: 422)
+    @field_validator("contrasena")
+    @classmethod
+    def no_tan_facil(cls, valor: str) -> str:
+        return revisar_contrasena(valor)
 
 
 # 20: lo que la API enseña de un usuario (sin el hash)
@@ -33,6 +48,12 @@ class UsuarioPublico(SQLModel):
 class CambioContrasena(SQLModel):
     actual: str
     nueva: str = Field(min_length=8, max_length=100)
+    
+    # 24 E2: la nueva tampoco puede ser de las fáciles
+    @field_validator("nueva")
+    @classmethod
+    def no_tan_facil(cls, valor: str) -> str:
+        return revisar_contrasena(valor)
 
 
 # ======== Pendientes ========

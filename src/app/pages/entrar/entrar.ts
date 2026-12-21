@@ -58,7 +58,11 @@ export class Entrar {
       next: () => this.entrar(correo, contrasena), // recién creada la cuenta, entras solo
       error: (e: HttpErrorResponse) => {
         this.enviando.set(false);
-        this.error.set(e.status === 409 ? 'Ya hay una cuenta con ese correo.' : 'No se pudo crear la cuenta.');
+    const mensajes: Record<number, string> = {
+      409: 'Ya hay una cuenta con ese correo.',
+      422: 'Esa contraseña es muy fácil de adivinar. Usa otra.', // 24 E2
+    };
+    this.error.set(mensajes[e.status] ?? 'No se pudo crear la cuenta.');
       },
     });
   }
