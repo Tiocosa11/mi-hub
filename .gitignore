@@ -46,3 +46,8 @@ Thumbs.db
 # 23 E1: las contraseñas de Docker en tu Mac ( se copian de 
 # .env.example )
 .env
+
+# 25: lo que Playwright genera al correr (reportes y "películas" de las pruebas)
+/test-results/
+/playwright-report/
+/blob-report/

@@ -1,0 +1,81 @@
+// 25: pruebas de punta a punta. El hub de verdad, en un navegador de verdad, contra tu API de verdad
+import { expect, Page, test } from '@playwright/test';
+
+const CONTRASENA = 'contrasena-de-prueba-123';
+
+// Un correo que no existe todavía: así cada prueba empieza con una cuenta nueva y vacía
+function correoNuevo(): string {
+    return `e2e-${Date.now()}-${Math.floor(Math.random() * 10000)}@ejemplo.com`;
+}
+
+// Crea una cuenta desde la pantalla de entrar. Al crearla, el Hub entra solo
+async function crearCuenta(page: Page, correo = correoNuevo()): Promise<string> {
+    await page.getByRole('button', { name: '¿No tienes cuenta? Crea una' }).click();
+    await page.getByLabel('Correo').fill(correo);
+    await page.getByLabel('Contraseña').fill(CONTRASENA);
+    await page.getByRole('button', { name: 'Crear cuenta' }).click();
+    await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
+    return correo;
+}
+
+test('sin sesión te manda a entrar, y al entrar te regresa a donde ibas', async ({ page }) => {
+    await page.goto('/gastos');
+    await expect(page).toHaveURL(/\/entrar\?volver=/);
+    await crearCuenta(page);
+    await expect(page).toHaveURL('/gastos');
+});
+
+test('un pendiente se agrega, se marca y sigue ahí después de recargar', async ({ page }) => {
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    await page.goto('/pendientes');
+
+    await page.getByPlaceholder('Nuevo pendiente'). fill('Pagar la luz');
+    await page.getByRole('button', { name: 'Agregar' }).click();
+    await page.getByRole('checkbox', { name: 'Marcar Pagar la luz' }).check();
+    await expect(page.getByText('Por hacer: 0 · Hechos: 1')).toBeVisible();
+
+
+    await page.reload();
+    await expect(page.getByRole('checkbox', { name: 'Marcar Pagar la luz' })).toBeChecked();
+});
+
+test('un pendiente con HTML se ve como texto (XSS, módulo 24)', async ({ page }) => {
+    let huboAlerta = false;
+    page.on('dialog', async (dialogo) => {
+        huboAlerta = true;
+        await dialogo.dismiss();
+    });
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    await page.goto('/pendientes');
+
+    const malo = '<img src=x onerror=alert(1)>';
+    await page.getByPlaceholder('Nuevo pendiente').fill(malo);
+    await page.getByRole('button', { name: 'Agregar' }).click();
+    await expect(page.getByText(malo)).toBeVisible(); // se ve el texto tal cual
+    await expect(page.locator('main img')).toHaveCount(0); // y no hay ninguna imágen
+    expect(huboAlerta).toBe(false);
+});
+
+test('cada quien ve solo lo suyo', async ({ browser }) => {
+    // Dos navegadores separados, como dos personas en dos computadoras
+    const fede = await browser.newPage();
+    const ana = await browser.newPage();
+  
+    await fede.goto('/entrar');
+    await crearCuenta(fede);
+    await fede.goto('/pendientes');
+    await fede.getByPlaceholder('Nuevo pendiente').fill('Secreto de Fede');
+    await fede.getByRole('button', { name: 'Agregar' }).click();
+    await expect(fede.getByText('Secreto de Fede')).toBeVisible();
+  
+    await ana.goto('/entrar');
+    await crearCuenta(ana);
+    await ana.goto('/pendientes');
+    await expect(ana.getByText('No tienes pendientes. ¡Bien!')).toBeVisible();
+    await expect(ana.getByText('Secreto de Fede')).toHaveCount(0);
+  
+    await fede.close();
+    await ana.close();
+  });
