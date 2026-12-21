@@ -75,6 +75,15 @@ ng test --watch=false
 # Python (dentro de mi-hub/api). Usan una base de datos en memoria, no tocan la tuya
 uv run pytest
 ```
+## Pruebas de punta a punta (Playwright)
+
+Un robot usa tu Hub en un navegador de verdad, contra tu API de verdad. Con la API prendida (`docker compose up -d -- wait`), dentro de `mi-hub`:
+
+```bash
+npx playwright test        # corre todas (prende ng serve solo si no está prendido)
+npx playwright test --ui   # las ves correr, paso por paso
+npx playwright show-report # el reporte de la última vez
+```
 
 ## Atacar tu propia API (hacking ético)
 
