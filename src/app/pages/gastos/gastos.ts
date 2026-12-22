@@ -7,12 +7,13 @@ import {
   signal,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals'; // 27 E2
 import { Router } from '@angular/router';
 import { claveFecha, desdeClave } from '../../core/fechas';
 import { CATEGORIAS, Categoria, Gasto } from './gasto';
 import { GastosStore } from './gastos-store';
-import { noFutura } from './validadores';
+import { noFutura } from './validadores'; // 27 E2: ahora es una regla de Signal Forms
+import { mensajeError } from '../../shared/mensaje-error'; // 27 E2
 import { NombreCategoriaPipe } from './nombre-categoria-pipe';
 import { MontoAlto } from '../../shared/monto-alto';
 import { FechaRelativaPipe } from '../../shared/fecha-relativa-pipe';
@@ -23,7 +24,8 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
 @Component({
   selector: 'app-gastos',
   imports: [
-    ReactiveFormsModule,
+    FormField, // 27 E2
+    FormRoot, // 27 E2
     CurrencyPipe,
     PercentPipe,
     DatePipe,
@@ -39,24 +41,35 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
 })
 export class Gastos {
   // =============== Dependencias ===============
-  private readonly fb = inject(NonNullableFormBuilder);
   protected readonly store = inject(GastosStore);
 
   protected readonly categorias = CATEGORIAS;
 
-  // El formulario
-  // Cada campo: [valor inicial, reglas]
-  protected readonly form = this.fb.group({
-    concepto: ['', [Validators.required, Validators.maxLength(60)]],
-    monto: this.fb.control<number | null>(null, [Validators.required, Validators.min(0.01)]),
-    categoria: this.fb.control<Categoria>('comida', Validators.required),
-    fecha: [claveFecha(new Date()), [Validators.required, noFutura]],
-  });
+  // 27 E2: el formulario vacío. Es función para que la fecha sea la de HOY cada vez que se llama
+  private vacio() {
+    return {
+      concepto: '',
+      monto: null as number | null,
+      categoria: 'comida' as Categoria,
+      fecha: claveFecha(new Date()),
+    };
+  }
+  protected readonly gasto = signal(this.vacio());
+  protected readonly form = form(
+    this.gasto,
+    (g) => {
+      required(g.concepto, { message: 'Escribe en qué gastaste.' });
+      maxLength(g.concepto, 60, { message: 'Máximo 60 caracteres.' });
+      required(g.monto, { message: 'Escribe cuánto gastaste.' });
+      min(g.monto, 0.01, { message: 'Tiene que ser mayor que 0.' });
+      required(g.fecha, { message: 'Elige una fecha.' });
+      noFutura(g.fecha); // 27 E2: tu regla
+    },
+    { name: 'gasto', submission: { action: async () => this.guardar() } },
+  );
+  protected readonly mensajeError = mensajeError;
   // Si estamos editando, el id del gasto, si no, null
   protected readonly editandoId = signal<string | null>(null);
-
-  // ¿Ya intentó guardar? Para mostrar todos los errores aunque no haya tocado los campos
-  protected readonly enviado = signal(false);
 
   // ============= Filtros (estado de pantalla) ==========
   // Llega de la URL: /gastos?mes=2026-10 (gracias a withComponentInputBiding)
@@ -135,17 +148,9 @@ export class Gastos {
     if (m.total > 0) this.cambiarMes(m.mes);
   }
 
-  // ¿Mostramos el error de este campo?
-  protected mostrarError(campo: 'concepto' | 'monto' | 'categoria' | 'fecha'): boolean {
-    const control = this.form.controls[campo];
-    return control.invalid && (control.touched || this.enviado());
-  }
-  // Guardar
-  protected guardar(): void {
-    this.enviado.set(true);
-    if (this.form.invalid) return;
-
-    const { concepto, monto, categoria, fecha } = this.form.getRawValue();
+  // Guardar (27 E2: solo llega aquí si todo es válido)
+  private guardar(): void {
+    const { concepto, monto, categoria, fecha } = this.gasto();
     const datos = { concepto: concepto.trim(), monto: monto ?? 0, categoria, fecha };
 
     const id = this.editandoId();
@@ -160,7 +165,7 @@ export class Gastos {
   // Llena el formulario con un gasto existente
   protected editar(g: Gasto): void {
     this.editandoId.set(g.id);
-    this.form.setValue({
+    this.gasto.set({
       concepto: g.concepto,
       monto: g.monto,
       categoria: g.categoria,
@@ -171,7 +176,6 @@ export class Gastos {
   // Llena el formulario con un gasto existente
   protected cancelar(): void {
     this.editandoId.set(null);
-    this.form.reset();
-    this.enviado.set(false);
+    this.form().reset(this.vacio()); // 27 E2: limpia los campos y olvida que los tocaste
   }
 }
