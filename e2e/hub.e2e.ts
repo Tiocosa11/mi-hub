@@ -145,3 +145,12 @@ test('cerrar sesión en todos lados saca también al otro dispositivo', async ({
     await mac.close();
     await celular.close();
 });
+
+// 26 E4: Ajustes dice qué version es tu Hub, y con qué Angular está hecho
+test('Ajustes dice la versión del Hub y la de Angular', async ({ page }) => {
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    await page.goto('/ajustes');
+
+    await expect(page.getByText(/Mi Hub 1\.0\.0 · hecho con Angular 22\./)).toBeVisible();
+})

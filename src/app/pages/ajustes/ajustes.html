@@ -59,6 +59,11 @@
         <app-boton-confirmar texto="Borrar mi cuenta" textoConfirmar="Sí, borrar todo" (confirmado)="borrarCuenta()" />
     </app-tarjeta>
 
+    <!-- 26 E4-->
+     <app-tarjeta titulo="Acerca de">
+        <p>Mi Hub {{ versionHub }} · hecho con Angular {{ versionAngular }}</p>
+     </app-tarjeta>
+
     @if (mensaje()) {
     <p class="mensaje">{{ mensaje() }}</p>
     }

@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, VERSION, inject, signal } from '@angular/core';
+import { version } from '../../../../package.json'; // 26 E4: solo la versión, no todo el archivo
 import { Router } from '@angular/router'; // 20 E4
 import { Almacenamiento } from '../../core/almacenamiento';
 import { claveFecha } from '../../core/fechas';
@@ -24,6 +25,9 @@ export class Ajustes {
   private readonly almacenamiento = inject(Almacenamiento);
   private readonly pendientes = inject(PendientesStore); // 17E4
   protected readonly mensaje = signal('');
+  // 26 E4: "Acerca de": la versión de tu Hub (package.json) y la de Angular
+  protected readonly versionHub = version;
+  protected readonly versionAngular = VERSION.full;
 
   // 17 E4: los pendientes que quedaron en localStorage de antes del Módulo 17
   protected readonly viejos = signal(this.almacenamiento.leer<Pendiente[]>('pendientes', []));
