@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router'; // 20 E4
 import { Almacenamiento } from '../../core/almacenamiento';
 import { claveFecha } from '../../core/fechas';
@@ -18,6 +18,7 @@ import { BotonConfirmar } from '../../shared/boton-confirmar/boton-confirmar'; /
   selector: 'app-ajustes',
   imports: [Tarjeta, BotonConfirmar],
   templateUrl: './ajustes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ajustes.css',
 })
 export class Ajustes {
@@ -30,22 +31,27 @@ export class Ajustes {
 
   // 17 E4: sube los que faltan a la API (los hechos no) y los quita de localStorage
   protected subirViejos(): void {
-    const porSubir = this.viejos().filter(p => !p.hecho);
-    porSubir.forEach(p => this.pendientes.agregar(p.texto));
+    const porSubir = this.viejos().filter((p) => !p.hecho);
+    porSubir.forEach((p) => this.pendientes.agregar(p.texto));
     this.almacenamiento.borrar('pendientes');
     this.viejos.set([]);
     this.mensaje.set(`Listo: subiste ${porSubir.length} pendienetes a tu API.`);
   }
 
-  // 19 E3: los gastos que quedaron en localStorage de antes del Módulo 19 
+  // 19 E3: los gastos que quedaron en localStorage de antes del Módulo 19
   private readonly gastos = inject(GastosStore);
   protected readonly gastosViejos = signal(this.almacenamiento.leer<Gasto[]>('gastos', []));
   protected readonly gastosSubidos = signal(false);
 
   // Primero los sube (sin el id: la API le pone uno nuevo)...
   protected subirGastosViejos(): void {
-    this.gastosViejos().forEach(g =>
-      this.gastos.agregar({ concepto: g.concepto, monto: g.monto, categoria: g.categoria, fecha: g.fecha }),
+    this.gastosViejos().forEach((g) =>
+      this.gastos.agregar({
+        concepto: g.concepto,
+        monto: g.monto,
+        categoria: g.categoria,
+        fecha: g.fecha,
+      }),
     );
     this.gastosSubidos.set(true);
     this.mensaje.set(`Mandaste ${this.gastosViejos().length} gastos a tu API.`);
@@ -63,20 +69,34 @@ export class Ajustes {
   private readonly habitos = inject(HabitosStore);
   private readonly inventario = inject(InventarioStore);
   protected readonly habitosViejos = signal(this.almacenamiento.leer<Habito[]>('habitos', []));
-  protected readonly articulosViejos = signal(this.almacenamiento.leer<Articulo[]>('inventario', []));
+  protected readonly articulosViejos = signal(
+    this.almacenamiento.leer<Articulo[]>('inventario', []),
+  );
   protected readonly restoSubido = signal(false);
 
   // Igual que con los gastos: primero los sube...
   protected subirResto(): void {
-    const habitos = this.habitosViejos().map(h => ({ nombre: h.nombre, creado: h.creado, completados: h.completados }));
+    const habitos = this.habitosViejos().map((h) => ({
+      nombre: h.nombre,
+      creado: h.creado,
+      completados: h.completados,
+    }));
     if (habitos.length > 0) this.habitos.importar(habitos).subscribe();
-    this.articulosViejos().forEach(a =>
+    this.articulosViejos().forEach((a) =>
       this.inventario
-        .agregar({ nombre: a.nombre, categoria: a.categoria, cantidad: a.cantidad, minimo: a.minimo, ubicacion: a.ubicacion })
-        .subscribe()
+        .agregar({
+          nombre: a.nombre,
+          categoria: a.categoria,
+          cantidad: a.cantidad,
+          minimo: a.minimo,
+          ubicacion: a.ubicacion,
+        })
+        .subscribe(),
     );
     this.restoSubido.set(true);
-    this.mensaje.set(`Mandaste ${habitos.length} hábitos y ${this.articulosViejos().length} artículos a tu API.`);
+    this.mensaje.set(
+      `Mandaste ${habitos.length} hábitos y ${this.articulosViejos().length} artículos a tu API.`,
+    );
   }
 
   // ...y solo cuando tú ya los viste, los borra de este navegador
@@ -101,7 +121,7 @@ export class Ajustes {
       error: () => this.mensaje.set('No se pudo borrar tu cuenta.'),
     });
   }
-  
+
   // 25 E4: cerrar sesión en todos lados. Aquí también: este token ya no sirve
   protected cerrarSesiones(): void {
     this.sesion.cerrarSesiones().subscribe({
@@ -145,6 +165,4 @@ export class Ajustes {
       caja.value = '';
     }
   }
-
-
-} 
+}

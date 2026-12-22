@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PendientesStore } from './pendientes-store';
 
@@ -6,6 +6,7 @@ import { PendientesStore } from './pendientes-store';
   selector: 'app-pendientes',
   imports: [RouterLink],
   templateUrl: './pendientes.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './pendientes.css',
 })
 export class Pendientes {
@@ -14,6 +15,6 @@ export class Pendientes {
 
   protected agregar(input: HTMLInputElement): void {
     this.store.agregar(input.value);
-    input.value= '';
+    input.value = '';
   }
 }
