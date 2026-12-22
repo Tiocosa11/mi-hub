@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core'; // E4: ya no se usa signal
+import { Component, computed, inject, input } from '@angular/core'; // E4: ya no se usa signal
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Articulo, NOMBRE_CATEGORIA } from '../articulo'; // E3: Articulo
@@ -9,7 +9,6 @@ import { BotonConfirmar } from '../../../shared/boton-confirmar/boton-confirmar'
   selector: 'app-articulo-detalle',
   imports: [RouterLink, DatePipe, BotonConfirmar],
   templateUrl: './articulo-detalle.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './articulo-detalle.css',
 })
 export class ArticuloDetalle {

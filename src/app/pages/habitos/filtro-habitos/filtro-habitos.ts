@@ -1,10 +1,9 @@
-import { Component, model, ChangeDetectionStrategy } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { Filtro } from '../habito';
 
 @Component({
   selector: 'app-filtro-habitos',
   templateUrl: './filtro-habitos.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './filtro-habitos.css',
 })
 export class FiltroHabitos {

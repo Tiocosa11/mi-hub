@@ -1,9 +1,8 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-barra-progreso',
   templateUrl: './barra-progreso.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './barra-progreso.css',
 })
 export class BarraProgreso {

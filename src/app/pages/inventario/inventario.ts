@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CATEGORIAS_ARTICULO, NOMBRE_CATEGORIA } from './articulo';
 import { InventarioStore } from './inventario-store';
@@ -7,7 +7,6 @@ import { InventarioStore } from './inventario-store';
   selector: 'app-inventario',
   imports: [RouterLink],
   templateUrl: './inventario.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inventario.css',
 })
 export class Inventario {

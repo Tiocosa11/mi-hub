@@ -1,11 +1,10 @@
-import { Component, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 
 // Un botón que pregunta "¿Seguro?" antes de hacer algo que no se puede deshacer.
 // Uso: <app-boton-confirmar (confirmado)="eliminar()" />
 @Component({
   selector: 'app-boton-confirmar',
   templateUrl: './boton-confirmar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './boton-confirmar.css',
 })
 export class BotonConfirmar {
