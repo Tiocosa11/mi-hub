@@ -4,26 +4,34 @@
   <form class="tarjeta" [formRoot]="form">
     <label class="campo">
       <span>Correo</span>
-      <input type="email" [formField]="form.correo" autocomplete="username"/>
+      <input type="email" [formField]="form.correo" autocomplete="username" />
       @if (mensajeError(form.correo); as mensaje) {
-        <small class="error">{{ mensaje }}</small>
+      <small class="error">{{ mensaje }}</small>
       }
     </label>
 
     <label class="campo">
       <span>Contraseña</span>
       <!-- autocomplete: así el navegador o tu gestor de contraseñas te la ofrece-->
-       <input 
-       type="password"
-       [formField]="form.contrasena"
-       [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'"/>
-       @if (mensajeError(form.contrasena); as mensaje) {
-        <small class="error">{{ mensaje }}</small>
-       }
+      <input type="password" [formField]="form.contrasena"
+        [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'" />
+      @if (mensajeError(form.contrasena); as mensaje) {
+      <small class="error">{{ mensaje }}</small>
+      }
     </label>
 
+    <!-- 27 E3: solo al crear cuenta -->
+    @if (!form.repetir().hidden()) {
+    <label class="campo">
+      <span>Repite la contraseña</span>
+      <input type="password" [formField]="form.repetir" autocomplete="new-password" />
+      @if (mensajeError(form.repetir); as mensaje) {
+      <small class="error">{{ mensaje }}</small>
+      }
+    </label>
+    }
     @if (error()) {
-      <p class="aviso" role="alert">{{ error() }}</p>
+    <p class="aviso" role="alert">{{ error() }}</p>
     }
 
     <button type="submit" [disabled]="form().submitting()">

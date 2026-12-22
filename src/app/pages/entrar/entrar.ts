@@ -1,6 +1,15 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormField, FormRoot, email, form, minLength, required } from '@angular/forms/signals'; // 27 E1
+import {
+  FormField,
+  FormRoot,
+  email,
+  form,
+  hidden,
+  minLength,
+  required,
+  validate,
+} from '@angular/forms/signals'; // 27 E1, E3
 import { firstValueFrom } from 'rxjs'; // 27 E1
 import { Router } from '@angular/router';
 import { Sesion } from '../../core/sesion';
@@ -32,7 +41,7 @@ export class Entrar {
   readonly volver = input<string>();
 
   // 27 E1: el modelo y sus reglas. Mientras action no termina, form().submitting() es true
-  protected readonly cuenta = signal({ correo: '', contrasena: '' });
+  protected readonly cuenta = signal({ correo: '', contrasena: '', repetir: '' }); // 27 E3: repetir
   protected readonly form = form(
     this.cuenta,
     (c) => {
@@ -40,6 +49,15 @@ export class Entrar {
       email(c.correo, { message: 'Escribe un correo válido.' });
       required(c.contrasena, { message: 'Mínimo 8 caracteres.' });
       minLength(c.contrasena, 8, { message: 'Mínimo 8 caracteres.' });
+      // 27 E3: al entrar, "repetir" se esconde, y un campo escondido no cuenta para saber si está bien
+      hidden(c.repetir, () => this.modo() === 'entrar');
+      required(c.repetir, { message: 'Escríbela otra vez.' });
+      // valueOf lee OTRO campo: así comparas los dos
+      validate(c.repetir, ({ value, valueOf }) =>
+        value() === valueOf(c.contrasena)
+          ? null
+          : { kind: 'distinta', message: 'No es igual a la contraseña.' },
+      );
     },
     { name: 'cuenta', submission: { action: () => this.enviar() } },
   );
