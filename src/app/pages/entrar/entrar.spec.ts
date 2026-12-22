@@ -19,6 +19,13 @@ describe('Entrar', () => {
     await fixture.whenStable();
   }
 
+  // 27 E1: enviar() es async: cuando la API contesta (flush), sigue "en el siguiente turno".
+  // Esto espera ese turno, y luego a que Angular pinte la pantalla
+  async function esperarRespuesta() {
+    await new Promise((listo) => setTimeout(listo));
+    await fixture.whenStable();
+  }
+
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
@@ -43,7 +50,7 @@ describe('Entrar', () => {
   it('con la contraseña incorrecta, lo dice', async () => {
     await escribir('fede@ejemplo.com', 'contrasena-mala');
     api.expectOne('http://localhost:8000/token').flush({}, { status: 401, statusText: 'Unauthorized' });
-    await fixture.whenStable();
+    await esperarRespuesta(); // 27 E1
     expect(pantalla.textContent).toContain('Correo o contraseña incorrectos.');
   });
 
@@ -51,6 +58,7 @@ describe('Entrar', () => {
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true); // 20 E2
     await escribir('fede@ejemplo.com', 'contrasena123');
     api.expectOne('http://localhost:8000/token').flush({ access_token: 'abc', token_type: 'bearer' });
+    await esperarRespuesta(); // 27 E1
 
     // Una vez al nacer los stores (sin token) y otra después de entrar
     expect(api.match('http://localhost:8000/pendientes').length).toBe(2);
@@ -64,6 +72,7 @@ describe('Entrar', () => {
     fixture.componentRef.setInput('volver', volver);
     await escribir('fede@ejemplo.com', 'contrasena123');
     api.expectOne('http://localhost:8000/token').flush({ access_token: 'abc', token_type: 'bearer' });
+    await esperarRespuesta(); // 27 E1
     return navegar;
   }
 
@@ -79,7 +88,7 @@ describe('Entrar', () => {
   it('si la API lo frena (429), dice que espere', async () => {
     await escribir('fede@ejemplo.com', 'contrasena-mala');
     api.expectOne('http://localhost:8000/token').flush({}, { status: 429, statusText: 'Too Many Requests' });
-    await fixture.whenStable();
+    await esperarRespuesta(); // 27 E1
     expect(pantalla.textContent).toContain('Demasiados intentos. Espera unos minutos.');
   });
   // 24 E2: la API no acepta contraseñas fáciles (422), y el Hub lo dice
@@ -89,7 +98,20 @@ describe('Entrar', () => {
     await escribir('nuevo@ejemplo.com', '12345678');
     const registro = api.expectOne('http://localhost:8000/registro');
     registro.flush({}, { status: 422, statusText: 'Unprocessable Entity' });
-    await fixture.whenStable();
+    await esperarRespuesta(); // 27 E1
     expect(pantalla.textContent).toContain('Esa contraseña es muy fácil de adivinar. Usa otra.');
+  });
+
+  // 27 E1: mientras action no termina, form().submitting() es true
+  it('mientras espera a la API, el botón dice Un momento... y no se puede volver a picar', async () => {
+    await escribir('fede@ejemplo.com', 'contrasena-mala');
+    const boton = pantalla.querySelector('button[type=submit]') as HTMLButtonElement;
+    expect(boton.textContent).toContain('Un momento...');
+    expect(boton.disabled).toBe(true);
+
+    api.expectOne('http://localhost:8000/token').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await esperarRespuesta();
+    expect(boton.textContent).toContain('Entrar');
+    expect(boton.disabled).toBe(false);
   });
 });
