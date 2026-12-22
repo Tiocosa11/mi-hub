@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,7 +12,6 @@ import { InventarioStore } from '../inventario/inventario-store'; // 21
   selector: 'app-entrar',
   imports: [ReactiveFormsModule],
   templateUrl: './entrar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './entrar.css',
 })
 export class Entrar {

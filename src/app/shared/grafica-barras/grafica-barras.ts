@@ -1,4 +1,4 @@
-import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 
 // Una barra de la gráfica
@@ -11,7 +11,6 @@ export interface Barra {
   selector: 'app-grafica-barras',
   imports: [DecimalPipe],
   templateUrl: './grafica-barras.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './grafica-barras.css',
 })
 export class GraficaBarras {

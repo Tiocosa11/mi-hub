@@ -5,7 +5,6 @@ import {
   input,
   linkedSignal,
   signal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -36,7 +35,6 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
     GraficaBarras,
   ],
   templateUrl: './gastos.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './gastos.css',
 })
 export class Gastos {

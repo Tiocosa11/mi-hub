@@ -4,7 +4,6 @@ import {
   inject,
   linkedSignal,
   signal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Filtro, Habito, HabitoVista } from './habito';
 import { claveFecha, desdeClave, mejorRacha, rachaActual, ultimosDias } from '../../core/fechas';
@@ -22,7 +21,6 @@ import { Barra, GraficaBarras } from '../../shared/grafica-barras/grafica-barras
   selector: 'app-habitos',
   imports: [HabitoItem, HabitoDetalle, FiltroHabitos, BarraProgreso, Tarjeta, GraficaBarras],
   templateUrl: './habitos.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './habitos.css',
 })
 export class Habitos {

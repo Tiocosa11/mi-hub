@@ -1,4 +1,4 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router'; // 20 E4
 import { Almacenamiento } from '../../core/almacenamiento';
 import { claveFecha } from '../../core/fechas';
@@ -18,7 +18,6 @@ import { BotonConfirmar } from '../../shared/boton-confirmar/boton-confirmar'; /
   selector: 'app-ajustes',
   imports: [Tarjeta, BotonConfirmar],
   templateUrl: './ajustes.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ajustes.css',
 })
 export class Ajustes {

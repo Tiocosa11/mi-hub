@@ -5,7 +5,6 @@ import {
   inject,
   input,
   signal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -17,7 +16,6 @@ import { ConCambios } from '../sin-guardar-guard'; // E4
   selector: 'app-articulo-form',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './articulo-form.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './articulo-form.css',
 })
 export class ArticuloForm implements ConCambios {

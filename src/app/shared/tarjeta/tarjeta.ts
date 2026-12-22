@@ -1,9 +1,8 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-tarjeta',
   templateUrl: './tarjeta.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tarjeta.css',
 })
 export class Tarjeta {

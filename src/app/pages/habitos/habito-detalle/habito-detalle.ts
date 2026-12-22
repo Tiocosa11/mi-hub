@@ -1,4 +1,4 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { HabitoConEstadisticas } from '../habito';
 import { Tarjeta } from '../../../shared/tarjeta/tarjeta';
 
@@ -6,7 +6,6 @@ import { Tarjeta } from '../../../shared/tarjeta/tarjeta';
   selector: 'app-habito-detalle',
   imports: [Tarjeta],
   templateUrl: './habito-detalle.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './habito-detalle.css',
 })
 export class HabitoDetalle {

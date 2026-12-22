@@ -4,7 +4,6 @@ import {
   signal,
   effect,
   inject,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DatePipe, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -21,7 +20,6 @@ import { InventarioStore } from '../inventario/inventario-store'; // E2
   selector: 'app-bienvenida',
   imports: [DatePipe, BarraProgreso, Tarjeta, RouterLink, CurrencyPipe],
   templateUrl: './bienvenida.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './bienvenida.css',
 })
 export class Bienvenida {

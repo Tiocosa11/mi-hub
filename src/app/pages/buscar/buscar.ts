@@ -4,7 +4,6 @@ import {
   inject,
   input,
   linkedSignal,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GastosStore } from '../gastos/gastos-store';
@@ -35,7 +34,6 @@ export function normalizar(texto: string): string {
   selector: 'app-buscar',
   imports: [RouterLink],
   templateUrl: './buscar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './buscar.css',
 })
 export class Buscar {
