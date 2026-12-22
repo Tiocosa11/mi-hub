@@ -151,4 +151,11 @@ describe('Ajustes', () => {
     expect(localStorage.getItem('mi-hub-sesion')).toBeNull();
     expect(navegar).toHaveBeenCalledWith(['/entrar']);
   });
+  // 26 E4
+  it('dice la versión de tu Hub y la de Angular', async () => {
+    await crear();
+    const texto = (fixture.nativeElement as HTMLElement).textContent;
+    expect(texto).toContain('Mi Hub 1.0.0');
+    expect(texto).toMatch(/Angular 22\./);
+  });
 });
