@@ -154,4 +154,22 @@ test('Ajustes dice la versión del Hub y la de Angular', async ({ page }) => {
     await page.goto('/ajustes');
 
     await expect(page.getByText(/Mi Hub 1\.0\.0 · hecho con Angular 22\./)).toBeVisible();
-})
+});
+
+// 27 E4: la API dice 409 (ese correo ya tiene cuenta), y el Hub lo pone junto al correo
+test('crear cuenta con un correo que ya existe lo dice junto al correo', async ({ page, browser}) => {
+    await page.goto('/entrar');
+    const correo = await crearCuenta(page);
+
+
+    const otra = await browser.newPage(); // otro navegador, sin sesión
+    await otra.goto('/entrar');
+    await otra.getByRole('button', { name: '¿No tienes cuenta? Crea una' }).click();
+    await otra.getByLabel('Correo').fill(correo);
+    await otra.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA);
+    await otra.getByLabel('Repite la contraseña').fill(CONTRASENA);
+    await otra.getByRole('button', { name: 'Crear cuenta' }).click();
+
+    await expect(otra.getByText('Ya hay una cuenta con ese correo.')).toBeVisible();
+    await expect(otra).toHaveURL(/\/entrar/);
+});

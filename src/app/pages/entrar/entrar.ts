@@ -3,13 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   FormField,
   FormRoot,
+  TreeValidationResult,
   email,
   form,
   hidden,
   minLength,
   required,
   validate,
-} from '@angular/forms/signals'; // 27 E1, E3
+} from '@angular/forms/signals'; // 27 E1, E3, E4
 import { firstValueFrom } from 'rxjs'; // 27 E1
 import { Router } from '@angular/router';
 import { Sesion } from '../../core/sesion';
@@ -70,7 +71,8 @@ export class Entrar {
 
   // 27 E1: async = "esta función espera cosas". firstValueFrom convierte la petición en una
   // promesa, y await la espera. Si la API contesta con error, salta al catch
-  private async enviar(): Promise<void> {
+  // 27 E4: lo que regresa action son errores "del servidor": cada uno va al campo que dice fieldTree
+  private async enviar(): Promise<TreeValidationResult> {
     const { correo, contrasena } = this.cuenta();
     this.error.set('');
 
@@ -78,12 +80,24 @@ export class Entrar {
       try {
         await firstValueFrom(this.sesion.registrarse(correo, contrasena));
       } catch (e) {
-        const mensajes: Record<number, string> = {
-          409: 'Ya hay una cuenta con ese correo.',
-          422: 'Esa contraseña es muy fácil de adivinar. Usa otra.', // 24 E2
-        };
-        this.error.set(mensajes[(e as HttpErrorResponse).status] ?? 'No se pudo crear la cuenta.');
-        return;
+        const estado = (e as HttpErrorResponse).status;
+        // 27 E4: el error sale junto al campo que hay que corregir
+        if (estado === 409) {
+          return {
+            kind: 'ocupado',
+            message: 'Ya hay una cuenta con ese correo.',
+            fieldTree: this.form.correo,
+          };
+        }
+        if (estado === 422) {
+          return {
+            kind: 'facil',
+            message: 'Esa contraseña es muy fácil de adivinar. Usa otra.', // 24 E2
+            fieldTree: this.form.contrasena,
+          };
+        }
+        this.error.set('No se pudo crear la cuenta.');
+        return null;
       }
     }
 
@@ -96,7 +110,7 @@ export class Entrar {
           ? 'Demasiados intentos. Espera unos minutos.'
           : 'Correo o contraseña incorrectos.',
       );
-      return;
+      return null;
     }
 
     // Los stores pidieron sus datos al nacer, sin token (y la API dijo 401). Ahora sí, con token
@@ -105,6 +119,7 @@ export class Entrar {
     this.habitos.cargar(); // 21
     this.inventario.cargar(); // 21
     this.router.navigateByUrl(this.destino()); // 20 E2
+    return null; // 27 E4: null = sin errores
   }
 
   // 20 E2: solo direccions de tu Hub ("/gastos"), nunca otro sitio ("//sitio-malo.com"):
