@@ -15,7 +15,7 @@ describe('ArticuloForm', () => {
     return fixture.nativeElement as HTMLElement;
   }
   function campo(nombre: string): HTMLInputElement {
-    return pantalla().querySelector(`[formcontrolname=${nombre}]`) as HTMLInputElement;
+    return pantalla().querySelector(`[name="articulo.${nombre}"]`) as HTMLInputElement; // 27
   }
   // Da clic en el botón de enviar del formulario
   async function enviar() {
@@ -47,6 +47,20 @@ describe('ArticuloForm', () => {
     expect(navegar).not.toHaveBeenCalled();
   });
 
+  // 27: si borras un número, el modelo queda en null, y required() lo detecta
+  it('nuevo: si borras la cantidad, te pide escribirla', async () => {
+    await fixture.whenStable();
+    campo('nombre').value = 'Café';
+    campo('nombre').dispatchEvent(new Event('input'));
+    campo('cantidad').value = '';
+    campo('cantidad').dispatchEvent(new Event('input'));
+
+    await enviar();
+
+    expect(pantalla().textContent).toContain('Escribe una cantidad de 0 o más.');
+    api.expectNone((r) => r.method === 'POST');
+  });
+  
   it('nuevo: con nombre lo agrega y te lleva a su detalle', async () => {
     await fixture.whenStable();
     campo('nombre').value = 'Café';
