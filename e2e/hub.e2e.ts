@@ -12,7 +12,8 @@ function correoNuevo(): string {
 async function crearCuenta(page: Page, correo = correoNuevo()): Promise<string> {
     await page.getByRole('button', { name: '¿No tienes cuenta? Crea una' }).click();
     await page.getByLabel('Correo').fill(correo);
-    await page.getByLabel('Contraseña').fill(CONTRASENA);
+    await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA); // 27 E3: exact, porque "Repite la contraseña" también la contiene
+    await page.getByLabel('Repite la contraseña').fill(CONTRASENA); // 27 E3
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
     return correo;

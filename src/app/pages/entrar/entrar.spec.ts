@@ -9,12 +9,17 @@ describe('Entrar', () => {
   let pantalla: HTMLElement;
   let api: HttpTestingController;
 
-  async function escribir(correo: string, contrasena: string) {
-    const [caja1, caja2] = pantalla.querySelectorAll('input');
+  // 27 E3: al crear cuenta hay una tercera caja (repetir). Si no le dices otra cosa, repite la misma
+  async function escribir(correo: string, contrasena: string, repetir = contrasena) {
+    const [caja1, caja2, caja3] = pantalla.querySelectorAll('input');
     caja1.value = correo;
     caja1.dispatchEvent(new Event('input'));
     caja2.value = contrasena;
     caja2.dispatchEvent(new Event('input'));
+    if (caja3) {
+      caja3.value = repetir;
+      caja3.dispatchEvent(new Event('input'));
+    }
     (pantalla.querySelector('button[type=submit]') as HTMLButtonElement).click();
     await fixture.whenStable();
   }
@@ -113,5 +118,18 @@ describe('Entrar', () => {
     await esperarRespuesta();
     expect(boton.textContent).toContain('Entrar');
     expect(boton.disabled).toBe(false);
+  });
+  // 27 E3
+  it('al entrar no pide repetir la contraseña', () => {
+    expect(pantalla.querySelectorAll('input').length).toBe(2);
+    expect(pantalla.textContent).not.toContain('Repite la contraseña');
+  });
+
+  it('al crear cuenta, si no la repites igual, no manda nada y lo dice', async () => {
+    (pantalla.querySelector('button.cambiar') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    await escribir('nuevo@ejemplo.com', 'una-buena-clave', 'otra-clave-distinta');
+    api.expectNone('http://localhost:8000/registro');
+    expect(pantalla.textContent).toContain('No es igual a la contraseña.');
   });
 });
