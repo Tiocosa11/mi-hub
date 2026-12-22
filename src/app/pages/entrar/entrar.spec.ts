@@ -132,4 +132,23 @@ describe('Entrar', () => {
     api.expectNone('http://localhost:8000/registro');
     expect(pantalla.textContent).toContain('No es igual a la contraseña.');
   });
+  // 27 E4: los errores de la API salen junto al campo que hay que corregir
+  it('si el correo ya tiene cuenta, lo dice junto al correo, y se quita al cambiarlo', async () => {
+    (pantalla.querySelector('button.cambiar') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    await escribir('fede@ejemplo.com', 'una-buena-clave');
+    api.expectOne('http://localhost:8000/registro').flush({}, { status: 409, statusText: 'Conflict' });
+    await esperarRespuesta();
+
+
+    const campoCorreo = pantalla.querySelectorAll('label')[0];
+    expect(campoCorreo.textContent).toContain('Ya hay una cuenta con ese correo.');
+    expect(pantalla.querySelector('[role=alert]')).toBeNull();
+
+    const caja = campoCorreo.querySelector('input') as HTMLInputElement;
+    caja.value = 'otro@ejemplo.com';
+    caja.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(campoCorreo.textContent).not.toContain('Ya hay una cuenta con ese correo.');
+  });
 });
