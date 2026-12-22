@@ -6,21 +6,21 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, FormRoot, form, maxLength, min, required } from '@angular/forms/signals'; // 27
 import { Router, RouterLink } from '@angular/router';
 import { CATEGORIAS_ARTICULO, CategoriaArticulo } from '../articulo';
 import { InventarioStore } from '../inventario-store';
 import { ConCambios } from '../sin-guardar-guard'; // E4
+import { mensajeError } from '../../../shared/mensaje-error'; // 27
 
 @Component({
   selector: 'app-articulo-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [FormField, FormRoot, RouterLink], // 27
   templateUrl: './articulo-form.html',
   styleUrl: './articulo-form.css',
 })
 export class ArticuloForm implements ConCambios {
   // E4: ConCambios
-  private readonly fb = inject(NonNullableFormBuilder);
   private readonly store = inject(InventarioStore);
   private readonly router = inject(Router);
   protected readonly categorias = CATEGORIAS_ARTICULO;
@@ -30,15 +30,31 @@ export class ArticuloForm implements ConCambios {
   readonly id = input<string>();
   protected readonly esNuevo = computed(() => !this.id());
 
-  protected readonly form = this.fb.group({
-    nombre: ['', [Validators.required, Validators.maxLength(40)]],
-    categoria: this.fb.control<CategoriaArticulo>('despensa'),
-    cantidad: this.fb.control<number | null>(1, [Validators.required, Validators.min(0)]),
-    minimo: this.fb.control<number | null>(1, [Validators.required, Validators.min(0)]),
-    ubicacion: ['', Validators.maxLength(30)],
+  // 27: los datos del formulario viven en un signal (el "modelo")
+  protected readonly articulo = signal({
+    nombre: '',
+    categoria: 'despensa' as CategoriaArticulo,
+    cantidad: 1 as number | null, // 27: si borras el número, el input deja null
+    minimo: 1 as number | null,
+    ubicacion: '',
   });
 
-  protected readonly enviado = signal(false);
+  // 27: form() envuelve el modelo y le pone reglas. Al enviar (formRoot), si todo está bien, corre action
+  protected readonly form = form(
+    this.articulo,
+    (a) => {
+      required(a.nombre, { message: 'Escribe el nombre.' });
+      maxLength(a.nombre, 40, { message: 'Máximo 40 caracteres.' });
+      maxLength(a.ubicacion, 30, { message: 'Máximo 30 caracteres.' });
+      required(a.cantidad, { message: 'Escribe una cantidad de 0 o más.' });
+      min(a.cantidad, 0, { message: 'Escribe una cantidad de 0 o más.' });
+      required(a.minimo, { message: 'Escribe un mínimo de 0 o más.' });
+      min(a.minimo, 0, { message: 'Escribe un mínimo de 0 o más.' });
+    },
+    { name: 'articulo', submission: { action: async () => this.guardar() } },
+  );
+
+  protected readonly mensajeError = mensajeError; // 27: para usarla en el HTML
   protected readonly noExiste = signal(false);
   private guardado = false; // E4: al guardar ya no hay que preguntar
 
@@ -53,7 +69,7 @@ export class ArticuloForm implements ConCambios {
       if (!id || this.lleno || this.store.cargando()) return; // nuevo, ya lleno, o todavía no llega
       const a = this.store.buscar(id);
       if (a) {
-        this.form.setValue({
+        this.articulo.set({
           nombre: a.nombre,
           categoria: a.categoria,
           cantidad: a.cantidad,
@@ -69,19 +85,12 @@ export class ArticuloForm implements ConCambios {
 
   // E4: lo llama el guard antes de salir. Es público (sin protected) porque lo usa alguien de afuera
   hayCambios(): boolean {
-    return this.form.dirty && !this.guardado;
+    return this.form().dirty() && !this.guardado; // 27: dirty() es un signal
   }
 
-  protected mostrarError(campo: 'nombre' | 'cantidad' | 'minimo' | 'ubicacion'): boolean {
-    const control = this.form.controls[campo];
-    return control.invalid && (control.touched || this.enviado());
-  }
-
-  protected guardar(): void {
-    this.enviado.set(true);
-    if (this.form.invalid) return;
-
-    const { nombre, categoria, cantidad, minimo, ubicacion } = this.form.getRawValue();
+  // 27: solo llega aquí si todo es válido (formRoot revisa antes)
+  private guardar(): void {
+    const { nombre, categoria, cantidad, minimo, ubicacion } = this.articulo();
     const datos = {
       nombre: nombre.trim(),
       categoria,
