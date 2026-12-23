@@ -59,8 +59,8 @@ export class App {
 
   // 20: salir. Recargar la página borra de la memoria los datos de tu cuenta,
   // y el guard te lleva a /entrar
-  protected salir(): void {
-    this.sesion.salir();
+  protected async salir (): Promise<void> {
+    await this.sesion.salir(); // 28 E3: espera a que se borre lo guardado, y luego recarga
     location.reload();
   }
 }
