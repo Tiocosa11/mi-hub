@@ -1,4 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop'; // 28 E2
+import { SwUpdate } from '@angular/service-worker';
+import { filter, map } from 'rxjs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PendientesStore } from './pages/pendientes/pendientes-store';
 import { Almacenamiento } from './core/almacenamiento'; // 13·E4
@@ -24,6 +27,15 @@ export class App {
   private readonly almacen = inject(Almacenamiento); // 13E4
   protected readonly sesion = inject(Sesion);
   protected readonly conexion = inject(Conexion);
+  private readonly sw = inject(SwUpdate); // 28 E2
+
+  protected readonly hayVersionNueva = toSignal(
+    this.sw.versionUpdates.pipe(
+      filter((evento) => evento.type === 'VERSION_READY'),
+      map(() => true),
+    ),
+    { initialValue: false },
+  );
 
   // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
@@ -55,6 +67,11 @@ export class App {
 
   protected alternarTema(): void {
     this.tema.update((t) => (t === 'claro' ? 'oscuro' : 'claro'));
+  }
+
+  // 28 E2: recargar = abrir la versión nueva
+  protected actualizar(): void {
+    location.reload();
   }
 
   // 20: salir. Recargar la página borra de la memoria los datos de tu cuenta,

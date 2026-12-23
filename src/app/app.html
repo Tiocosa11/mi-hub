@@ -3,38 +3,44 @@
         <h1 class="logo">Mi Hub</h1>
         <button class="nav-item colapsar" (click)="alternarMenu()">{{ colapsado() ? '→' : '← Colapsar' }}</button>
         <!-- 13·E4: botón de tema -->
-        <button class="nav-item tema" (click)="alternarTema()" [attr.aria-label]="tema() === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+        <button class="nav-item tema" (click)="alternarTema()"
+            [attr.aria-label]="tema() === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
             {{ tema() === 'oscuro' ? '☀️' : '🌙' }}
             @if (!colapsado()) {
-                <span class="tema-texto">{{ tema() === 'oscuro' ? 'Modo claro' : 'Modo oscuro' }}</span>
+            <span class="tema-texto">{{ tema() === 'oscuro' ? 'Modo claro' : 'Modo oscuro' }}</span>
             }
         </button>
         <h4 class="seccion">Secciones: {{ secciones.length }}</h4>
 
         <nav>
             @for (seccion of secciones; track seccion.ruta) {
-                <a
-                    class="nav-item"
-                    [routerLink]="seccion.ruta"
-                    routerLinkActive="activo"
-                    [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
-                    {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
-                    @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
-                        <span class="badge">{{ pendientes.faltan() }}</span>
-                    }
-                </a>
+            <a class="nav-item" [routerLink]="seccion.ruta" routerLinkActive="activo"
+                [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
+                {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
+                @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
+                <span class="badge">{{ pendientes.faltan() }}</span>
+                }
+            </a>
             }
         </nav>
         <!-- 20: solo si entraste -->
-         @if (sesion.conectado()) {
-            <button class="nav-item salir" (click)="salir()">{{ colapsado() ? '⎋' : 'Salir' }}</button>
-         }
+        @if (sesion.conectado()) {
+        <button class="nav-item salir" (click)="salir()">{{ colapsado() ? '⎋' : 'Salir' }}</button>
+        }
     </aside>
 
     <main class="contenido">
         <!-- 28 E1: sin internet -->
-         @if (!conexion.enLinea()) {
-            <p class="banda" role="status">Sin conexión a internet. Puedes ver tu Hub, pero lo que cambies no se va a guardar.</p>
+        @if (!conexion.enLinea()) {
+        <p class="banda" role="status">Sin conexión a internet. Puedes ver tu Hub, pero lo que cambies no se va a
+            guardar.</p>
+        }
+        <!-- 28 E2: versión nueva -->
+         @if (hayVersionNueva()) {
+            <p class="banda" role="status">
+                Hay una versión nueva de tu Hub.
+                <button type="button" (click)="actualizar()">Actualizar</button>
+            </p>
          }
         <router-outlet />
     </main>
