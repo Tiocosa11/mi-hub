@@ -136,3 +136,12 @@ nav {
     justify-content: space-between;
     gap: 12 px;
 }
+.banda button {
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}

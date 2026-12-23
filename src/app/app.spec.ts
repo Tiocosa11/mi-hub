@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SwUpdate, VersionEvent } from '@angular/service-worker'; // 28 E2
+import { Subject } from 'rxjs'; // 28 E2
 import { App } from './app';
 
 describe('App', () => {
@@ -16,7 +18,7 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('muestra el logo y las 8 secciones del menu', async () =>{
+  it('muestra el logo y las 8 secciones del menu', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const pantalla = fixture.nativeElement as HTMLElement;
@@ -55,5 +57,28 @@ describe('App', () => {
     window.dispatchEvent(new Event('online'));
     await fixture.whenStable();
     expect(pantalla.textContent).not.toContain('Sin conexión');
-  })
+  });
+  // 28 E2: un SwUpdate de mentira, al que le decimos cuándo "llega" una versión nueva
+  it('cuando hay versión nueva, lo dice y ofrece actualizar', async () => {
+    const eventos = new Subject<VersionEvent>();
+    TestBed.overrideProvider(SwUpdate, { useValue: { isEnabled: true, versionUpdates: eventos } });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    expect(pantalla.textContent).not.toContain('versión nueva');
+
+    // Primero encuentra una (todavía no está lista), y luego ya la descargó
+    eventos.next({ type: 'VERSION_DETECTED', version: { hash: 'nueva' } });
+    await fixture.whenStable();
+    expect(pantalla.textContent).not.toContain('versión nueva');
+
+    eventos.next({
+      type: 'VERSION_READY',
+      currentVersion: { hash: 'vieja' },
+      latestVersion: { hash: 'nueva' },
+    });
+    await fixture.whenStable();
+    expect(pantalla.querySelector('.banda')?.textContent).toContain('Hay una versión nueva de tu Hub.');
+    expect(pantalla.querySelector('.banda button')?.textContent).toContain('Actualizar');
+  });
 });
