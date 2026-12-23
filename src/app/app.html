@@ -32,6 +32,10 @@
     </aside>
 
     <main class="contenido">
+        <!-- 28 E1: sin internet -->
+         @if (!conexion.enLinea()) {
+            <p class="banda" role="status">Sin conexión a internet. Puedes ver tu Hub, pero lo que cambies no se va a guardar.</p>
+         }
         <router-outlet />
     </main>
 </div>

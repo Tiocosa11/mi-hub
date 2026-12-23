@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PendientesStore } from './pages/pendientes/pendientes-store';
 import { Almacenamiento } from './core/almacenamiento'; // 13·E4
 import { Sesion } from './core/sesion'; // 20
+import { Conexion } from  './core/conexion';
 
 interface Seccion {
   ruta: string;
@@ -22,6 +23,7 @@ export class App {
   protected readonly pendientes = inject(PendientesStore);
   private readonly almacen = inject(Almacenamiento); // 13E4
   protected readonly sesion = inject(Sesion);
+  protected readonly conexion = inject(Conexion);
 
   // Ya no guardamos "La seccion actual": ahora la sabe la URL
   protected readonly secciones: Seccion[] = [
