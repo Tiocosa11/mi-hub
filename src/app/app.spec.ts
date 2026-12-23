@@ -41,4 +41,19 @@ describe('App', () => {
     expect(localStorage.getItem('mi-hub:tema')).toBe('"oscuro"');
     expect(pantalla.querySelector('button.tema')?.textContent).toContain('Modo claro');
   });
+  // 28 E1
+  it('sin internet, lo dice arriba; y cuando vuelve, se quita', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    expect(pantalla.textContent).not.toContain('Sin conexión');
+
+    window.dispatchEvent(new Event('offline'));
+    await fixture.whenStable();
+    expect(pantalla.querySelector('.banda')?.textContent).toContain('Sin conexión a internet.');
+
+    window.dispatchEvent(new Event('online'));
+    await fixture.whenStable();
+    expect(pantalla.textContent).not.toContain('Sin conexión');
+  })
 });

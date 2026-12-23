@@ -123,3 +123,16 @@ nav {
 .salir {
     margin-top: auto;
 }
+
+/* 28 E1: los avisos de arriba (sin conexión, versión nueva) */
+.banda {
+    margin: 0 0 24px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--color-fondo-suave);
+    border: 1px solid var(--color-borde-fuerte);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12 px;
+}
