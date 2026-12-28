@@ -1,32 +1,51 @@
 <section class="entrar">
   <h2>{{ modo() === 'entrar' ? 'Entra a tu Hub' : 'Crea tu cuenta' }}</h2>
 
+  <!-- 29 E1: cada caja se llama solo como su etiqueta (aria-labelledby), y su error es
+       su "descripción" (aria-describedby): el lector de pantalla dice "Correo, inválido, Escribe un correo válido." -->
   <form class="tarjeta" [formRoot]="form">
     <label class="campo">
-      <span>Correo</span>
-      <input type="email" [formField]="form.correo" autocomplete="username" />
+      <span id="etiqueta-correo">Correo</span>
+      <input
+        type="email"
+        [formField]="form.correo"
+        autocomplete="username"
+        aria-labelledby="etiqueta-correo"
+        [attr.aria-invalid]="mensajeError(form.correo) ? true : null"
+        [attr.aria-describedby]="mensajeError(form.correo) ? 'error-correo' : null" />
       @if (mensajeError(form.correo); as mensaje) {
-      <small class="error">{{ mensaje }}</small>
+      <small class="error" id="error-correo">{{ mensaje }}</small>
       }
     </label>
 
     <label class="campo">
-      <span>Contraseña</span>
+      <span id="etiqueta-contrasena">Contraseña</span>
       <!-- autocomplete: así el navegador o tu gestor de contraseñas te la ofrece-->
-      <input type="password" [formField]="form.contrasena"
-        [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'" />
+      <input
+        type="password"
+        [formField]="form.contrasena"
+        [attr.autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'"
+        aria-labelledby="etiqueta-contrasena"
+        [attr.aria-invalid]="mensajeError(form.contrasena) ? true : null"
+        [attr.aria-describedby]="mensajeError(form.contrasena) ? 'error-contrasena' : null" />
       @if (mensajeError(form.contrasena); as mensaje) {
-      <small class="error">{{ mensaje }}</small>
+      <small class="error" id="error-contrasena">{{ mensaje }}</small>
       }
     </label>
 
     <!-- 27 E3: solo al crear cuenta -->
     @if (!form.repetir().hidden()) {
     <label class="campo">
-      <span>Repite la contraseña</span>
-      <input type="password" [formField]="form.repetir" autocomplete="new-password" />
+      <span id="etiqueta-repetir">Repite la contraseña</span>
+      <input
+        type="password"
+        [formField]="form.repetir"
+        autocomplete="new-password"
+        aria-labelledby="etiqueta-repetir"
+        [attr.aria-invalid]="mensajeError(form.repetir) ? true : null"
+        [attr.aria-describedby]="mensajeError(form.repetir) ? 'error-repetir' : null" />
       @if (mensajeError(form.repetir); as mensaje) {
-      <small class="error">{{ mensaje }}</small>
+      <small class="error" id="error-repetir">{{ mensaje }}</small>
       }
     </label>
     }
