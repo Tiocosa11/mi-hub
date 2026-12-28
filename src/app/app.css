@@ -96,12 +96,9 @@ nav {
 
     /* Una sola columna: el menú arriba y el contenido abajo */
     .hub,
-    .hub.colapsado .logo {
-        position: static;
-        /* 29: E2: en el celular el logo sí se ve */
-        width: auto;
-        height: auto;
-        clip-path: none;
+    .hub.colapsado {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
     }
 
     /* El menú se vuelve una barra que se queda pegada arriba */
@@ -133,7 +130,10 @@ nav {
     }
 
     .hub.colapsado .logo {
-        display: block;
+        position: static; /* 29 E2: en el celular el logo sí se ve */
+        width: auto;
+        height: auto;
+        clip-path: none;
     }
 
     /* Las secciones van en fila y se deslizan con el dedo */
@@ -168,7 +168,7 @@ nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12 px;
+    gap: 12px;
 }
 
 .banda button {
