@@ -81,4 +81,29 @@ describe('App', () => {
     expect(pantalla.querySelector('.banda')?.textContent).toContain('Hay una versión nueva de tu Hub.');
     expect(pantalla.querySelector('.banda button')?.textContent).toContain('Actualizar');
   });
+  // 29 E2: colapsado, en pantalla solo hay letras y flechas, pero cada cosa conserva su nombre
+  it('con el menú colapsado, cada liga y botón conserva su nombre', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pantalla = fixture.nativeElement as HTMLElement;
+    const colapsar = pantalla.querySelector('button.colapsar') as HTMLButtonElement;
+    expect(colapsar.getAttribute('aria-expanded')).toBe('true');
+
+    colapsar.click();
+    await fixture.whenStable();
+
+    expect(colapsar.getAttribute('aria-expanded')).toBe('false');
+    expect(colapsar.getAttribute('aria-label')).toBe('Expandir menú');
+    const nombres = [...pantalla.querySelectorAll('nav a')].map((a) => a.getAttribute('aria-label'));
+    expect(nombres).toEqual([
+      'Inicio',
+      'Buscar',
+      'Gastos',
+      'Hábitos',
+      'Pendientes',
+      'Dashboard',
+      'Inventario',
+      'Ajustes',
+    ]);
+  });
 });

@@ -61,3 +61,17 @@ test('en entrar, el error se oye junto con la caja, y el cursor va a ella', asyn
   await expect(correo).toHaveAccessibleDescription('Escribe un correo válido.');
   await expect(correo).toHaveAttribute('aria-invalid', 'true');
 });
+
+// 29 E2
+test('con el menú colapsado, todo conserva su nombre', async ({ page }) => {
+  await page.goto('/entrar');
+  await crearCuenta(page);
+  await page.getByRole('button', { name: 'Colapsar' }).click();
+  await expect(page.getByRole('button', { name: 'Expandir menú' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page.getByRole('link', { name: 'Gastos' })).toHaveText('G');
+  await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
+  expect(await problemas(page, 'menú colapsado')).toEqual([]);
+});
