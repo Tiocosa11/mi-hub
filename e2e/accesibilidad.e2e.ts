@@ -75,3 +75,24 @@ test('con el menú colapsado, todo conserva su nombre', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
   expect(await problemas(page, 'menú colapsado')).toEqual([]);
 });
+
+// 29 E3: el calendario de un hábito, con el teclado y como lo oye el lector de pantalla
+test('el calendario de un háito dice qué día es y si está hecho', async ({ page }) => {
+  await page.goto('/entrar');
+  await crearCuenta(page);
+  await page.goto('/habitos');
+  await page.getByPlaceholder('Nuevo hábito').fill('Leer');
+  await page.getByRole('button', { name: 'Agregar' }).click();
+  await page.getByRole('button', { name: 'Leer', exact: true }).click();
+
+  const hoy = page
+    .getByRole('group', { name: 'Últimos 28 días de Leer' })
+    .getByRole('button', { name: /\(hoy\)/ });
+  await expect(hoy).toHaveAttribute('aria-pressed', 'false');
+  await hoy.focus();
+  await page.keyboard.press('Enter'); // con el teclado, no con el mouse
+  await expect(hoy).toHaveAttribute('aria-pressed', 'true');
+  expect(await problemas(page, 'hábito con el calendario')).toEqual([]);
+  await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
+  expect(await problemas(page, 'hábito con calendario, oscuro')).toEqual([]);
+});

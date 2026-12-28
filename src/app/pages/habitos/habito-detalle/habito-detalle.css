@@ -3,7 +3,7 @@
 .valor { font-size: 1.5rem; font-weight: 700;}
 .etiqueta { font-size: 0.75rem; color: var(--color-texto-suave);}
 .calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;}
-.celda { aspect-ratio: 1; border: none; border-radius: 6px; background: var(--color-fondo-suave); color: var(--color-texto-suave); font-size: 0.75rem; cursor: pointer;}
+.celda { aspect-ratio: 1; border: none; border-radius: 6px; background: var(--color-fondo-suave); color: var(--color-texto); font-size: 0.75rem; /* 29 E3: antes txto-suave (contraste 4.4) */ cursor: pointer;} 
 .celda.hecho { background: var(--color-exito); color: var(--color-fondo);}
 .celda.hoy { outline: 2px solid var(--color-texto);}
 .ayuda { margin: 0; font-size: 0.8rem; color: var(--color-texto-suave);}
