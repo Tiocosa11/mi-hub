@@ -1,7 +1,7 @@
 # 23: la receta para armar la imagen de tu API. Cada instrucción es una "capa"
 
 #1. La base: un Linux pequeño (Debian) con Python 3.13 ya instalado
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 # 2. uv, copiado de su imagen oficial. Con versión fija: hoy y en un año arma lo mismo
 COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /bin/
