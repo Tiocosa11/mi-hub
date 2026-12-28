@@ -7,7 +7,7 @@
   <div class="tarjetas">
     <app-tarjeta [titulo]="'Clima en ' + ciudad().nombre">
       <!-- E3: selector de ciudad -->
-      <select #selectorCiudad (change)="ciudad.set(ciudades[selectorCiudad.selectedIndex])">
+      <select #selectorCiudad aria-label="Ciudad del clima" (change)="ciudad.set(ciudades[selectorCiudad.selectedIndex])">
         @for (c of ciudades; track c.nombre) {
           <option [selected]="c === ciudad()">{{ c.nombre }}</option>
         }
