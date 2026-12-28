@@ -5,15 +5,18 @@
         <div><span class="valor">{{ habito().completados.length }}</span> <span class="etiqueta">dias en total</span></div>
     </div>
 
-    <div class="calendario">
-        @for (dia of dias(); track dia){
-            <button
-            class="celda"
-            [class.hecho]= "habito().completados.includes(dia)"
-            [class.hoy]="dia === hoy()"
-            [title]="dia"
-            (click)="alternarDia.emit(dia)">
-            {{ dia.slice(8) }}
+    <div class="calendario" role="group" [attr.aria-label]="'Últimos 28 días de ' + habito().nombre">
+    @for (dia of dias(); track dia){
+        <button
+        type="button"
+        class="celda"
+        [class.hecho]="habito().completados.includes(dia)"
+        [class.hoy]="dia === hoy()"
+        [title]="dia"
+        [attr.aria-label]="nombreDia(dia)"
+        [attr.aria-pressed]="habito().completados.includes(dia)"
+        (click)="alternarDia.emit(dia)">
+        {{ numeroDia(dia) }}
         </button>
         }
     </div>

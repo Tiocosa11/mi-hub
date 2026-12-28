@@ -39,4 +39,11 @@ describe('HabitoDetalle', () => {
     const hoy = (fixture.nativeElement as HTMLElement).querySelector('.celda.hoy');
     expect(hoy?.textContent?.trim()).toBe('30');
   });
+  // 29 E3: lo que oye el lector de pantalla en cada día del calendario
+  it('cada día dice su fecha completa y si está hecho', () => {
+    const celdas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.celda')];
+    expect(celdas.map((c) => c.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'true']);
+    expect(celdas[0].getAttribute('aria-label')).toBe('sábado, 28 de noviembre');
+    expect(celdas[2].getAttribute('aria-label')).toBe('lunes, 30 de noviembre (hoy)');
+  });
 });
