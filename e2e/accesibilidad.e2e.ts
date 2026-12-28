@@ -101,7 +101,7 @@ test('el calendario de un háito dice qué día es y si está hecho', async ({ p
 test('con el teclado: Saltar al contenido, y al cambiar de página el foco va al contenido', async ({
   page,
 }) => {
-  await page.goto('(entrar');
+  await page.goto('/entrar');
   await crearCuenta(page);
   await page.goto('/pendientes');
 

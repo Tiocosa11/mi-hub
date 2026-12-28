@@ -156,3 +156,15 @@ test('crear cuenta con un correo que ya existe lo dice junto al correo', async (
     await expect(otra.getByText('Ya hay una cuenta con ese correo.')).toBeVisible();
     await expect(otra).toHaveURL(/\/entrar/);
 });
+
+// 30: en el celular, el menú va arriba y el contenido usa todo el ancho
+test('en el celular, el contenido usa todo el ancho de la pantalla', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    expect((await page.locator('main').boundingBox())?.width).toBe(390);
+
+    // Aunque lo hayas dejado colapsado en la computadora
+    await page.locator('.hub').evaluate((hub) => hub.classList.add('colapsado'));
+    expect((await page.locator('main').boundingBox())?.width).toBe(390);
+});
