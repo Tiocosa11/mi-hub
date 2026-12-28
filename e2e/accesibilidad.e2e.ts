@@ -96,3 +96,30 @@ test('el calendario de un háito dice qué día es y si está hecho', async ({ p
   await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
   expect(await problemas(page, 'hábito con calendario, oscuro')).toEqual([]);
 });
+
+// 29 E4: tu Hub, solo con el teclado
+test('con el teclado: Saltar al contenido, y al cambiar de página el foco va al contenido', async ({
+  page,
+}) => {
+  await page.goto('(entrar');
+  await crearCuenta(page);
+  await page.goto('/pendientes');
+
+  // El primer Tab llega a "Saltar al contenido", y se ve
+  await page.keyboard.press('Tab');
+  const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
+  await expect(saltar).toBeFocused();
+  await expect(saltar).toBeInViewport();
+  expect(await problemas(page, 'saltar al contenido, visible')).toEqual([]);
+
+  // Enter: el foco brinca el menú, y el siguiente Tab ya es algo de la página
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByPlaceholder('Nuevo pendiente')).toBeFocused();
+
+  // Cambiar de página con el teclado: el foco se va al contenido nuevo
+  await page.getByRole('link', { name: 'Gastos' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});

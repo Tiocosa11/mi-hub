@@ -1,8 +1,8 @@
-import { Component, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop'; // 28 E2
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core'; // 29 E4: ElementRef, viewChild
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'; // 28 E2, 29 E4
 import { SwUpdate } from '@angular/service-worker';
-import { filter, map } from 'rxjs';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map, skip } from 'rxjs'; // 29 E4: skip
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router'; // 29 E4
 import { PendientesStore } from './pages/pendientes/pendientes-store';
 import { Almacenamiento } from './core/almacenamiento'; // 13·E4
 import { Sesion } from './core/sesion'; // 20
@@ -63,6 +63,25 @@ export class App {
       document.documentElement.dataset['tema'] = this.tema();
       this.almacen.guardar('tema', this.tema());
     });
+    // 29 E4: al cambiar de página, el foco se va al contenido (si no, se queda en el menú
+    // y quien usa teclado o lector de pantalla no se entera de que la página cambió).
+    // skip(1): la primera vez (al abrir tu hub) no.
+    inject(Router)
+      .events.pipe(
+        filter((e) => e instanceof NavigationEnd),
+        skip(1),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.contenido().nativeElement.focus());
+  }
+
+  // 29 E4: el <main>, para poder ponerle el foco
+  private readonly contenido = viewChild.required<ElementRef<HTMLElement>>('contenido');
+
+  // 29 E4: "saltar al contenido": brinca el menú y pone el foco en el <main>
+  protected saltar(evento: Event): void {
+    evento.preventDefault();
+    this.contenido().nativeElement.focus();
   }
 
   protected alternarTema(): void {
