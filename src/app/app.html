@@ -1,7 +1,13 @@
 <div class="hub" [class.colapsado]="colapsado()">
     <aside class="sidebar">
         <h1 class="logo">Mi Hub</h1>
-        <button class="nav-item colapsar" (click)="alternarMenu()">{{ colapsado() ? '→' : '← Colapsar' }}</button>
+        <button
+        class="nav-item colapsar"
+        (click)="alternarMenu()"
+        [attr.aria-expanded]="!colapsado()"
+        [attr.aria-label]="colapsado() ? 'Expandir menú' : null">
+        {{ colapsado () ? '→' : '← Colapsar' }}
+        </button>
         <!-- 13·E4: botón de tema -->
         <button class="nav-item tema" (click)="alternarTema()"
             [attr.aria-label]="tema() === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
@@ -15,7 +21,8 @@
         <nav>
             @for (seccion of secciones; track seccion.ruta) {
             <a class="nav-item" [routerLink]="seccion.ruta" routerLinkActive="activo"
-                [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }">
+                [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }"
+                [attr.aria-label]="colapsado() ? seccion.nombre : null">
                 {{ colapsado() ? seccion.nombre[0] : seccion.nombre }}
                 @if (seccion.ruta === '/pendientes' && pendientes.faltan() > 0) {
                 <span class="badge">{{ pendientes.faltan() }}</span>
@@ -25,7 +32,9 @@
         </nav>
         <!-- 20: solo si entraste -->
         @if (sesion.conectado()) {
-        <button class="nav-item salir" (click)="salir()">{{ colapsado() ? '⎋' : 'Salir' }}</button>
+        <button class="nav-item salir" (click)="salir()" [attr.aria-label]="colapsado() ? 'Salir' : null">
+            {{ colapsado() ? '⎋' : 'Salir' }}
+        </button>
         }
     </aside>
 

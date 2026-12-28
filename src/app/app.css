@@ -56,9 +56,18 @@ nav {
 .hub.colapsado {
     grid-template-columns: 72px 1fr;
 }
-.hub.colapsado .logo,
 .hub.colapsado .seccion {
     display: none;
+}
+/* 29 E2: el logo es tu h1. Colapsado, se esconde solo a la vista:
+    display: none también lo escondería del lector de pantalla */
+.hub.colapsado .logo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 .badge {
     margin-left: 8px;
@@ -74,9 +83,11 @@ nav {
 @media (max-width: 700px) {
     /* Una sola columna: el menú arriba y el contenido abajo */
     .hub,
-    .hub.colapsado {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
+    .hub.colapsado .logo {
+        position: static; /* 29: E2: en el celular el logo sí se ve */
+        width: auto;
+        height: auto;
+        clip-path: none;
     }
     /* El menú se vuelve una barra que se queda pegada arriba */
     .sidebar {
