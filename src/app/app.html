@@ -10,7 +10,7 @@
             <span class="tema-texto">{{ tema() === 'oscuro' ? 'Modo claro' : 'Modo oscuro' }}</span>
             }
         </button>
-        <h4 class="seccion">Secciones: {{ secciones.length }}</h4>
+        <p class="seccion">Secciones: {{ secciones.length }}</p>
 
         <nav>
             @for (seccion of secciones; track seccion.ruta) {

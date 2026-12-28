@@ -1,23 +1,6 @@
 // 25: pruebas de punta a punta. El hub de verdad, en un navegador de verdad, contra tu API de verdad
-import { expect, Page, test } from '@playwright/test';
-
-const CONTRASENA = 'contrasena-de-prueba-123';
-
-// Un correo que no existe todavía: así cada prueba empieza con una cuenta nueva y vacía
-function correoNuevo(): string {
-    return `e2e-${Date.now()}-${Math.floor(Math.random() * 10000)}@ejemplo.com`;
-}
-
-// Crea una cuenta desde la pantalla de entrar. Al crearla, el Hub entra solo
-async function crearCuenta(page: Page, correo = correoNuevo()): Promise<string> {
-    await page.getByRole('button', { name: '¿No tienes cuenta? Crea una' }).click();
-    await page.getByLabel('Correo').fill(correo);
-    await page.getByLabel('Contraseña', { exact: true }).fill(CONTRASENA); // 27 E3: exact, porque "Repite la contraseña" también la contiene
-    await page.getByLabel('Repite la contraseña').fill(CONTRASENA); // 27 E3
-    await page.getByRole('button', { name: 'Crear cuenta' }).click();
-    await expect(page.getByRole('button', { name: 'Salir' })).toBeVisible();
-    return correo;
-}
+import { expect, test } from '@playwright/test';
+import { CONTRASENA, crearCuenta } from './ayudas';
 
 test('sin sesión te manda a entrar, y al entrar te regresa a donde ibas', async ({ page }) => {
     await page.goto('/gastos');

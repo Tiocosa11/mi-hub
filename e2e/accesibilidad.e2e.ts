@@ -1,0 +1,52 @@
+// 29: un robot que revisa la accesibilidad de cada pantalla con axe
+import AxeBuilder from '@axe-core/playwright';
+import { expect, Page, test } from '@playwright/test';
+import { crearCuenta } from './ayudas';
+
+// axe revisa la página como está ahorita, y regresa lo que encontró:
+// qué regla (por ejemplo color-contrast), qué tan grave, y en qué elementos
+async function problemas(page: Page, donde: string): Promise<string[]> {
+  const resultado = await new AxeBuilder({ page }).analyze();
+  return resultado.violations.map(
+    (v) => `${donde} → ${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  );
+}
+
+const PAGINAS = [
+  '/',
+  '/pendientes',
+  '/gastos',
+  '/habitos',
+  '/inventario',
+  '/buscar',
+  '/dashboard',
+  '/ajustes',
+];
+
+test('entrar, también con sus errores a la vista', async ({ page }) => {
+  await page.goto('/entrar');
+  const encontrados = await problemas(page, '/entrar');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page.getByText('Escribe un correo válido.')).toBeVisible();
+  encontrados.push(...(await problemas(page, '/entrar con errores')));
+  expect(encontrados).toEqual([]);
+});
+
+for (const tema of ['claro', 'oscuro']) {
+  test(`todas las páginas, en modo ${tema}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto('/entrar');
+    await crearCuenta(page);
+    if (tema === 'oscuro') {
+      await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
+    }
+    // Revisa todas, y al final dice todo lo que encontró (no solo lo de la primera)
+    const encontrados: string[] = [];
+    for (const ruta of PAGINAS) {
+      await page.goto(ruta);
+      await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+      encontrados.push(...(await problemas(page, ruta)));
+    }
+    expect(encontrados).toEqual([]);
+  });
+}
