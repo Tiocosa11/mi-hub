@@ -60,7 +60,14 @@ export class Entrar {
           : { kind: 'distinta', message: 'No es igual a la contraseña.' },
       );
     },
-    { name: 'cuenta', submission: { action: () => this.enviar() } },
+    {
+      name: 'cuenta',
+      submission: {
+        action: () => this.enviar(),
+        // 29 E1: si algo está mal, el cursor se va al primer campo con error (así no tienes que buscarlo)
+        onInvalid: (f) => f().errorSummary()[0]?.fieldTree().focusBoundControl(),
+      },
+    },
   );
   protected readonly mensajeError = mensajeError;
 

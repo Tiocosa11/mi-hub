@@ -50,3 +50,14 @@ for (const tema of ['claro', 'oscuro']) {
     expect(encontrados).toEqual([]);
   });
 }
+
+// 29 E1: lo que oye un lector de pantalla enla caja del correo
+test('en entrar, el error se oye junto con la caja, y el cursor va a ella', async ({ page }) => {
+  await page.goto('/entrar');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  const correo = page.getByRole('textbox', { name: 'Correo' });
+  await expect(correo).toBeFocused();
+  await expect(correo).toHaveAccessibleName('Correo');
+  await expect(correo).toHaveAccessibleDescription('Escribe un correo válido.');
+  await expect(correo).toHaveAttribute('aria-invalid', 'true');
+});

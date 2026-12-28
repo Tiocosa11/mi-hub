@@ -151,4 +151,13 @@ describe('Entrar', () => {
     await fixture.whenStable();
     expect(campoCorreo.textContent).not.toContain('Ya hay una cuenta con ese correo.');
   });
+  // 29 E1
+  it('con errores, el cursor va al primer campo malo, y su error queda ligado a la caja', async () =>{
+    await escribir('', 'corta');
+    const correo = pantalla.querySelector('input[type=email]') as HTMLInputElement;
+    expect(document.activeElement).toBe(correo);
+    expect(correo.getAttribute('aria-invalid')).toBe('true');
+    const id = correo.getAttribute('aria-describedby') as string;
+    expect(pantalla.querySelector('#' + id)?.textContent).toContain('Escribe un correo válido.');
+  });
 });
