@@ -1,3 +1,5 @@
+<!-- 29 E4: lo primero que alcanza el Tab. Escondido hasta que tiene el foco-->
+ <a class="saltar" href="#contenido" (click)="saltar($event)">Saltar al contenido</a>
 <div class="hub" [class.colapsado]="colapsado()">
     <aside class="sidebar">
         <h1 class="logo">Mi Hub</h1>
@@ -38,7 +40,7 @@
         }
     </aside>
 
-    <main class="contenido">
+    <main class="contenido" id="contenido" tabindex="-1" #contenido><!-- 29 E4: tabindex="-1": se le puede poner el foco desde código -->
         <!-- 28 E1: sin internet -->
         @if (!conexion.enLinea()) {
         <p class="banda" role="status">Sin conexión a internet. Puedes ver tu Hub, pero lo que cambies no se va a

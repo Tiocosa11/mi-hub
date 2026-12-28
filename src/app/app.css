@@ -3,6 +3,7 @@
     grid-template-columns: 240px 1fr;
     min-height: 100vh;
 }
+
 .sidebar {
     background: var(--sidebar-fondo);
     color: var(--sidebar-texto);
@@ -11,20 +12,24 @@
     flex-direction: column;
     gap: 24px;
 }
+
 .logo {
     margin: 0;
     font-size: 1.3rem;
 }
+
 .seccion {
     margin: 0;
     font-weight: 500;
     opacity: 0.6;
 }
+
 nav {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
+
 .nav-item {
     background: transparent;
     border: none;
@@ -40,25 +45,31 @@ nav {
     white-space: nowrap;
     transition: background 0.15s, opacity 0.15s;
 }
+
 .nav-item:hover {
     background: rgba(255, 255, 255, 0.08);
     opacity: 1;
 }
+
 .nav-item.activo {
     background: rgba(255, 255, 255, 0.16);
     opacity: 1;
     font-weight: 600;
 }
+
 .contenido {
     padding: 40px;
     min-width: 0;
 }
+
 .hub.colapsado {
     grid-template-columns: 72px 1fr;
 }
+
 .hub.colapsado .seccion {
     display: none;
 }
+
 /* 29 E2: el logo es tu h1. Colapsado, se esconde solo a la vista:
     display: none también lo escondería del lector de pantalla */
 .hub.colapsado .logo {
@@ -69,6 +80,7 @@ nav {
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
 .badge {
     margin-left: 8px;
     background: var(--color-primario);
@@ -81,14 +93,17 @@ nav {
 
 /* ===== Celular: pantallas de 700px o menos ===== */
 @media (max-width: 700px) {
+
     /* Una sola columna: el menú arriba y el contenido abajo */
     .hub,
     .hub.colapsado .logo {
-        position: static; /* 29: E2: en el celular el logo sí se ve */
+        position: static;
+        /* 29: E2: en el celular el logo sí se ve */
         width: auto;
         height: auto;
         clip-path: none;
     }
+
     /* El menú se vuelve una barra que se queda pegada arriba */
     .sidebar {
         position: sticky;
@@ -101,21 +116,26 @@ nav {
         grid-template-columns: 1fr auto;
         align-items: center;
     }
+
     /* 13·E4: en celular el botón de tema es solo el ícono */
     .tema-texto {
         display: none;
     }
+
     .tema {
         padding: 6px 10px;
     }
+
     /* En celular no hay botón de colapsar ni contador */
     .colapsar,
     .seccion {
         display: none;
     }
+
     .hub.colapsado .logo {
         display: block;
     }
+
     /* Las secciones van en fila y se deslizan con el dedo */
     nav {
         grid-column: 1 / -1;
@@ -123,13 +143,16 @@ nav {
         overflow-x: auto;
         scrollbar-width: none;
     }
+
     .nav-item {
         padding: 8px 12px;
     }
+
     .contenido {
         padding: 20px 16px;
     }
 }
+
 /* 20: el botón de salir, hasta abajo del menú */
 .salir {
     margin-top: auto;
@@ -147,6 +170,7 @@ nav {
     justify-content: space-between;
     gap: 12 px;
 }
+
 .banda button {
     background: none;
     border: 1px solid currentColor;
@@ -155,4 +179,27 @@ nav {
     font: inherit;
     color: inherit;
     cursor: pointer;
+}
+
+/* 29 E4: "Saltar al contenido" se esconde fuera de la pantalla, y aparece al llegarle con Tab */
+.saltar {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 10;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--color-primario);
+    color: var(--color-fondo);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.saltar:focus {
+    top: 16px;
+}
+
+/* El <main> recibe el foco desde código, pero no es algo que se pueda "usar": sin anillo */
+.contenido:focus {
+    outline: none;
 }
