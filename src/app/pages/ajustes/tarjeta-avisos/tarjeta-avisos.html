@@ -1,0 +1,26 @@
+<app-tarjeta titulo="Recordatorios">
+    @if (!avisos.disponibles) {
+    <p>
+        Aquí no se pueden recibir avisos. En iPhone: abre tu Hub en Safari, Compartir → Agregar a
+        inicio, y entra desde ese ícono.
+    </p>
+    } @else {
+    <p>Una vez al día, si te falta algo: cuántos pendientes y cuántos hábitos de hoy.</p>
+    @if (avisos.prendidos()) {
+    <div class="botones">
+        <button type="button" [disabled]="ocupado()" (click)="probar()">
+            Mandar uno de prueba
+        </button>
+        <button type="button" [disabled]="ocupado()" (click)="apagar()">
+            Apagar en este dispositivo
+        </button>
+    </div>
+    } @else {
+    <button type="button" [disabled]="ocupado() || !avisos.clave()" (click)="prender()">
+        Prender en este dispositivo
+    </button>
+    }
+    }
+    <!-- Siempre está en la página: así el lector de pantalla oye cuando cambia (29)-->
+    <p class="mensaje" role="status">{{ mensaje() }}</p>
+</app-tarjeta>

@@ -14,10 +14,11 @@ import { InventarioStore } from '../inventario/inventario-store'; // 21·E3
 import { Articulo } from '../inventario/articulo'; // 21·E3
 import { Sesion } from '../../core/sesion'; // 20 E4
 import { BotonConfirmar } from '../../shared/boton-confirmar/boton-confirmar'; // 20 E4
+import { TarjetaAvisos } from './tarjeta-avisos/tarjeta-avisos'; // 30
 
 @Component({
   selector: 'app-ajustes',
-  imports: [Tarjeta, BotonConfirmar],
+  imports: [Tarjeta, BotonConfirmar, TarjetaAvisos],
   templateUrl: './ajustes.html',
   styleUrl: './ajustes.css',
 })

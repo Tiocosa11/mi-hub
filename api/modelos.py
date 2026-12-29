@@ -190,3 +190,25 @@ class Articulo(SQLModel, table=True):
 
 class Ajuste(SQLModel):
     cuanto: int  # +1 o -1 desde la lista
+
+
+# ======== Avisos ========
+# 30: un dispositivo que aceptó recibir avisos (tu celular, tu Mac…). Es lo que da el navegador:
+# endpoint es la dirección de ese dispositivo, y p256dh y auth, las llaves para cifrarle el aviso
+class Suscripcion(SQLModel, table=True):
+    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
+    endpoint: str = Field(max_length=1000, unique=True)
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+    usuario_id: str = Field(foreign_key="usuario.id", index=True)
+
+
+# Así lo manda el navegador: las dos llaves vienen dentro de "keys"
+class LlavesSuscripcion(SQLModel):
+    p256dh: str = Field(min_length=1, max_length=200)
+    auth: str = Field(min_length=1, max_length=100)
+
+
+class NuevaSuscripcion(SQLModel):
+    endpoint: str = Field(max_length=1000)
+    keys: LlavesSuscripcion

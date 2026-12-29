@@ -1,0 +1,31 @@
+# 30: una vez qñ día le pide a tu API que mande los recordatorios
+name: Recordatorios
+
+on:
+  schedule:
+    # Minuto 17, hora 20: las 8:17 de la noche, no esn punto, que es cuando cuando GitHub está más lleno
+    - cron: "17 20 * * *"
+      timezone: "America/Hermosillo"
+  workflow_dispatch: # y un botón en Actions, para correrlo cuando quieras
+
+# No necesita nada de tu repo: ni siquiera descarga el código
+permissions: {}
+
+jobs:
+  recordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API: https://mi-hub-api.fastapicloud.dev
+    steps:
+      # tu API se duerme si nadie la usa: primero la despierta, y lo intenta hasta 5 veces
+      - name: Despertar la API
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errores --max-time 30 "$API/salud"
+
+      # Esta no se reintenta: si contestó tarde, los avisos ya se mandaron
+      - name: Mandar los recordatorios
+        env:
+          CLAVE_ROBOT: ${{ secrets.CLAVE_ROBOT }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --request POST --header "X-Clave-Robot: $CLAVE_ROBOT" "$API/avisos/recordar"

@@ -17,6 +17,7 @@ from modelos import (
     Usuario,
     UsuarioPublico,
 )
+from push import olvidar_dispositivos  # 30
 from sesiones import HASH_DE_MENTIRA, UsuarioDep, crear_token, hasher
 
 # Sin prefix, estas rutas no empiezan igual (/registro, /token, /yo). tags: el grupo en /docs
@@ -95,6 +96,7 @@ def borrar_cuenta(session: SessionDep, usuario: UsuarioDep) -> None:
         session.delete(habito)
     for articulo in session.exec(select(Articulo).where(Articulo.usuario_id == usuario.id)):
         session.delete(articulo)
+    olvidar_dispositivos(session, usuario.id)  # 30
     session.delete(usuario)  # al final: todo lo de arriba apuntaba a él
     session.commit()
 
@@ -106,6 +108,7 @@ def cambiar_contrasena(datos: CambioContrasena, session: SessionDep, usuario: Us
         raise HTTPException(status_code=400, detail="La contraseña actual no es correcta")
     usuario.contrasena_hash = hasher.hash(datos.nueva)
     usuario.version_sesion += 1  # 24 E4: los tokens de antes dejan de servir
+    olvidar_dispositivos(session, usuario.id)  # 30: ni reciben avisos
     session.add(usuario)
     session.commit()
 
@@ -114,5 +117,6 @@ def cambiar_contrasena(datos: CambioContrasena, session: SessionDep, usuario: Us
 @router.post("/yo/cerrar-sesiones", status_code=204)
 def cerrar_sesiones(session: SessionDep, usuario: UsuarioDep) -> None:
     usuario.version_sesion += 1
+    olvidar_dispositivos(session, usuario.id)  # 30: el celular perdido ya no recibe avisos
     session.add(usuario)
     session.commit()
