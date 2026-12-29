@@ -63,6 +63,15 @@ export class App {
       document.documentElement.dataset['tema'] = this.tema();
       this.almacen.guardar('tema', this.tema());
     });
+    // 30 E1: el numero en el icono de tu hub instalado: cuantos pendientes te faltan.
+    // Con 0, el numero se quita. Si no has entrado, tambien es 0
+    effect(() => {
+      if (!('setAppBadge' in navigator)) return; // este navegador no sabe
+      const { cargando, error, faltan } = this.pendientes;
+      // Mientras no llegue a la lista no sabemos cuántos son: que se quede el numero de antes
+      if (this.sesion.conectado() && (cargando() || error ())) return;
+      navigator.setAppBadge(this.sesion.conectado() ? faltan() : 0).catch(() => {});
+    });
     // 29 E4: al cambiar de página, el foco se va al contenido (si no, se queda en el menú
     // y quien usa teclado o lector de pantalla no se entera de que la página cambió).
     // skip(1): la primera vez (al abrir tu hub) no.

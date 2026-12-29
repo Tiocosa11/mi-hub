@@ -20,7 +20,7 @@ jobs:
     steps:
       # tu API se duerme si nadie la usa: primero la despierta, y lo intenta hasta 5 veces
       - name: Despertar la API
-        run: curl --fail --silent --show-error --retry 5 --retry-all-errores --max-time 30 "$API/salud"
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 "$API/salud"
 
       # Esta no se reintenta: si contestó tarde, los avisos ya se mandaron
       - name: Mandar los recordatorios
