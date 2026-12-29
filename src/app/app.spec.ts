@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { SwUpdate, VersionEvent } from '@angular/service-worker'; // 28 E2
 import { Subject } from 'rxjs'; // 28 E2
 import { App } from './app';
+import { Sesion } from './core/sesion'; // 30 E1
 
 describe('App', () => {
   beforeEach(async () => {
@@ -105,5 +107,30 @@ describe('App', () => {
       'Inventario',
       'Ajustes',
     ]);
+  });
+
+  // 30 E1
+  it('pone en el ícono cuántos pendientes faltan, y solo quita al salir', async () => {
+    const setAppBadge = vi.fn(async () => { });
+    Object.defineProperty(navigator, 'setAppBadge', { value: setAppBadge, configurable: true });
+    localStorage.setItem('mi-hub-sesion', 'token-de-prueba');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(setAppBadge).not.toHaveBeenCalled(); // la lista todavía no llega
+
+
+    TestBed.inject(HttpTestingController)
+      .expectOne('http://localhost:8000/pendientes')
+      .flush([
+        { id: '1', texto: 'Pagar la luz', hecho: false, creado: '2026-12-29' },
+        { id: '2', texto: 'Comprar pan', hecho: true, creado: '2026-12-29' },
+      ]);
+    await fixture.whenStable();
+    expect(setAppBadge).toHaveBeenLastCalledWith(1);
+
+    TestBed.inject(Sesion).salir();
+    await fixture.whenStable();
+    expect(setAppBadge).toHaveBeenLastCalledWith(0);
+    Reflect.deleteProperty(navigator, 'setAppBadge');
   });
 });
