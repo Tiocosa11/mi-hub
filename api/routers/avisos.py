@@ -54,11 +54,11 @@ def desuscribir(endpoint: str, session: SessionDep, usuario: UsuarioDep) -> None
 
 
 # Manda el mismo texto a todos los dispositivos de alguien, y borra los que ya no existen
-def avisar(session: Session, usuario_id: str, texto: str, privada: str) -> int:
+def avisar(session: Session, usuario_id: str, texto: str, privada: str, url: str = "./") -> int:
     enviados = 0
     consulta = select(Suscripcion).where(Suscripcion.usuario_id == usuario_id)
     for suscripcion in session.exec(consulta).all():
-        resultado = enviar(suscripcion, texto, privada)
+        resultado = enviar(suscripcion, texto, privada, url)
         if resultado == "ok":
             enviados += 1
         elif resultado == "vencida":
@@ -85,10 +85,13 @@ def recordar(session: SessionDep, x_clave_robot: Annotated[str, Header()] = "") 
 
     personas = enviados = 0
     for usuario_id in session.exec(select(Suscripcion.usuario_id).distinct()).all():
-        texto = texto_recordatorio(*lo_que_falta(session, usuario_id))
+        pendientes, habitos = lo_que_falta(session, usuario_id)
+        texto = texto_recordatorio(pendientes, habitos)
         if texto is not None:
             personas += 1
-            enviados += avisar(session, usuario_id, texto, privada)
+            # 30 E2: al tocarlo, a donde haya algo que hacer
+            url = "pendientes" if pendientes > 0 else "habitos"
+            enviados += avisar(session, usuario_id, texto, privada, url)
     return {"personas": personas, "enviados": enviados}
 
 

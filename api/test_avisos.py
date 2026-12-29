@@ -154,3 +154,26 @@ def test_el_texto_en_singular_en_plural_y_vacio():
     assert push.texto_recordatorio(1, 0) == "Te faltan: 1 pendiente."
     assert push.texto_recordatorio(0, 2) == "Te faltan: 2 hábitos de hoy."
     assert push.texto_recordatorio(0, 0) is None
+
+
+# 30 E2
+@pytest.mark.parametrize(
+    ("ruta", "cuerpo", "pagina"),
+    [
+        ("/pendientes", {"texto": "Pagar la luz"}, "pendientes"),
+        ("/habitos", {"nombre": "Leer"}, "habitos"),
+    ],
+)
+def test_al_tocarlo_abre_donde_falta_algo(cliente, mandados, monkeypatch, ruta, cuerpo, pagina):
+    avisos = []
+    monkeypatch.setattr(
+        "push.webpush", lambda data, **_: avisos.append(json.loads(data)["notification"])
+    )
+    cliente.put("/avisos/suscripcion", json=CELULAR)
+    cliente.post(ruta, json=cuerpo)
+    cliente.post("/avisos/recordar", headers=ROBOT)
+
+    al_tocar = avisos[0]["data"]["onActionClick"]
+    assert al_tocar["default"]["url"] == pagina
+    # Cada botón tiene escrito qué hace: si le falta, el botón no abre nada
+    assert {boton["action"] for boton in avisos[0]["actions"]} <= al_tocar.keys()
