@@ -53,7 +53,10 @@ def llave_publica(privada: str) -> str:
 
 
 # Manda UN aviso a UN dispositivo. "vencida": esa suscripción ya no existe, hay que borrarla
-def enviar(suscripcion: Suscripcion, texto: str, privada: str) -> Literal["ok", "vencida", "fallo"]:
+# url: qué página abre al tocarlo, relativa a tu Hub ("./" es Inicio)
+def enviar(
+    suscripcion: Suscripcion, texto: str, privada: str, url: str = "./"
+) -> Literal["ok", "vencida", "fallo"]:
     # La forma que entiende el service worker de Angular
     aviso = {
         "notification": {
@@ -62,9 +65,16 @@ def enviar(suscripcion: Suscripcion, texto: str, privada: str) -> Literal["ok", 
             "icon": "icons/icon-192x192.png",
             "tag": "recordatorio",  # si ya había uno, lo reemplaza: no se juntan
             "renotify": True,  # y aunque lo reemplace, que vuelva a sonar
+            # 30 E2: los botones del aviso. Safari no los enseña: ahí queda tocar el aviso
+            "actions": [
+                {"action": "pendientes", "title": "Pendientes"},
+                {"action": "habitos", "title": "Hábitos"},
+            ],
             "data": {
                 "onActionClick": {
-                    "default": {"operation": "navigateLastFocusedOrOpen", "url": "./"}
+                    "default": {"operation": "navigateLastFocusedOrOpen", "url": url},
+                    "pendientes": {"operation": "navigateLastFocusedOrOpen", "url": "pendientes"},
+                    "habitos": {"operation": "navigateLastFocusedOrOpen", "url": "habitos"},
                 }
             },
         }
