@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from base_de_datos import migrar
-from routers import gastos, general, habitos, inventario, pendientes, usuarios
+from routers import avisos, gastos, general, habitos, inventario, pendientes, usuarios
 
 
 # Lo que corre una vez, al arrancar la API: deja la base de datos al día
@@ -55,6 +55,7 @@ app.include_router(pendientes.router)
 app.include_router(gastos.router)
 app.include_router(habitos.router)
 app.include_router(inventario.router)
+app.include_router(avisos.router)  # 30
 
 
 # 24 E1: encabezados de seguridad en TODAS las respuestas. Le dicen al navegador qué no permitir

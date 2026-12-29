@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { borrarDatosGuardados } from './datos-guardados'; // 28 E3
+import { quitarSuscripcion } from './avisos'; // 30
 
 // Lo que regresa tu API al entrar
 interface RespuestaToken {
@@ -50,9 +51,10 @@ export class Sesion {
         return this.http.post(`${environment.apiUrl}/yo/cerrar-sesiones`, {});
     }
 
-    salir(): Promise<void> {
+    async salir(): Promise<void> {
         localStorage.removeItem(CLAVE);
         this._token.set(null);
-        return borrarDatosGuardados();
+        await quitarSuscripcion(); // 30: este navegador ya no recibe tus avisos 
+        await borrarDatosGuardados();
     }
 }

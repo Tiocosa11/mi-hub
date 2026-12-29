@@ -1,0 +1,25 @@
+.botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-texto);
+    color: var(--color-fondo);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .mensaje {
+    margin: 8px 0 0;
+    color: var(--color-texto-suave);
+  }
+  .mensaje:empty {
+    margin: 0;
+  }
