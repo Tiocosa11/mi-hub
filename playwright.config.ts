@@ -16,7 +16,9 @@ export default defineConfig({
         // 28 E4: tu Hub ya construido (ng build), como en GitHub Pages, con su service worker
         {
             name: 'pwa',
-            use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4300' },
+            // 30 E3: channel 'chromium' es el Chromium completo. E del siempre es una versión
+            // recortada para pruebas, que no sabe de notificaciones
+            use: { ...devices['Desktop Chrome'], channel: 'chromium', baseURL: 'http://localhost:4300' },
             testMatch: '**/pwa.e2e.ts',
         },
     ],

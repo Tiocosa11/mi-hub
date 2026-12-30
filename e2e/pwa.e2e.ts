@@ -33,3 +33,38 @@ test('tu Hub se puede instalar y abre sin internet', async ({ page, context }) =
     await expect(page.getByRole('heading', { name: 'Entra a tu Hub' })).toBeVisible();
     await expect(page.getByText('Sin conexión a internet.')).toBeVisible();
 });
+
+// 30 E3: hacemos de Google: le entregamos un aviso a tu service worker, como llegaría de verdad
+test('cuando llegue un aviso, tu service worker lo enseña', async ({ page, context }) => {
+    await context.grantPermissions(['notifications']);
+
+    // CDP: el idioma con el que las herramientas de Chrome le hablan al navegador
+    const chrome = await context.newCDPSession(page);
+    const registro = new Promise<string>((listo) => {
+        chrome.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+            if (registrations.length > 0) listo(registrations[0].registrationId);
+        });
+    });
+    await chrome.send('ServiceWorker.enable');
+
+    await page.goto('/');
+    await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+    });
+
+    const aviso = { title: 'Mi Hub', body: 'Te faltan: 2 pendientes.', tag: 'recordatorio' };
+    await chrome.send('ServiceWorker.deliverPushMessage', {
+        origin: 'http://localhost:4300',
+        registrationId: await registro,
+        data: JSON.stringify({ notification: aviso }),
+    });
+
+    await expect
+        .poll(() =>
+            page.evaluate(async () => {
+                const sw = await navigator.serviceWorker.ready;
+                return (await sw.getNotifications()).map(({ title, body, tag }) => ({ title, body, tag }));
+            }),
+        )
+        .toEqual([aviso]);
+});
