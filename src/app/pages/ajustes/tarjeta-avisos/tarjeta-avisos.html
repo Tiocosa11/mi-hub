@@ -7,6 +7,17 @@
     } @else {
     <p>Una vez al día, si te falta algo: cuántos pendientes y cuántos hábitos de hoy.</p>
     @if (avisos.prendidos()) {
+    <!-- 30 E4 -->
+    <label class="hora">
+        A partir de las
+        <select [disabled]="ocupado()" (change)="cambiarHora($event)">
+            @for (opcion of horas; track opcion.hora) {
+            <option [value]="opcion.hora" [selected]="opcion.hora === avisos.hora()">
+                {{ opcion.texto }}
+            </option>
+            }
+        </select>
+    </label>
     <div class="botones">
         <button type="button" [disabled]="ocupado()" (click)="probar()">
             Mandar uno de prueba

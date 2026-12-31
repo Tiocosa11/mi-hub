@@ -1,10 +1,10 @@
-# 30: una vez qñ día le pide a tu API que mande los recordatorios
+# 30: cada hora le pide a tu API que mande los recordatorios
 name: Recordatorios
 
 on:
   schedule:
-    # Minuto 17, hora 20: las 8:17 de la noche, no esn punto, que es cuando cuando GitHub está más lleno
-    - cron: "17 20 * * *"
+    # 30 E4: minuto 17 de cada hora, de 6 de la mañana a 10 de la noche. Tu API sabe a quien le toca
+    - cron: "17 6-22 * * *"
       timezone: "America/Hermosillo"
   workflow_dispatch: # y un botón en Actions, para correrlo cuando quieras
 

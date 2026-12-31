@@ -12,6 +12,9 @@ describe('TarjetaAvisos', () => {
       prendidos: signal(false),
       clave: signal<string | null>('BPublica'),
       cargarClave: vi.fn(async () => { }),
+      hora: signal(20), // 30 E4
+      cargarHora: vi.fn(async () => { }), // 30 E4
+      cambiarHora: vi.fn(async (_hora: number) => { }), // 30 E4
       prender: vi.fn(async () => true),
       apagar: vi.fn(async () => { }),
       probar: vi.fn(async () => 2),
@@ -70,5 +73,29 @@ describe('TarjetaAvisos', () => {
     expect(pantalla.textContent).toContain('Va en camino a 2 dispositivos.');
     await clic('Apagar');
     expect(pantalla.textContent).toContain('Este dispositivo ya no recibe avisos.');
+  });
+
+  // 30 E4
+  it('cambiar la hora la guarda; y si la API falla, regresa a la de antes', async () => {
+    const avisos = avisosDeMentiras();
+    avisos.prendidos.set(true);
+    const { pantalla } = await crear(avisos);
+    const caja = pantalla.querySelector('select') as HTMLSelectElement;
+    expect(caja.selectedOptions[0].textContent?.trim()).toBe('8 p.m.');
+
+    const elegir = async (hora: string) => {
+      caja.value = hora;
+      caja.dispatchEvent(new Event('change'));
+      await new Promise((listo) => setTimeout(listo));
+    };
+    avisos.cambiarHora.mockImplementationOnce(async (hora) => avisos.hora.set(hora));
+    await elegir('7');
+    expect(avisos.cambiarHora).toHaveBeenCalledWith(7);
+    expect(pantalla.textContent).toContain('Hora guardada.');
+
+    avisos.cambiarHora.mockRejectedValueOnce(new Error('sin conexión'));
+    await elegir('12');
+    expect(caja.value).toBe('7');
+    expect(pantalla.textContent).toContain('No se pudo cambiar la hora.');
   });
 });

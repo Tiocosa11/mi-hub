@@ -10,7 +10,7 @@ from sqlmodel import Field, Relationship, SQLModel
 # ======== Usuarios ========
 
 
-# 20: un usuario. La contraseña NUNCA se guarda: solo su hash (lección 20.2)
+# 20: un usuario. La contrasena NUNCA se guarda: solo su hash (lección 20.2)
 class Usuario(SQLModel, table=True):
     id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True)
     correo: str = Field(max_length=120, unique=True, index=True)
@@ -19,6 +19,9 @@ class Usuario(SQLModel, table=True):
     # Cada token trae el número que había al entrar: si ya no coincide, ese token no sirve.
     # server_default: las cuentas que ya existen empiezan en 0 (lo pone la migración)
     version_sesion: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
+    # 30 E4: a que hora quieres tu recordatorio (en Hermosillo), y que dia se te mando el ultimo
+    hora_aviso: int = Field(default=20, sa_column_kwargs={"server_default": "20"})
+    avisado_el: date | None = None
 
 
 # 24 E2: las contraseñas que cualquier atacante prueba primero
@@ -212,3 +215,8 @@ class LlavesSuscripcion(SQLModel):
 class NuevaSuscripcion(SQLModel):
     endpoint: str = Field(max_length=1000)
     keys: LlavesSuscripcion
+
+
+# 30 E4> lo que llega y sale en /avisos/hora. De 6 de la ma;ana a 10 de la noche
+class HoraAviso(SQLModel):
+    hora: int = Field(ge=6, le=22)
