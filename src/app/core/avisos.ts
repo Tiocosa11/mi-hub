@@ -33,6 +33,20 @@ export class Avisos {
     this._clave.set(clave);
   }
 
+  // 30 E4: a que hora llega el recordatorio (de tu cuenta: la misma en todos tus dispositivos)
+  private readonly _hora = signal(20);
+  readonly hora = this._hora.asReadonly();
+
+  async cargarHora(): Promise<void> {
+    const { hora } = await firstValueFrom(this.http.get<{ hora: number }>(`${this.url}/hora`));
+    this._hora.set(hora);
+  }
+
+  async cambiarHora(hora: number): Promise<void> {
+    await firstValueFrom(this.http.put(`${this.url}/hora`, { hora }));
+    this._hora.set(hora);
+  }
+
   // Pide permiso, se suscribe y se lo cuenta a tu API. Regresa false si dijiste que no
   async prender(): Promise<boolean> {
     const clave = this._clave();

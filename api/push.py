@@ -108,6 +108,11 @@ def hoy(ahora: datetime | None = None) -> date:
     return (ahora or datetime.now(UTC)).astimezone(ZoneInfo("America/Hermosillo")).date()
 
 
+# 30 E4: a que hora es en Hermosilo (0 a 23)
+def hora_actual() -> int:
+    return datetime.now(ZoneInfo("America/Hermosillo")).hour
+
+
 # Solo cuántos, no cuáles: un aviso se ve en la pantalla bloqueada. None: no hay nada que recordar
 def texto_recordatorio(pendientes: int, habitos: int) -> str | None:
     partes = []

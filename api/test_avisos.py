@@ -1,6 +1,6 @@
 # 30: las pruebas de los avisos. Ninguna manda avisos de verdad: webpush se cambia por uno de mentiras
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -18,11 +18,13 @@ MAC = {**CELULAR, "endpoint": "https://fcm.googleapis.com/fcm/send/mac"}
 ROBOT = {"X-Clave-Robot": "clave-del-robot"}
 
 
-# Prende los avisos con llaves de prueba, y apunta en una lista lo que se habría mandado
+# Prende los avisos con llaves de prueba, y apunta en una lista lo que se habria mandado
 @pytest.fixture
 def mandados(monkeypatch):
     monkeypatch.setenv("VAPID_PRIVADA", nueva_llave())
     monkeypatch.setenv("CLAVE_ROBOT", "clave-del-robot")
+    # 30 E4: para las pruebas siempre son las 8 de la noche, sin importar a que hora las corras
+    monkeypatch.setattr("routers.avisos.hora_actual", lambda: 20)
     lista = []
 
     def webpush_de_mentiras(subscription_info, data, **_):
@@ -177,3 +179,43 @@ def test_al_tocarlo_abre_donde_falta_algo(cliente, mandados, monkeypatch, ruta, 
     assert al_tocar["default"]["url"] == pagina
     # Cada botón tiene escrito qué hace: si le falta, el botón no abre nada
     assert {boton["action"] for boton in avisos[0]["actions"]} <= al_tocar.keys()
+
+
+# 30 E4
+def test_la_hora_empieza_en_las_8_de_la_noche_y_se_puede_cambiar(cliente):
+    assert cliente.get("/avisos/hora").json() == {"hora": 20}
+    assert cliente.put("/avisos/hora", json={"hora": 7}).status_code == 200
+    assert cliente.get("/avisos/hora").json() == {"hora": 7}
+    assert cliente.put("/avisos/hora", json={"hora": 3}).status_code == 422
+
+
+def test_avisa_desde_su_hora_y_una_sola_vez_al_dia(cliente, mandados, monkeypatch):
+    cliente.put("/avisos/suscripcion", json=CELULAR)
+    cliente.post("/pendientes", json={"texto": "Pagar la luz"})
+    cliente.put("/avisos/hora", json={"hora": 9})
+
+    # A las 8 todavía no. A las 9 GitHub no corrió; a las 10 sí. A las 11 ya no toca
+    for hora, van in [(8, 0), (10, 1), (11, 1)]:
+        monkeypatch.setattr("routers.avisos.hora_actual", lambda hora=hora: hora)
+        cliente.post("/avisos/recordar", headers=ROBOT)
+        assert len(mandados) == van
+
+    # Y mañana, otra vez
+    manana = push.hoy() + timedelta(days=1)
+    monkeypatch.setattr("routers.avisos.hoy", lambda: manana)
+    cliente.post("/avisos/recordar", headers=ROBOT)
+    assert len(mandados) == 2
+
+
+def test_si_no_llego_a_nadie_lo_intenta_la_siguiente_hora(cliente, mandados, monkeypatch):
+    cliente.put("/avisos/suscripcion", json=CELULAR)
+    cliente.post("/pendientes", json={"texto": "Pagar la luz"})
+
+    def sin_internet(**_):
+        raise ConnectionError
+
+    with monkeypatch.context() as por_ahora:
+        por_ahora.setattr("push.webpush", sin_internet)
+        fallo = cliente.post("/avisos/recordar", headers=ROBOT).json()
+    assert fallo == {"personas": 1, "enviados": 0}
+    assert cliente.post("/avisos/recordar", headers=ROBOT).json() == {"personas": 1, "enviados": 1}
